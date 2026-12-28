@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300..800&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body data-sky="fajr" data-side="end">
 <a class="skip" href="#download" data-t="skip">روح للتحميل على طول</a>
@@ -40,6 +40,7 @@
   <div class="open" id="menu" hidden>
     <nav>
       <a href="#hello" data-t="n1">البداية</a>
+      <a href="#film" data-t="n11">الفيديو</a>
       <a href="#show" data-t="n2">الجزيرة</a>
       <a href="#dock" data-t="n8">الدوك</a>
       <a href="#files" data-t="n9">تحويل الملفات</a>
@@ -65,6 +66,16 @@
       <button class="soft" data-next data-t="tour">خدني في جولة</button>
     </div>
     <p class="fine" data-t="fine">مجاني، من غير حساب ومن غير تتبّع. ويندوز 10 و 11.</p>
+  </div>
+</section>
+
+<section id="film" data-sky="fajr" data-side="end">
+  <div class="body wide film">
+    <div>
+      <h2 data-t="h11">رفيقي في نص دقيقة</h2>
+      <p data-t="p11">شغّل الفيديو وشوف البرنامج كله مرة واحدة. الكلام مكتوب على الشاشة، وتقدر تتفرج من غير صوت.</p>
+    </div>
+    <video id="movie" src="img/film.mp4" poster="img/film.webp" width="720" height="900" controls playsinline preload="none" data-ta="film" aria-label="فيديو تعريفي برفيقي"></video>
   </div>
 </section>
 
@@ -207,6 +218,6 @@
   <button class="him" id="him" data-ta="him" aria-label="رفيقي: اضغط يسلّم عليك"><span id="figure"></span></button>
 </aside>
 <button class="call" id="call" hidden data-t="call">نادي رفيقي</button>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

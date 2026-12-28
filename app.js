@@ -8,11 +8,13 @@ const windows = /Windows NT/.test(navigator.userAgent);
 const EN = {
   title: 'Rafiqi: a companion on your Windows screen',
   skip: 'Go straight to the download', menu: 'Open the menu',
-  n1: 'Start', n2: 'The island', n3: 'Prayer and azkar', n4: 'Rafiqi', n5: 'Download', n6: 'First start', n7: 'About me', n8: 'The dock', n9: 'Converting files', n10: 'Voice commands',
+  n1: 'Start', n2: 'The island', n3: 'Prayer and azkar', n4: 'Rafiqi', n5: 'Download', n6: 'First start', n7: 'About me', n8: 'The dock', n9: 'Converting files', n10: 'Voice commands', n11: 'The film',
   h1: 'Rafiqi, a companion on your Windows screen',
   lead: 'A small island at the top of the screen with what you need through the day, and a companion who walks below and reminds you of prayers and azkar.',
   get: 'Download Rafiqi for Windows', tour: 'Show me around',
   fine: 'Free, with no account and no tracking. Windows 10 and 11.',
+  h11: 'Rafiqi in half a minute', film: 'A short film about Rafiqi',
+  p11: 'Play it to see the whole app at once. The film is in Egyptian Arabic, with the words on screen.',
   h2: 'Point at the top and the island opens',
   p2: 'Closed, it is just a small clock. Point at it for music, search, clipboard and more. Try it here.',
   hint: 'Point at the clock, or press it',
@@ -57,6 +59,7 @@ const MORE = {
     sky: { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' },
     say: {
       hello: 'أهلًا! أنا رفيقي. تعالى أوريك البرنامج بيعمل إيه، وبعدها أحمّله معاك خطوة بخطوة.',
+      film: 'ده أنا في الفيديو، بس بالبدلة الخضرا. دوس تشغيل واتفرج.',
       show: 'دي الجزيرة. اضغط على أي اسم تحت الصورة وشوف جواها إيه.',
       dock: 'مرّر الماوس على البرامج وشوفها بتكبر. وضيف عليه اللي يهمك.',
       files: 'أهم حاجة عندي: امسك photo.png واسحبه. ولو عايز الأدوات، دوس Tab.',
@@ -106,6 +109,7 @@ const MORE = {
     sky: { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
     say: {
       hello: 'Hello! I’m Rafiqi. Let me show you what the app does, then we’ll download it together.',
+      film: 'That’s the app’s own Rafiqi, in the green suit. Press play and watch.',
       show: 'This is the island. Press any name below the picture to see inside.',
       dock: 'Move over the apps and watch them grow. Add what matters to you.',
       files: 'My favourite: grab photo.png and drag it. For the tools, press Tab.',
@@ -248,6 +252,7 @@ let here = null;
 function arrive(part, again) {
   if (part !== here) openMenu(false);
   here = part;
+  if (part.id !== 'film') $('movie').pause();
   document.body.dataset.sky = part.dataset.sky;
   document.body.dataset.side = part.dataset.side;
   $('skyname').textContent = w.sky[part.dataset.sky];
