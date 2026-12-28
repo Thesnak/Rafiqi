@@ -1,73 +1,41 @@
-# Draws the app icon: a blue-violet glass tile with a black island pill near
-# the top (a small cyan light at its right end). Writes res/pixelperch.ico
-# (every size Windows asks for, each drawn on its own so small ones stay
-# crisp) and the package logos.
+# Makes the app icon from res/art/logo.png, the logo as a square picture.
+# Writes res/rafiqi.ico (every size Windows asks for; the small ones show the
+# face closer, or nothing would be seen of it) and the package logos.
 #
 #   python scripts/make-icon.py
 import os
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
-SS = 8  # supersampling
-
-TOP = (98, 132, 255)
-BOTTOM = (124, 66, 246)
-PILL = (10, 10, 16)
-LIGHT = (54, 227, 240)
-
-
-def lerp(a, b, t):
-    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+LOGO = Image.open(os.path.join(ROOT, "res", "art", "logo.png")).convert("RGB")
+# The part of the logo a small icon shows (left, top, right, bottom, of 1).
+FACE = (0.17, 0.09, 0.83, 0.75)
+SS = 8  # supersampling of the rounded corners
 
 
 def draw(size):
-    n = size * SS
-    pad = max(1, round(size * 0.06)) * SS if size >= 24 else SS // 2
-    tile = (pad, pad, n - pad, n - pad)
-    w = tile[2] - tile[0]
-    radius = round(w * 0.24)
-
-    # Diagonal gradient, clipped to the rounded tile.
-    grad = Image.new("RGBA", (n, n))
-    px = grad.load()
-    for y in range(n):
-        for x in range(n):
-            px[x, y] = lerp(TOP, BOTTOM, (x + y) / (2 * n)) + (255,)
-    mask = Image.new("L", (n, n), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(tile, radius, fill=255)
-    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    img.paste(grad, (0, 0), mask)
-
-    # Glass sheen over the top half.
-    sheen = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sheen)
-    half = tile[1] + w // 2
-    for y in range(tile[1], half):
-        a = round(46 * (1 - (y - tile[1]) / (half - tile[1])))
-        sd.line([(tile[0], y), (tile[2], y)], fill=(255, 255, 255, a))
-    clipped = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    clipped.paste(sheen, (0, 0), mask)
-    img = Image.alpha_composite(img, clipped)
-
-    # The island: a black pill hanging near the top, with its light.
-    d = ImageDraw.Draw(img)
-    pw, ph = round(w * 0.58), max(round(w * 0.19), 3 * SS)
-    px0 = tile[0] + (w - pw) // 2
-    py0 = tile[1] + round(w * 0.17)
-    d.rounded_rectangle((px0, py0, px0 + pw, py0 + ph), ph // 2, fill=PILL + (255,))
-    if size >= 20:
-        r = round(ph * 0.26)
-        cx, cy = px0 + pw - ph // 2, py0 + ph // 2
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=LIGHT + (255,))
-    return img.resize((size, size), Image.LANCZOS)
+    pad = max(1, round(size * 0.04)) if size >= 40 else 0
+    tile = size - 2 * pad
+    part = LOGO
+    if size <= 32:
+        part = LOGO.crop(tuple(round(v * LOGO.width) for v in FACE))
+    part = part.resize((tile, tile), Image.LANCZOS)
+    if size <= 64:
+        part = part.filter(ImageFilter.UnsharpMask(0.6, 80, 0))
+    mask = Image.new("L", (tile * SS, tile * SS), 0)
+    # Rounder than the corners in the picture, so none of what is behind shows.
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, tile * SS - 1, tile * SS - 1), round(tile * SS * 0.23), fill=255)
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    img.paste(part, (pad, pad), mask.resize((tile, tile), Image.LANCZOS))
+    return img
 
 
 def main():
     frames = [draw(s) for s in ICO_SIZES]
     big = frames[-1]
-    big.save(os.path.join(ROOT, "res", "pixelperch.ico"), sizes=[(s, s) for s in ICO_SIZES], append_images=frames[:-1])
+    big.save(os.path.join(ROOT, "res", "rafiqi.ico"), sizes=[(s, s) for s in ICO_SIZES], append_images=frames[:-1])
     assets = os.path.join(ROOT, "package", "content", "Assets")
     draw(150).save(os.path.join(assets, "logo.png"))
     draw(256).save(os.path.join(assets, "logo44.png"))

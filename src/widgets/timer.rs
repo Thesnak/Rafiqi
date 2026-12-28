@@ -1,6 +1,7 @@
 //! A countdown: runs, pauses, ends. Times are in ms on Windows' uptime
 //! clock, which also runs while the PC sleeps.
 
+use std::sync::Mutex;
 use std::time::Duration;
 
 use windows::Win32::System::SystemInformation::GetTickCount64;
@@ -20,6 +21,17 @@ pub enum State {
     Paused { left: u64 },
     /// Ran out, not yet dismissed.
     Done,
+}
+
+/// The Widgets tab's timer, for the dock to show.
+static SHOWN: Mutex<Timer> = Mutex::new(Timer { state: State::Idle, minutes: 0, run: 0 });
+
+pub fn share(t: Timer) {
+    *SHOWN.lock().unwrap_or_else(|e| e.into_inner()) = t;
+}
+
+pub fn shown() -> Timer {
+    *SHOWN.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]

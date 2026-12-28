@@ -36,7 +36,7 @@ struct Target {
 }
 
 /// The files stay where they are: never a move.
-fn taken(allowed: DROPEFFECT) -> DROPEFFECT {
+pub fn taken(allowed: DROPEFFECT) -> DROPEFFECT {
     if allowed.0 & DROPEFFECT_COPY.0 != 0 { DROPEFFECT_COPY } else { DROPEFFECT(allowed.0 & DROPEFFECT_LINK.0) }
 }
 

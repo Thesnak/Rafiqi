@@ -43,7 +43,9 @@ use crate::render::island::IslandVisual;
 use crate::search::panel::SearchAction;
 use crate::taskbar::{self, clock};
 use crate::tools::{self, News, capture, picker::{self, Picked, Picker}};
-use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test};
+use crate::wheel;
+use crate::window::keyhook::KeyHook;
+use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, fraction, hit_test};
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, draw_update, step_tab};
 use crate::ui::touch::{self, Lift, TouchDrag};
@@ -79,6 +81,20 @@ const GLYPH_UPDATE: char = '\u{E896}';
 const GLYPH_BELL_OFF: char = '\u{E7ED}';
 /// Windows have settled after another one came to the front.
 const TIMER_SETTLE: usize = 11;
+/// The next verse or dhikr is due.
+const TIMER_DHIKR: usize = 20;
+/// Runs a card's time line down.
+const TIMER_CARD: usize = 21;
+/// Rafiqi's reminders to drink and to rest the eyes, and an adhan put off.
+const TIMER_WATER: usize = 23;
+const TIMER_EYES: usize = 24;
+const TIMER_AGAIN: usize = 25;
+const AGAIN_MS: u32 = 5 * 60_000;
+/// Looks out for a drag while Ctrl is held, for the drag wheel.
+const TIMER_WHEEL: usize = 22;
+/// The microphone, on the voice popups.
+const GLYPH_MIC: char = '\u{E720}';
+const CARD_TICK_MS: u32 = 100;
 const SETTLE_MS: u32 = 400;
 /// A browser can finish going fullscreen late: look again a few times after
 /// each window event, then rest.
@@ -173,6 +189,13 @@ pub struct App {
     /// The strip Windows keeps free for the island, when it does (#28).
     reserved: Option<RectI>,
     paused: bool,
+    /// Rafiqi was called from his tab, for the popup that shows.
+    summoned: bool,
+    /// Minutes the water and rest timers run on, 0 when off.
+    small_reminders: [u32; 2],
+    last_adhan: Option<crate::prayer::Kind>,
+    /// Which verse or dhikr comes next.
+    turn: usize,
     polling: bool,
     tracking_leave: bool,
     collapse_pending: bool,
@@ -226,6 +249,9 @@ pub struct App {
     wifi: Option<WifiWatch>,
     /// Holds the volume keys so only the notch shows the volume popup.
     volume_keys: Option<VolumeKeys>,
+    /// The drag wheel's Ctrl hook, only while it is switched on.
+    wheel_keys: Option<KeyHook>,
+    wheel: wheel::Drag,
     /// Opened from elsewhere: give the pointer until this tick (ms) to arrive.
     held_until: Option<u64>,
     brightness: Option<windows::Win32::System::Power::HPOWERNOTIFY>,
@@ -420,6 +446,9 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
     match id {
         PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
         PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
+        PanelId::Prayer => Box::new(crate::prayer::panel::PrayerPanel::default()),
+        PanelId::Azkar => Box::new(crate::azkar::panel::AzkarPanel::default()),
+        PanelId::Rafiqi => Box::new(crate::rafiqi::panel::RafiqiPanel::default()),
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
         PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
         PanelId::Notes => Box::new(crate::notes::panel::NotesPanel::new()),
@@ -451,6 +480,12 @@ fn app_of_popup(popup: Option<&PopupKind>) -> Option<(&str, &str)> {
         Some(PopupKind::Notification { aumid, app, .. }) if !aumid.is_empty() => Some((aumid, app)),
         _ => None,
     }
+}
+
+/// Whether clicks go past a popup: a card is closed by a click and a
+/// notification opens its app; the others have nothing to click.
+fn popup_click_through(size: SizeClass, popup: Option<&PopupKind>) -> bool {
+    size != SizeClass::Card && app_of_popup(popup).is_none()
 }
 
 fn panel_ids(cfg: &Config) -> Vec<PanelId> {
@@ -527,6 +562,10 @@ impl App {
             area: RectI::default(),
             reserved: None,
             paused: false,
+            summoned: false,
+            small_reminders: [0; 2],
+            last_adhan: None,
+            turn: 0,
             polling: false,
             tracking_leave: false,
             collapse_pending: false,
@@ -558,6 +597,8 @@ impl App {
             bluetooth: None,
             wifi: None,
             volume_keys: None,
+            wheel_keys: None,
+            wheel: wheel::Drag::default(),
             held_until: None,
             brightness: None,
             brightness_primed: false,
@@ -588,9 +629,12 @@ impl App {
             log::debug(&format!("clipboard listener failed: {e}"));
         }
         app.apply_autostart();
+        crate::prayer::watch(&app.cfg.current.prayer, &app.tx);
+        app.arm_dhikr();
+        app.arm_small_reminders();
         app.look_at_wallpaper(false);
         match update::finish() {
-            Some(Finished::New) => app.note(GLYPH_UPDATE, tr("Updated"), &trf("This is PixelPerch {}", &[&env!("CARGO_PKG_VERSION")])),
+            Some(Finished::New) => app.note(GLYPH_UPDATE, tr("Updated"), &trf("This is Rafiqi {}", &[&env!("CARGO_PKG_VERSION")])),
             Some(Finished::Not) => app.push_popup(PopupKind::Error(tr("The update couldn't be put in place. Nothing has changed.").into())),
             None => {}
         }
@@ -651,6 +695,7 @@ impl App {
             self.volume_keys = None;
         }
         self.update_volume_keys();
+        self.update_wheel();
         self.update_daily();
         self.rest_later();
         update::sync(self.cfg.current.general.updates, &self.tx);
@@ -660,6 +705,25 @@ impl App {
         } else if self.preview.is_none() {
             self.preview = Some(Preview::start(self.tx.clone(), TIMER_PREVIEW));
         }
+    }
+
+    /// The drag wheel drops files into the Tools tab: no tab, no wheel.
+    fn update_wheel(&mut self) {
+        if self.cfg.current.tools.drag_wheel && self.panels.iter().any(|p| p.id() == PanelId::Tools) {
+            if self.wheel_keys.is_none() {
+                self.wheel_keys = wheel::watch(self.tx.clone()).inspect_err(|e| log::debug(e)).ok();
+            }
+        } else if self.wheel_keys.take().is_some() {
+            self.stop_wheel();
+        }
+    }
+
+    fn stop_wheel(&mut self) {
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd()), TIMER_WHEEL);
+        }
+        // Whatever it had seen is stale by the next time.
+        self.wheel = wheel::Drag::default();
     }
 
     /// Asks Windows for the keys in the settings.
@@ -672,6 +736,7 @@ impl App {
                 Job::Search if has(PanelId::Search) => self.cfg.current.search.key,
                 Job::Screenshot if has(PanelId::Tools) => self.cfg.current.screenshots.key,
                 Job::ToggleIsland => self.cfg.current.island.key,
+                Job::Voice if self.cfg.current.voice.enabled => self.cfg.current.voice.key,
                 _ => Default::default(),
             };
             if !self.hotkeys.set(hwnd, job, key) {
@@ -752,6 +817,117 @@ impl App {
         self.push_popup(PopupKind::Note { glyph, title: title.into(), detail: detail.into() });
     }
 
+    /// The voice key.
+    fn listen(&mut self) {
+        let voice = self.cfg.current.voice.clone();
+        if !crate::voice::engine::ready(&voice.model) {
+            self.note(GLYPH_MIC, "الأوامر الصوتية", "حمّل Whisper من الإعدادات الأول");
+        } else if crate::voice::press(&voice, &self.tx) {
+            crate::prayer::stop();
+            let how = match voice.mode.as_str() {
+                "hold" => "فضل ماسك المفتاح وسيبه لما تخلص",
+                "auto" => "اتكلم وهوقف لوحدي لما تسكت",
+                _ => "اتكلم، ودوس المفتاح تاني لما تخلص",
+            };
+            self.note(GLYPH_MIC, "سامعك...", how);
+        }
+    }
+
+    fn on_voice(&mut self, news: crate::voice::News) {
+        use crate::voice::News;
+        match news {
+            News::Thinking => self.note(GLYPH_MIC, "ثانية...", "بكتب اللي قلته"),
+            News::Failed(why) => self.note(GLYPH_MIC, "الأوامر الصوتية", why),
+            News::Heard(text) => self.obey(&text),
+            News::Found(text, path) => {
+                self.open_target(&path.to_string_lossy());
+                let name = path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+                self.note(GLYPH_MIC, &text, &format!("فتحت: {name}"));
+            }
+        }
+    }
+
+    /// Does what was said.
+    fn obey(&mut self, heard: &str) {
+        use crate::voice::Intent;
+        let custom = crate::voice::commands();
+        let said = match crate::voice::parse(heard, &custom, crate::voice::least(&self.cfg.current.voice.strictness)) {
+            Intent::Custom(i) => {
+                for target in custom.get(i).map_or(&[][..], |c| &c.run) {
+                    self.open_target(target);
+                }
+                "تمام".to_string()
+            }
+            Intent::StopAdhan => {
+                self.run_tray(TrayCommand::StopAdhan);
+                "وقّفت الأذان".into()
+            }
+            Intent::Azkar(section) => {
+                if self.show_tab(PanelId::Azkar) {
+                    self.route_to_panels(&AppEvent::VoiceAzkar(section));
+                    return;
+                }
+                "تبويب الأذكار مقفول".into()
+            }
+            Intent::NextPrayer => crate::prayer::panel::next_in_words().unwrap_or_else(|| "فعّل مواقيت الصلاة الأول".into()),
+            Intent::Time => {
+                let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
+                format!("الساعة {}:{:02}", (t.wHour + 11) % 12 + 1, t.wMinute)
+            }
+            Intent::Remind { minutes, what } => {
+                if self.panels.iter().any(|p| p.id() == PanelId::Calendar) {
+                    self.route_to_panels(&AppEvent::VoiceRemind { what, minutes });
+                    format!("هفكّرك بعد {minutes} دقيقة")
+                } else {
+                    "تبويب التقويم مقفول".into()
+                }
+            }
+            Intent::Volume(by) => match crate::controls::audio::Audio::new().ok().and_then(|a| {
+                let (level, _) = a.volume()?;
+                let to = (level + by as f32 / 100.0).clamp(0.0, 1.0);
+                a.set_volume(to).ok()?;
+                Some(to)
+            }) {
+                Some(to) => format!("الصوت {}%", (to * 100.0).round() as u32),
+                None => "معرفتش أغيّر الصوت".into(),
+            },
+            Intent::Mute(on) => {
+                if let Ok(a) = crate::controls::audio::Audio::new() {
+                    let _ = a.set_speaker_mute(on);
+                }
+                if on { "كتمت الصوت".into() } else { "رجّعت الصوت".into() }
+            }
+            Intent::Do(id) => {
+                crate::voice::act::run(&format!("do:{id}"));
+                match id {
+                    "shutdown" | "restart" => "بعد 30 ثانية. قول «الغي الإطفاء» لو غيرت رأيك".into(),
+                    _ => crate::voice::act::action(id).map_or_else(String::new, |a| a.label.into()),
+                }
+            }
+            Intent::Open(target) => {
+                self.open_target(target);
+                "بفتح".into()
+            }
+            Intent::Unknown => "مافهمتش الأمر".into(),
+        };
+        self.note(GLYPH_MIC, heard, &said);
+    }
+
+    /// Opens what a command names, as a double click in Explorer would.
+    fn open_target(&self, target: &str) {
+        if crate::voice::act::run(target) {
+            return;
+        }
+        if let Some(sound) = target.strip_prefix("play:") {
+            crate::prayer::play(sound, self.cfg.current.prayer.adhan_volume);
+            return;
+        }
+        let what = windows::core::HSTRING::from(target);
+        unsafe {
+            windows::Win32::UI::Shell::ShellExecuteW(None, windows::core::w!("open"), &what, None, None, SW_SHOWNORMAL);
+        }
+    }
+
     /// News for the Tools tab: what the island itself does about it.
     fn on_tool(&mut self, n: &News) {
         match n {
@@ -774,7 +950,11 @@ impl App {
                 log::debug(&format!("screenshot not kept: {e}"));
                 self.note(tools::panel::GLYPH_TROUBLE, tr("No screenshot"), tr("It couldn't be saved"));
             }
-            News::Shots(_) | News::Progress { .. } | News::Converted { .. } => {}
+            // It asks for more: the island is where.
+            News::Convert { to, .. } if to.asks() => {
+                self.show_tab(PanelId::Tools);
+            }
+            News::Convert { .. } | News::Looked { .. } | News::Shots(_) | News::Progress { .. } | News::Converted { .. } => {}
         }
     }
 
@@ -862,6 +1042,98 @@ impl App {
     /// Shows the current popup (growing into popup size if needed) or, when
     /// none is left, returns to the closed island (or opens it if hovered).
     fn show_current_popup(&mut self) {
+        if self.popups.current(Self::now_ms()).is_some_and(|k| k.size() == SizeClass::Card) {
+            let now = Self::now_ms();
+            let left = self.popups.left(now);
+            let whole = self.popups.current(now).map_or(0, |k| k.duration(0));
+            crate::azkar::card::set_total(whole.max(left));
+            crate::azkar::card::set_left(left);
+            unsafe {
+                SetTimer(Some(self.hwnd()), TIMER_CARD, CARD_TICK_MS, None);
+            }
+        }
+        self.lay_out_popup();
+        self.sync_rafiqi();
+    }
+
+    /// Rafiqi is under the island while it shows a popup of his, else gone.
+    /// The wait for the next verse or dhikr, from now.
+    fn arm_dhikr(&self) {
+        let cfg = &self.cfg.current.dhikr;
+        unsafe {
+            if cfg.enabled {
+                SetTimer(Some(self.hwnd()), TIMER_DHIKR, cfg.every_minutes.clamp(1, 24 * 60) * 60_000, None);
+            } else {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_DHIKR);
+            }
+        }
+    }
+
+    /// The waits for a glass of water and for a rest, each from now if its
+    /// time was changed.
+    fn arm_small_reminders(&mut self) {
+        let cfg = &self.cfg.current.rafiqi;
+        let want = [cfg.water_every, cfg.rest_every];
+        for (i, timer) in [TIMER_WATER, TIMER_EYES].into_iter().enumerate() {
+            if self.small_reminders[i] == want[i] {
+                continue;
+            }
+            self.small_reminders[i] = want[i];
+            unsafe {
+                if want[i] > 0 {
+                    SetTimer(Some(self.hwnd()), timer, want[i].min(24 * 60) * 60_000, None);
+                } else {
+                    let _ = KillTimer(Some(self.hwnd()), timer);
+                }
+            }
+        }
+    }
+
+    /// The card stays while the pointer is on it; true while it is.
+    fn read_card(&mut self, x: i32, y: i32) -> bool {
+        if self.size != SizeClass::Card {
+            return false;
+        }
+        let r = self.target_rect;
+        let on = (r.left..r.right).contains(&x) && (r.top..r.bottom).contains(&y);
+        if on && !self.popups.is_held() {
+            self.popups.hold(Self::now_ms());
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
+            }
+        } else if !on && self.popups.is_held() {
+            self.popups.release(Self::now_ms());
+            self.show_current_popup();
+        }
+        on
+    }
+
+    /// Whether a small reminder may come now; one that may not is left out.
+    fn may_remind(&self) -> bool {
+        !self.paused
+            && self.presence == Presence::Normal
+            && self.size != SizeClass::Expanded
+            && !self.size.is_popup()
+            && !crate::rafiqi::is_quiet()
+            && !crate::rafiqi::desktop::is_busy()
+    }
+
+    fn sync_rafiqi(&mut self) {
+        let wanted = (self.cfg.current.rafiqi.enabled || self.summoned)
+            && matches!(self.size, SizeClass::Popup | SizeClass::Card)
+            && !self.paused
+            && self.presence != Presence::Hidden;
+        let popup = self.popups.current(Self::now_ms()).filter(|_| wanted);
+        let Some((popup, act)) = popup.and_then(|k| crate::rafiqi::act_of(k).map(|a| (k, a))) else {
+            return crate::rafiqi::hide();
+        };
+        let island = self.target_rect;
+        let scale = self.monitor.scale;
+        let at = ((island.left + island.right) / 2, island.bottom + (4.0 * scale).round() as i32);
+        crate::rafiqi::show(popup, act, at, scale, &self.tx);
+    }
+
+    fn lay_out_popup(&mut self) {
         let now = Self::now_ms();
         let showing = self.popups.current(now).map(PopupKind::size);
         let Some(size) = showing else {
@@ -904,6 +1176,8 @@ impl App {
 
     /// Back to the closed island from a popup.
     fn close_popup(&mut self) {
+        self.summoned = false;
+        crate::rafiqi::hide();
         let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
         if let Err(e) = self.place(self.rest_size(), true) {
             log::debug(&format!("popup close failed: {e}"));
@@ -1047,7 +1321,7 @@ impl App {
         } else if !allow_region {
             true
         } else if self.size.is_popup() {
-            app_of_popup(self.popups.current(Self::now_ms())).is_none()
+            popup_click_through(self.size, self.popups.current(Self::now_ms()))
         } else {
             closed_click_through(self.cfg.current.island.open_on, false, self.idle_hidden())
         };
@@ -1117,7 +1391,7 @@ impl App {
                     let dot = panels.iter().find_map(|p| p.strip_indicator());
                     draw_idle(p, full, &theme, date, dot, panels.iter().find_map(|p| p.countdown()), clock_scale);
                 }
-                SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
+                SizeClass::Level | SizeClass::Popup | SizeClass::Card if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
                         popup::draw(p, full, k);
                     }
@@ -1140,7 +1414,7 @@ impl App {
                     }
                 }
                 // A popup on its way out has nothing left to show.
-                SizeClass::Level | SizeClass::Popup => {}
+                SizeClass::Level | SizeClass::Popup | SizeClass::Card => {}
                 SizeClass::Collapsed | SizeClass::Music => {
                     let indicators: Vec<_> = panels.iter().filter_map(|p| p.strip_indicator()).collect();
                     let widths: Vec<f32> = indicators.iter().map(|i| indicator_width(p, i, 16.0).max(16.0)).collect();
@@ -1383,6 +1657,7 @@ impl App {
             log::debug(&format!("expand failed: {e}"));
             return;
         }
+        crate::rafiqi::hide();
         self.with_active(|p, ctx| p.on_open(ctx));
         self.redraw();
         self.look_at_wallpaper(false);
@@ -1439,13 +1714,19 @@ impl App {
     /// The dock's battery was clicked: the notch's Quick Controls, or
     /// Windows' own quick settings when the notch can't show them.
     fn open_controls(&mut self) {
-        let tab = self.panels.iter().position(|p| p.id() == PanelId::Controls);
+        self.open_panel(PanelId::Controls);
+    }
+
+    /// A dock button that opens a tab; Quick Controls falls back to Windows'
+    /// quick settings when the island can't show.
+    fn open_panel(&mut self, id: PanelId) {
+        let tab = self.panels.iter().position(|p| p.id() == id);
         let can = tab.is_some() && allows_island_action(self.paused, self.presence);
         let open = self.size == SizeClass::Expanded;
         match (controls_action(can), tab) {
             // A second click closes it, like Windows' own quick settings.
             (ControlsAction::Notch, Some(idx)) if open && self.active == idx => self.collapse(),
-            (ControlsAction::Notch, Some(_)) if open => self.select_tab(PanelId::Controls),
+            (ControlsAction::Notch, Some(_)) if open => self.select_tab(id),
             (ControlsAction::Notch, Some(idx)) => {
                 // Collapsed: open straight onto the tab (expand opens it).
                 self.active = idx;
@@ -1454,7 +1735,8 @@ impl App {
                     self.held_until = Some(unsafe { GetTickCount64() } + DOCK_HOLD_MS);
                 }
             }
-            _ => crate::controls::system::send_keys(&[VK_LWIN.0, u16::from(b'A')]),
+            _ if id == PanelId::Controls => crate::controls::system::send_keys(&[VK_LWIN.0, u16::from(b'A')]),
+            _ => {}
         }
     }
 
@@ -1550,10 +1832,9 @@ impl App {
         (x as f32 / self.monitor.scale, y as f32 / self.monitor.scale)
     }
 
-    fn drag_to(&mut self, x: f32, done: bool) {
+    fn drag_to(&mut self, (x, y): (f32, f32), done: bool) {
         let Some((r, base)) = &self.dragging else { return };
-        let f = ((x - r.x) / r.w).clamp(0.0, 1.0);
-        let a = drag_action(base, f, done);
+        let a = drag_action(base, fraction(*r, x, y), done);
         self.panel_action(&a);
     }
 
@@ -1611,6 +1892,14 @@ impl App {
         }
         match e {
             AppEvent::ConfigChanged => self.reload_config(),
+            AppEvent::CtrlDown => {
+                // A press still on its way when the wheel was switched off counts for nothing.
+                if self.wheel_keys.is_some() && wheel::wanted() {
+                    unsafe {
+                        SetTimer(Some(self.hwnd()), TIMER_WHEEL, wheel::TICK_MS, None);
+                    }
+                }
+            }
             AppEvent::WorkArea => {
                 self.follow_work_area();
                 unsafe {
@@ -1619,6 +1908,7 @@ impl App {
             }
             AppEvent::Run(cmd) => self.run_tray(cmd),
             AppEvent::OpenControls => self.open_controls(),
+            AppEvent::OpenPanel(id) => self.open_panel(id),
             AppEvent::CloseIsland => self.collapse(),
             AppEvent::Tool(n) => {
                 self.on_tool(&n);
@@ -1663,6 +1953,52 @@ impl App {
             AppEvent::Volume { level, muted, popup: true } if self.cfg.current.popups.volume => {
                 self.push_popup(PopupKind::Volume { level, muted });
             }
+            AppEvent::Summon(kind) => {
+                // Asked for by hand: he comes even when switched off.
+                self.summoned = true;
+                match kind {
+                    crate::prayer::Kind::Ayah | crate::prayer::Kind::Zikr => {
+                        let ayah = kind == crate::prayer::Kind::Ayah;
+                        self.turn += 2;
+                        self.push_popup(crate::azkar::card::pick(ayah, self.turn / 2 - 1));
+                    }
+                    _ => self.push_popup(PopupKind::Prayer(kind)),
+                }
+            }
+            AppEvent::Voice(news) => self.on_voice(news),
+            // For the panels only.
+            AppEvent::VoiceRemind { .. } | AppEvent::VoiceAzkar(_) => {}
+            AppEvent::FocusOver(minutes) => self.push_popup(PopupKind::Timer { minutes }),
+            AppEvent::RafiqiCut => crate::rafiqi::desktop::look_again(true),
+            AppEvent::AdhanAgain => unsafe {
+                SetTimer(Some(self.hwnd()), TIMER_AGAIN, AGAIN_MS, None);
+            },
+            AppEvent::RafiqiClicked => {
+                crate::prayer::stop();
+                if self.size.is_popup() {
+                    self.popups.dismiss(Self::now_ms());
+                    self.show_current_popup();
+                }
+            }
+            AppEvent::Prayer(kind) if self.cfg.current.prayer.enabled => {
+                if matches!(kind, crate::prayer::Kind::Adhan(_)) {
+                    crate::rafiqi::adhan_was();
+                    self.last_adhan = Some(kind);
+                } else if crate::rafiqi::is_quiet() {
+                    return;
+                }
+                if kind == crate::prayer::Kind::Sleep
+                    && let Some(ms) = crate::prayer::night_ms()
+                {
+                    crate::rafiqi::desktop::sleep(ms);
+                }
+                // Not over a game or a film.
+                if matches!(kind, crate::prayer::Kind::Adhan(_)) && !self.paused && self.presence != Presence::Hidden {
+                    let prayer = &self.cfg.current.prayer;
+                    crate::prayer::play(&prayer.adhan_sound, prayer.adhan_volume);
+                }
+                self.push_popup(PopupKind::Prayer(kind));
+            }
             AppEvent::MicMuted(m) if self.cfg.current.popups.mic => self.push_popup(PopupKind::Mic(m)),
             AppEvent::CapsLock(on) if self.cfg.current.popups.caps_lock => self.push_popup(PopupKind::Caps(on)),
             AppEvent::Brightness(b) if self.cfg.current.popups.brightness => {
@@ -1691,6 +2027,9 @@ impl App {
             | AppEvent::TaskSample(_)
             | AppEvent::ClipboardChanged
             | AppEvent::Notifications(_)
+            | AppEvent::DockIcons(_)
+            | AppEvent::DockPrograms(_)
+            | AppEvent::DockPins(_)
             | AppEvent::NotificationAccess(_)
             | AppEvent::Controls(_) => self.route_to_panels(&e),
             AppEvent::Volume { .. }
@@ -1700,6 +2039,7 @@ impl App {
             | AppEvent::BluetoothConnected { .. }
             | AppEvent::BluetoothDisconnected { .. }
             | AppEvent::WifiChanged { .. }
+            | AppEvent::Prayer(_)
             | AppEvent::TrayChanged => {}
         }
     }
@@ -1796,6 +2136,9 @@ impl App {
         crate::calendar::feeds::set_notes(self.cfg.current.calendar.notes);
         crate::music::session::set_player(&self.cfg.current.music.player);
         self.tray.set_visible(tray_visible(&self.cfg.current));
+        crate::prayer::watch(&self.cfg.current.prayer, &self.tx);
+        self.arm_dhikr();
+        self.arm_small_reminders();
         let cfg = &self.cfg.current;
         taskbar::sync(cfg, &self.dev, &self.tx);
         let new_order = panel_ids(cfg);
@@ -1838,6 +2181,8 @@ impl App {
     /// while the island is visible.
     fn apply_visibility(&mut self) {
         let show = !self.paused && self.presence != Presence::Hidden;
+        self.sync_rafiqi();
+        crate::rafiqi::desktop::sync(&self.cfg.current.rafiqi, show, &self.tx);
         self.sync_closed_input(!self.shrinking);
         self.update_volume_keys();
         let _ = self.visual.set_visible(show);
@@ -1966,6 +2311,9 @@ impl App {
         if self.dragging.is_some() || self.bar_drag.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() {
             return;
         }
+        if self.read_card(pt.x, pt.y) {
+            return;
+        }
         let inside = self.hot_zone().contains(pt.x, pt.y);
         let now = unsafe { GetTickCount64() };
         let delay = self.cfg.current.island.hover_delay_ms;
@@ -2025,8 +2373,16 @@ impl App {
             TrayCommand::Restart => self.restart(),
             TrayCommand::Quit => self.quit(),
             TrayCommand::Update => self.install_update(),
-            TrayCommand::ShowWindowsTaskbar | TrayCommand::UsePixelPerchTaskbar => {
-                let enabled = cmd == TrayCommand::UsePixelPerchTaskbar;
+            TrayCommand::StopAdhan => {
+                crate::prayer::stop();
+                // Its card goes with it.
+                if matches!(self.popups.current(Self::now_ms()), Some(PopupKind::Prayer(crate::prayer::Kind::Adhan(_)))) {
+                    self.popups.dismiss(Self::now_ms());
+                    self.show_current_popup();
+                }
+            }
+            TrayCommand::ShowWindowsTaskbar | TrayCommand::UseRafiqiTaskbar => {
+                let enabled = cmd == TrayCommand::UseRafiqiTaskbar;
                 let value = if enabled { "true" } else { "false" };
                 let saved = if self.cfg.current.taskbar.preview {
                     crate::settings::edit::save_keys("taskbar", &[("preview", "false"), ("enabled", value)])
@@ -2250,7 +2606,7 @@ impl App {
                         SetCapture(self.hwnd());
                     }
                     self.dragging = Some((h.rect, h.action.clone()));
-                    self.drag_to(x, false);
+                    self.drag_to((x, y), false);
                 }
                 self.press = hit_test(&self.hits, x, y).and_then(|h| drag_out(&h.action)).map(|a| (x, y, a));
                 if self.dragging.is_none() && self.size == SizeClass::Expanded && self.with_active(|p, ctx| p.on_press(x, y, ctx)) {
@@ -2429,6 +2785,12 @@ impl App {
                 self.take_shot(self.shot_whole);
                 Some(LRESULT(0))
             }
+            WM_TIMER if wparam.0 == TIMER_WHEEL => {
+                if self.wheel.tick(&self.dev, self.cfg.current.active_theme(), &self.tx) {
+                    self.stop_wheel();
+                }
+                Some(LRESULT(0))
+            }
             WM_TIMER if wparam.0 == TIMER_PREVIEW => {
                 if let Some(p) = &mut self.preview {
                     p.on_timer();
@@ -2439,6 +2801,7 @@ impl App {
                 match Job::from_id(wparam.0) {
                     Some(Job::Search) if self.picker.is_none() => self.toggle_search(),
                     Some(Job::Screenshot) => self.take_shot(false),
+                    Some(Job::Voice) => self.listen(),
                     Some(Job::ToggleIsland) if self.picker.is_none() => self.toggle_island(),
                     _ => {}
                 }
@@ -2542,8 +2905,8 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_MOUSEMOVE if self.dragging.is_some() => {
-                let (x, _) = self.dip_from_lparam(lparam);
-                self.drag_to(x, false);
+                let at = self.dip_from_lparam(lparam);
+                self.drag_to(at, false);
                 Some(LRESULT(0))
             }
             WM_MOUSEMOVE => {
@@ -2606,7 +2969,56 @@ impl App {
                 }
                 Some(LRESULT(1))
             }
+            WM_TIMER if wparam.0 == TIMER_DHIKR => {
+                // Not over a game or while paused: it waits for the next one.
+                if self.may_remind() {
+                    let k = crate::azkar::card::next(self.turn);
+                    self.turn += 1;
+                    self.push_popup(k);
+                }
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_WATER || wparam.0 == TIMER_EYES => {
+                if self.may_remind() {
+                    let water = wparam.0 == TIMER_WATER;
+                    self.push_popup(PopupKind::Prayer(if water { crate::prayer::Kind::Water } else { crate::prayer::Kind::Rest }));
+                }
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_AGAIN => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_AGAIN);
+                }
+                if let Some(kind) = self.last_adhan {
+                    self.push_popup(PopupKind::Prayer(kind));
+                }
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_CARD => {
+                if self.size == SizeClass::Card {
+                    crate::azkar::card::set_left(self.popups.left(Self::now_ms()));
+                    self.redraw();
+                } else {
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd()), TIMER_CARD);
+                    }
+                }
+                Some(LRESULT(0))
+            }
+            WM_LBUTTONUP if self.size == SizeClass::Card => {
+                // A click puts it away, and the adhan with it.
+                crate::prayer::stop();
+                self.popups.dismiss(Self::now_ms());
+                self.dwell.block_until_leave();
+                if self.popups.current(Self::now_ms()).is_some() {
+                    self.show_current_popup();
+                } else {
+                    self.close_popup();
+                }
+                Some(LRESULT(0))
+            }
             WM_LBUTTONUP if self.size.is_popup() => {
+                crate::prayer::stop();
                 if let Some((id, name)) = app_of_popup(self.popups.current(Self::now_ms())) {
                     // Checked and opened as a shell item, never as a command line.
                     crate::search::running::go_to(id, name);
@@ -2670,8 +3082,8 @@ impl App {
                 if self.dragging.is_some() {
                     // Finished before letting go: that runs WM_CAPTURECHANGED
                     // at once, which drops the drag.
-                    let (x, _) = self.dip_from_lparam(lparam);
-                    self.drag_to(x, true);
+                    let at = self.dip_from_lparam(lparam);
+                    self.drag_to(at, true);
                     self.dragging = None;
                     unsafe {
                         let _ = ReleaseCapture();
@@ -2790,7 +3202,7 @@ fn choose_monitor(cfg: &Config) -> Option<MonitorInfo> {
 fn open_settings_file() {
     let path = config::config_path();
     if !path.exists() {
-        let _ = std::fs::write(&path, "# PixelPerch settings. Empty = all defaults. See README for every option.\n");
+        let _ = std::fs::write(&path, "# Rafiqi settings. Empty = all defaults. See README for every option.\n");
     }
     unsafe {
         ShellExecuteW(None, w!("open"), &HSTRING::from(path.as_os_str()), None, None, SW_SHOWNORMAL);
@@ -3183,6 +3595,13 @@ mod tests {
         assert_eq!(app_of_popup(Some(&notice(""))), None, "nothing known to open");
         assert_eq!(app_of_popup(Some(&PopupKind::Error("x".into()))), None);
         assert_eq!(app_of_popup(None), None);
+    }
+
+    #[test]
+    fn a_card_takes_the_click_that_closes_it() {
+        let card = crate::azkar::card::pick(false, 0);
+        assert!(!popup_click_through(SizeClass::Card, Some(&card)));
+        assert!(popup_click_through(SizeClass::Popup, Some(&PopupKind::Error("x".into()))));
     }
 
     #[test]

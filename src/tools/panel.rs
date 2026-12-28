@@ -5,9 +5,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
+use windows::Win32::Graphics::DirectWrite::DWRITE_TEXT_METRICS;
 
 use super::capture::{self, SHOWN};
-use super::convert::{self, Kind, Outcome, To};
+use super::ask::Form;
+use super::convert::{self, How, Kind, Outcome, To, called};
 use super::documents::{self, Engine};
 use super::{News, choose, libre};
 use crate::config::Rgba;
@@ -24,21 +26,21 @@ use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 const GAP: f32 = 8.0;
-const PAD: f32 = 14.0;
+pub const PAD: f32 = 14.0;
 const RADIUS: f32 = 16.0;
 const SHOT_W: f32 = 244.0;
-const HEAD: f32 = 20.0;
-const BUTTON_H: f32 = 32.0;
+pub const HEAD: f32 = 20.0;
+pub const BUTTON_H: f32 = 32.0;
 const CHIP_H: f32 = 28.0;
 const CHIP_PAD: f32 = 13.0;
 const TILE_ALPHA: u8 = 0x12;
-const BUTTON_ALPHA: u8 = 0x1C;
+pub const BUTTON_ALPHA: u8 = 0x1C;
 
 const GLYPH_AREA: char = '\u{EF20}';
 const GLYPH_SCREEN: char = '\u{E7F4}';
 const GLYPH_FOLDER: char = '\u{E838}';
 const GLYPH_FILES: char = '\u{E896}';
-const GLYPH_CLOSE: char = '\u{E711}';
+pub const GLYPH_CLOSE: char = '\u{E711}';
 const GLYPH_DONE: char = '\u{E73E}';
 pub const GLYPH_SHOT: char = '\u{E722}';
 pub const GLYPH_TROUBLE: char = '\u{E783}';
@@ -55,6 +57,10 @@ pub enum ToolAction {
     Choose,
     Convert(To),
     Cancel,
+    /// Type into the field for pages.
+    Type,
+    /// Make what was asked for.
+    Save,
     /// Show what was made in its folder.
     Show,
     /// Put the files away.
@@ -80,6 +86,8 @@ pub struct ToolsPanel {
     /// The screenshot key, as people write it.
     key: String,
     work: Work,
+    /// Asks before it makes something; over everything else here.
+    form: Option<Form>,
     /// What can convert the files there are, if they need one.
     engine: Option<Engine>,
     /// Why the last try didn't work.
@@ -88,26 +96,12 @@ pub struct ToolsPanel {
     popups: Vec<PopupKind>,
 }
 
-fn faint(c: Rgba, a: u8) -> Rgba {
+pub fn faint(c: Rgba, a: u8) -> Rgba {
     Rgba(c.0, c.1, c.2, a)
 }
 
 fn file_name(path: &str) -> String {
     Path::new(path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
-}
-
-/// "holiday.png", or "4 pictures".
-fn called(kind: Kind, files: &[String]) -> String {
-    match (files, kind) {
-        ([one], _) => file_name(one),
-        (many, Kind::Picture) => trf("{} pictures", &[&many.len()]),
-        (many, Kind::Sound) => trf("{} sound files", &[&many.len()]),
-        (many, Kind::Video) => trf("{} videos", &[&many.len()]),
-        (many, Kind::Document) => trf("{} documents", &[&many.len()]),
-        (many, Kind::Pdf) => trf("{} PDFs", &[&many.len()]),
-        (many, Kind::Sheet) => trf("{} spreadsheets", &[&many.len()]),
-        (many, Kind::Slides) => trf("{} presentations", &[&many.len()]),
-    }
 }
 
 /// "Saved as holiday.jpg", or "4 files saved".
@@ -135,6 +129,7 @@ impl ToolsPanel {
 
     /// Takes new files in, unless it is busy.
     fn take_files(&mut self, files: &[String]) {
+        self.end_form();
         if matches!(self.work, Work::Running { .. }) {
             self.trouble = Some(tr("Wait for this one first").into());
             return;
@@ -149,7 +144,35 @@ impl ToolsPanel {
         }
     }
 
-    fn start(&mut self, to: To, ctx: &Ctx) {
+    /// A drop on the drag wheel while a job runs keeps the job and says so.
+    fn refuse_if_busy(&mut self) -> bool {
+        let busy = matches!(self.work, Work::Running { .. });
+        if busy {
+            // The island is likely closed: a popup is what gets seen. Open, it
+            // shows none.
+            self.trouble = Some(tr("Wait for this one first").into());
+            self.popups.push(PopupKind::Note { glyph: GLYPH_TROUBLE, title: tr("Not converted").into(), detail: tr("Wait for this one first").into() });
+        }
+        busy
+    }
+
+    fn end_form(&mut self) {
+        if let Some(mut form) = self.form.take() {
+            form.field.release();
+        }
+    }
+
+    /// Begins what the form asked for, once it has its answer.
+    fn save_form(&mut self, ctx: &Ctx) {
+        let Some(how) = self.form.as_ref().and_then(Form::answer) else { return };
+        let Some(mut form) = self.form.take() else { return };
+        form.field.release();
+        self.engine = documents::engine(form.kind);
+        self.work = Work::Ready { kind: form.kind, files: form.files };
+        self.start(form.to, how, ctx);
+    }
+
+    fn start(&mut self, to: To, how: How, ctx: &Ctx) {
         let (kind, files) = match std::mem::take(&mut self.work) {
             Work::Ready { kind, files } => (kind, files),
             other => {
@@ -159,7 +182,7 @@ impl ToolsPanel {
         };
         self.jobs += 1;
         self.trouble = None;
-        let stop = convert::start(self.jobs, files.clone(), kind, to, ctx.tx.clone());
+        let stop = convert::start(self.jobs, files.clone(), kind, to, how, ctx.tx.clone());
         self.work = Work::Running { job: self.jobs, to, part: 0.0, kind, files, stop };
     }
 
@@ -186,8 +209,9 @@ impl ToolsPanel {
             self.work = Work::Done(o.clone());
             return true;
         }
-        // Another format may still work. Stopped by hand: no words.
-        self.work = Work::Ready { kind, files };
+        // Another format may still work; a ZIP has no others to offer.
+        // Stopped by hand: no words.
+        self.work = if kind == Kind::Any { Work::Empty } else { Work::Ready { kind, files } };
         if !o.stopped {
             self.popups.push(note(GLYPH_TROUBLE, tr("Not converted"), o.why.clone()));
             self.trouble = Some(o.why.clone());
@@ -234,8 +258,18 @@ impl ToolsPanel {
         match &self.work {
             Work::Empty => {
                 p.icon(GLYPH_FILES, RectF { h: 30.0, ..inner }, 20.0, theme.subtext);
-                let mid = TextStyle { align: Align::Center, ..soft };
-                p.text(trouble.unwrap_or(tr("Drop pictures, videos or documents here")), line(34.0), &mid);
+                // What went wrong may name a file: it gets the lines it needs,
+                // down to the button.
+                // Where they don't all fit, one line that ends in "…" is better
+                // than lines cut through.
+                let mut mid = TextStyle { align: Align::Center, ellipsis: trouble.is_none(), ..soft };
+                let below = line(34.0);
+                let wanted = trouble.map_or(0.0, |t| tall(p, t, inner.w, &mid));
+                let mut h = trouble_height(wanted, foot.y - below.y - 4.0, below.h);
+                if wanted > h {
+                    (mid.ellipsis, h) = (true, below.h);
+                }
+                p.text(trouble.unwrap_or(tr("Drop pictures, videos or documents here")), RectF { h, ..below }, &mid);
                 let label = tr("Choose files");
                 let w = fit(p, label, 124.0).min(foot.w);
                 button(p, RectF { x: foot.x + (foot.w - w) / 2.0, w, ..foot }, None, label, ToolAction::Choose, hits);
@@ -264,7 +298,7 @@ impl ToolsPanel {
             }
             Work::Running { to, part, kind, files, .. } => {
                 p.text(&called(*kind, files), line(0.0), &name);
-                let how_far = trf("To {}  ·  {}%", &[&to.label(), &((part * 100.0) as u32)]);
+                let how_far = running_text(*to, (part * 100.0) as u32);
                 p.text(trouble.unwrap_or(&how_far), line(20.0), &soft);
                 p.progress(RectF { y: inner.y + 50.0, h: 6.0, ..inner }, *part, theme.accent);
                 let label = tr("Cancel");
@@ -282,6 +316,15 @@ impl ToolsPanel {
     }
 }
 
+/// The line under a running job's name. The tools for pictures and PDFs are not formats to
+/// make something "to".
+fn running_text(to: To, percent: u32) -> String {
+    match to {
+        To::Half | To::Smaller | To::Gray | To::Clean | To::Edit | To::Merge | To::Split | To::Pages => trf("{}  ·  {}%", &[&to.label(), &percent]),
+        _ => trf("To {}  ·  {}%", &[&to.label(), &percent]),
+    }
+}
+
 /// A picture in the middle of `r`, whole.
 pub fn fitted(px: (u32, u32), r: RectF) -> RectF {
     let (w, h) = (px.0.max(1) as f32, px.1.max(1) as f32);
@@ -290,12 +333,27 @@ pub fn fitted(px: (u32, u32), r: RectF) -> RectF {
 }
 
 /// A button's width for `label`: at least `least`, wider for longer words.
-fn fit(p: &Painter, label: &str, least: f32) -> f32 {
+pub fn fit(p: &Painter, label: &str, least: f32) -> f32 {
     let st = TextStyle { size: 12.5, weight: 600, ..TextStyle::default() };
     (p.text_width(label, &st).ceil() + 2.0 * CHIP_PAD + 8.0).max(least)
 }
 
-fn head(p: &mut Painter, r: RectF, title: &str) {
+/// As high as the words want, within the room there is, and a line at least:
+/// a low island leaves less than that.
+fn trouble_height(wanted: f32, room: f32, line: f32) -> f32 {
+    wanted.min(room).max(line)
+}
+
+/// How high `s` is when it wraps at `w`.
+fn tall(p: &Painter, s: &str, w: f32, st: &TextStyle) -> f32 {
+    let mut m = DWRITE_TEXT_METRICS::default();
+    match p.lines(s, w, st).map(|l| unsafe { l.GetMetrics(&mut m) }) {
+        Some(Ok(())) => m.height.ceil(),
+        _ => 0.0,
+    }
+}
+
+pub fn head(p: &mut Painter, r: RectF, title: &str) {
     let theme = p.theme.clone();
     p.round_rect(r, RADIUS, faint(theme.text, TILE_ALPHA));
     let st = TextStyle { size: 12.5, weight: 600, color: theme.text, ..TextStyle::default() };
@@ -304,14 +362,14 @@ fn head(p: &mut Painter, r: RectF, title: &str) {
 }
 
 /// A small button in a tile's top right corner.
-fn corner(p: &mut Painter, r: RectF, glyph: char, size: f32, a: ToolAction, hits: &mut Vec<HitRegion>) {
+pub fn corner(p: &mut Painter, r: RectF, glyph: char, size: f32, a: ToolAction, hits: &mut Vec<HitRegion>) {
     let b = RectF { x: r.x + r.w - PAD - 22.0, y: r.y + PAD - 3.0, w: 26.0, h: 26.0 };
     let color = p.theme.subtext;
     p.icon(glyph, b, size, color);
     hits.push(HitRegion { rect: b, action: Action::Tool(a), drag: false });
 }
 
-fn button(p: &mut Painter, r: RectF, glyph: Option<char>, label: &str, a: ToolAction, hits: &mut Vec<HitRegion>) {
+pub fn button(p: &mut Painter, r: RectF, glyph: Option<char>, label: &str, a: ToolAction, hits: &mut Vec<HitRegion>) {
     let theme = p.theme.clone();
     p.round_rect(r, r.h / 2.0, faint(theme.text, BUTTON_ALPHA));
     let st = TextStyle { size: 12.5, weight: 600, color: theme.text, align: Align::Center, ..TextStyle::default() };
@@ -344,9 +402,13 @@ impl Panel for ToolsPanel {
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
         self.trouble = None;
+        self.end_form();
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        if let Some(form) = &mut self.form {
+            return form.draw(p, area, hits);
+        }
         self.draw_shots(p, RectF { w: SHOT_W, ..area }, hits);
         self.draw_convert(p, RectF { x: area.x + SHOT_W + GAP, w: area.w - SHOT_W - GAP, ..area }, hits);
     }
@@ -370,7 +432,13 @@ impl Panel for ToolsPanel {
                 system::open(&dir.to_string_lossy());
             }
             ToolAction::Choose => choose::choose(ctx.tx.clone()),
-            ToolAction::Convert(to) => self.start(*to, ctx),
+            ToolAction::Convert(to) => self.start(*to, How::Usual, ctx),
+            ToolAction::Type => {
+                if let Some(form) = &mut self.form {
+                    form.field.focus(ctx.hwnd);
+                }
+            }
+            ToolAction::Save => self.save_form(ctx),
             ToolAction::Cancel => {
                 if let Work::Running { stop, .. } = &self.work {
                     stop.store(true, Ordering::Relaxed);
@@ -384,6 +452,7 @@ impl Panel for ToolsPanel {
                 }
             }
             ToolAction::GetLibre => system::open(libre::SITE),
+            ToolAction::Clear if self.form.is_some() => self.end_form(),
             ToolAction::Clear => {
                 self.work = Work::Empty;
                 self.trouble = None;
@@ -396,6 +465,26 @@ impl Panel for ToolsPanel {
         let AppEvent::Tool(news) = e else { return false };
         match news {
             News::DragIn => false,
+            News::Convert { files, kind, to } => {
+                if !self.refuse_if_busy() && to.asks() {
+                    self.end_form();
+                    (self.work, self.trouble) = (Work::Empty, None);
+                    let mut form = Form::new(files.clone(), *kind, *to);
+                    form.look(ctx.tx.clone());
+                    if *to == To::Pages {
+                        form.field.focus(ctx.hwnd);
+                    }
+                    self.form = Some(form);
+                } else if !matches!(self.work, Work::Running { .. }) {
+                    self.end_form();
+                    // The wheel has chosen the files: `together` would drop some.
+                    self.engine = documents::engine(*kind);
+                    self.work = Work::Ready { kind: *kind, files: files.clone() };
+                    self.start(*to, How::Usual, ctx);
+                }
+                true
+            }
+            News::Looked { file, to, seen } => self.form.as_mut().is_some_and(|f| f.looked(ctx.dev, file, *to, seen)),
             News::Files(files) => {
                 self.take_files(files);
                 true
@@ -414,6 +503,39 @@ impl Panel for ToolsPanel {
             News::Progress { job, part } => self.on_progress(*job, *part),
             News::Converted { job, outcome } => self.on_converted(*job, outcome),
         }
+    }
+
+    fn on_char(&mut self, c: char, ctx: &mut Ctx) -> bool {
+        let Some(form) = self.form.as_mut().filter(|f| f.field.active()) else { return false };
+        match c {
+            '\r' => self.save_form(ctx),
+            '\u{1b}' if form.field.text.is_empty() => self.end_form(),
+            c => form.type_char(c, ctx.hwnd),
+        }
+        true
+    }
+
+    fn on_press(&mut self, x: f32, y: f32, _ctx: &mut Ctx) -> bool {
+        self.form.as_mut().is_some_and(|f| f.press(x, y))
+    }
+
+    fn on_press_move(&mut self, x: f32, y: f32) {
+        if let Some(form) = &mut self.form {
+            form.drag(x, y);
+        }
+    }
+
+    fn on_press_end(&mut self, _let_go: bool, _ctx: &mut Ctx) -> bool {
+        if let Some(form) = &mut self.form {
+            form.let_go();
+        }
+        true
+    }
+
+    /// It was opened from a drop elsewhere on the screen: the pointer has a
+    /// way to go. X puts it away.
+    fn holds_open(&self) -> bool {
+        self.form.is_some()
     }
 
     fn take_popups(&mut self) -> Vec<PopupKind> {
@@ -448,6 +570,15 @@ mod tests {
     }
 
     #[test]
+    fn a_drop_on_the_wheel_while_busy_keeps_the_job() {
+        let mut t = running();
+        assert!(t.refuse_if_busy());
+        assert!(matches!(t.work, Work::Running { job: 4, .. }));
+        assert_eq!(t.popups.len(), 1);
+        assert!(!ToolsPanel::new().refuse_if_busy());
+    }
+
+    #[test]
     fn a_finished_job_shows_its_file_and_an_old_one_changes_nothing() {
         let mut t = running();
         assert!(!t.on_progress(3, 0.9) && t.on_progress(4, 0.5));
@@ -466,6 +597,55 @@ mod tests {
         let mut t = running();
         t.on_converted(4, &Outcome { stopped: true, ..Default::default() });
         assert!(matches!(t.work, Work::Ready { .. }) && t.trouble.is_none() && t.popups.is_empty());
+    }
+
+    #[test]
+    fn a_failed_zip_leaves_the_tab_empty_and_says_why() {
+        let work = Work::Running { job: 4, to: To::Zip, part: 0.0, kind: Kind::Any, files: s(&["D:\\a.exe"]), stop: Arc::default() };
+        let mut t = ToolsPanel { work, ..ToolsPanel::new() };
+        t.on_converted(4, &Outcome { failed: s(&["D:\\a.exe"]), why: "no room".into(), ..Default::default() });
+        assert!(matches!(t.work, Work::Empty) && t.trouble.as_deref() == Some("no room"));
+        assert_eq!(t.popups.len(), 1);
+        assert_eq!(called(Kind::Any, &s(&["a.exe", "b"])), "2 files");
+    }
+
+    #[test]
+    fn a_picture_tool_at_work_is_not_called_a_format() {
+        assert_eq!(running_text(To::Mp3, 5), "To MP3  ·  5%");
+        assert_eq!(running_text(To::Gif, 50), "To GIF  ·  50%");
+        for to in [To::Half, To::Smaller, To::Gray, To::Clean] {
+            assert_eq!(running_text(to, 7), format!("{}  ·  7%", to.label()));
+        }
+    }
+
+    #[test]
+    fn the_trouble_line_never_asks_for_less_than_a_line() {
+        // What it needs, within what there is.
+        assert_eq!(trouble_height(48.0, 60.0, 18.0), 48.0);
+        assert_eq!(trouble_height(80.0, 60.0, 18.0), 60.0);
+        assert_eq!(trouble_height(0.0, 60.0, 18.0), 18.0);
+        // A low island (Open height 200) and lower still: a line all the same.
+        for room in [12.0, 0.0, -40.0] {
+            assert_eq!(trouble_height(48.0, room, 18.0), 18.0, "{room}");
+        }
+    }
+
+    #[test]
+    fn picture_a_long_trouble_on_the_empty_tab() {
+        let trouble = Some("This file can't be read: Holiday in the mountains, all of us together (final copy).png".into());
+        let mut t = ToolsPanel { key: "Ctrl+Print Screen".into(), trouble, ..ToolsPanel::new() };
+        use crate::ui::painter::shot;
+        shot::tab_as("tools-trouble", PanelId::Tools, |p, area, hits| t.draw(p, area, hits));
+        // The lowest the island can be set to in Settings: less than a line
+        // is left between the icon and the button.
+        let w: f32 = std::env::var("NP_WIDTH").ok().and_then(|w| w.parse().ok()).unwrap_or(560.0) - 24.0;
+        shot::clear("tools-trouble-low", w as u32, 200, |p| {
+            let mut hits = Vec::new();
+            let order = crate::panels::panel_order(&crate::config::Config::default().panels);
+            let full = RectF { x: 0.0, y: 0.0, w, h: 200.0 };
+            let area = crate::ui::tabs::draw_tabs(p, full, &order, PanelId::Tools, None, &mut hits);
+            t.draw(p, area, &mut hits);
+        });
     }
 
     #[test]

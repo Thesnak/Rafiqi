@@ -17,6 +17,9 @@ pub enum Action {
     Notif(crate::notifications::panel::NotifAction),
     Ctl(crate::controls::panel::CtlAction),
     Cal(crate::calendar::panel::CalAction),
+    Azkar(crate::azkar::panel::AzkarAction),
+    /// A button of the Rafiqi tab, by its place.
+    Rafiqi(usize),
     Todo(crate::todo::panel::TodoAction),
     Note(crate::notes::panel::NoteAction),
     Widget(crate::widgets::panel::WidgetAction),
@@ -44,6 +47,13 @@ pub struct HitRegion {
     pub action: Action,
     /// The region can start a drag (clipboard drag-out).
     pub drag: bool,
+}
+
+/// How far along a dragged region (`x`, `y`) is: a tall one fills from the
+/// bottom, any other from the left.
+pub fn fraction(r: RectF, x: f32, y: f32) -> f32 {
+    let f = if r.h > r.w { (r.y + r.h - y) / r.h } else { (x - r.x) / r.w };
+    f.clamp(0.0, 1.0)
 }
 
 /// What a drag on a `drag` region reports at fraction `f` across it;

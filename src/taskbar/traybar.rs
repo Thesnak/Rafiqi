@@ -432,6 +432,9 @@ impl Host {
             BarHit::Sound => sound_tip(),
             BarHit::Quick => tr("Quick settings").into(),
             BarHit::Desktop => tr("Show desktop").into(),
+            BarHit::Cpu => tr("Task Manager").into(),
+            BarHit::Prayer => crate::prayer::panel::next_in_words().unwrap_or_default(),
+            BarHit::Timer => tr("Timer").into(),
         };
         let Some(anchor) = self.bars[i].part_on_screen(part) else { return };
         let mon = self.bars[i].monitor.clone();

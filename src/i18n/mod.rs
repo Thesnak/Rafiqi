@@ -1,4 +1,4 @@
-//! Languages: the words PixelPerch shows, in the language chosen in Settings
+//! Languages: the words Rafiqi shows, in the language chosen in Settings
 //! (`general.language`), or Windows' own when it is "system".
 //!
 //! # Marking a string
@@ -43,7 +43,7 @@ macro_rules! k {
     };
 }
 
-/// A language PixelPerch can show.
+/// A language Rafiqi can show.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 #[repr(u8)]
 pub enum Lang {
@@ -59,11 +59,11 @@ pub enum Lang {
     Ru,
     Vi,
     Tr,
-    He,
+    Ar,
 }
 
 impl Lang {
-    pub const ALL: [Lang; 13] = [Lang::En, Lang::PtBr, Lang::ZhCn, Lang::Es, Lang::Fr, Lang::De, Lang::Hi, Lang::Ja, Lang::Ko, Lang::Ru, Lang::Vi, Lang::Tr, Lang::He];
+    pub const ALL: [Lang; 13] = [Lang::En, Lang::PtBr, Lang::ZhCn, Lang::Es, Lang::Fr, Lang::De, Lang::Hi, Lang::Ja, Lang::Ko, Lang::Ru, Lang::Vi, Lang::Tr, Lang::Ar];
 
     /// Its value for `general.language`.
     pub fn code(self) -> &'static str {
@@ -80,7 +80,7 @@ impl Lang {
             Lang::Ru => "ru",
             Lang::Vi => "vi",
             Lang::Tr => "tr",
-            Lang::He => "he",
+            Lang::Ar => "ar",
         }
     }
 
@@ -99,7 +99,7 @@ impl Lang {
             Lang::Ru => "Русский",
             Lang::Vi => "Tiếng Việt",
             Lang::Tr => "Türkçe",
-            Lang::He => "עברית",
+            Lang::Ar => "العربية",
         }
     }
 
@@ -119,7 +119,7 @@ impl Lang {
             Lang::Ru => "ru-RU",
             Lang::Vi => "vi-VN",
             Lang::Tr => "tr-TR",
-            Lang::He => "he-IL",
+            Lang::Ar => "ar-EG",
         }
     }
 
@@ -143,7 +143,7 @@ impl Lang {
             Lang::Ru => include_bytes!(concat!(env!("OUT_DIR"), "/ru.packed")),
             Lang::Vi => include_bytes!(concat!(env!("OUT_DIR"), "/vi.packed")),
             Lang::Tr => include_bytes!(concat!(env!("OUT_DIR"), "/tr.packed")),
-            Lang::He => include_bytes!(concat!(env!("OUT_DIR"), "/he.packed")),
+            Lang::Ar => include_bytes!(concat!(env!("OUT_DIR"), "/ar.packed")),
         };
         match pack::unpack(packed).map(String::from_utf8) {
             Some(Ok(text)) => text.leak(),
@@ -213,8 +213,7 @@ pub fn from_locale(name: &str) -> Option<Lang> {
         "ru" => Lang::Ru,
         "vi" => Lang::Vi,
         "tr" => Lang::Tr,
-        // "iw" is Hebrew's old code, which some systems still give.
-        "he" | "iw" => Lang::He,
+        "ar" => Lang::Ar,
         _ => return None,
     })
 }
@@ -354,8 +353,7 @@ mod tests {
         assert_eq!(from_locale("vi-VN"), Some(Lang::Vi));
         assert_eq!(from_locale("vi"), Some(Lang::Vi));
         assert_eq!(from_locale("tr-TR"), Some(Lang::Tr));
-        assert_eq!(from_locale("he-IL"), Some(Lang::He));
-        assert_eq!(from_locale("iw-IL"), Some(Lang::He));
+        assert_eq!(from_locale("ar-EG"), Some(Lang::Ar));
         assert_eq!(from_locale("nl-NL"), None);
         assert_eq!(from_locale(""), None);
     }
@@ -372,7 +370,6 @@ mod tests {
         assert_eq!(resolve("system", "vi-VN"), Lang::Vi);
         assert_eq!(resolve("vi", "en-US"), Lang::Vi);
         assert_eq!(resolve("system", "tr-TR"), Lang::Tr);
-        assert_eq!(resolve("system", "he-IL"), Lang::He);
         assert_eq!(resolve("", "fr-FR"), Lang::Fr);
     }
 

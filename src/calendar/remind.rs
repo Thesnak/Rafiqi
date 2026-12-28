@@ -30,6 +30,9 @@ pub struct Reminder {
     pub said: bool,
     #[serde(default)]
     pub seen: bool,
+    /// Minutes until it comes again; 0 for once.
+    #[serde(default)]
+    pub every: i64,
 }
 
 impl Reminder {
@@ -82,11 +85,19 @@ impl Reminders {
         if self.list.len() >= MOST {
             return false;
         }
-        let new = Reminder { what: what.into(), at, said: false, seen: false };
+        let new = Reminder { what: what.into(), at, said: false, seen: false, every: 0 };
         let place = self.list.partition_point(|r| r.at <= at);
         self.list.insert(place, new);
         self.changed();
         true
+    }
+
+    /// Makes the one at `at` come again every `every` minutes.
+    pub fn repeat(&mut self, at: i64, what: &str, every: i64) {
+        if let Some(r) = self.list.iter_mut().find(|r| r.at == at && r.what == what) {
+            r.every = every;
+            self.changed();
+        }
     }
 
     pub fn remove(&mut self, at: i64, what: &str) {
@@ -109,6 +120,12 @@ impl Reminders {
         self.list = without_old(&self.list, now);
         if !due.is_empty() {
             self.list.iter_mut().filter(|r| r.at <= now).for_each(|r| r.said = true);
+            // What repeats goes on to its next time.
+            for r in self.list.iter_mut().filter(|r| r.said && r.every > 0 && r.at <= now) {
+                r.at += ((now - r.at) / r.every + 1) * r.every;
+                r.said = false;
+            }
+            self.list.sort_by_key(|r| r.at);
             self.save();
         }
         self.wait();
@@ -175,6 +192,18 @@ pub fn when_text(at: i64, now: i64) -> String {
 mod tests {
     use super::*;
 
+    #[test]
+    fn what_repeats_goes_on_to_its_next_time() {
+        let mut r = Reminders::default();
+        r.add("water", 1000);
+        r.repeat(1000, "water", 1440);
+        assert_eq!(r.take_due(1000).len(), 1);
+        assert_eq!(r.take_due(1000).len(), 0, "said once");
+        // Two days off: said once, then the next one still ahead.
+        assert_eq!(r.take_due(1000 + 3 * 1440 + 5).len(), 1);
+        assert_eq!(r.next().next().map(|n| n.at), Some(1000 + 4 * 1440));
+    }
+
     const NOW: i64 = 20_794 * DAY_MIN + 14 * 60;
 
     fn what(list: &[Reminder]) -> Vec<&str> {
@@ -202,7 +231,7 @@ mod tests {
 
     #[test]
     fn those_said_go_after_a_week_the_others_never() {
-        let old = Reminder { what: "old".into(), at: NOW - KEEP - 1, said: true, seen: true };
+        let old = Reminder { what: "old".into(), at: NOW - KEEP - 1, said: true, seen: true, every: 0 };
         let missed = Reminder { said: false, what: "missed".into(), ..old.clone() };
         let last = Reminder { at: NOW - KEEP + 1, what: "last".into(), ..old.clone() };
         assert_eq!(what(&without_old(&[last, old, missed], NOW)), ["missed", "last"]);

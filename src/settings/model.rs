@@ -18,6 +18,7 @@ fn panel_words(id: PanelId) -> &'static str {
 }
 
 const SEARCH_KEYS: &[(&str, &str)] = &[("alt+space", k!("Alt+Space")), ("ctrl+space", k!("Ctrl+Space")), ("off", k!("Off"))];
+const VOICE_KEYS: &[(&str, &str)] = &[("ctrl+alt+space", "Ctrl+Alt+Space"), ("ctrl+shift+v", "Ctrl+Shift+V"), ("ctrl+f9", "Ctrl+F9")];
 const SHOT_KEYS: &[(&str, &str)] = &[("ctrl+printscreen", k!("Ctrl+Print Screen")), ("ctrl+shift+s", k!("Ctrl+Shift+S")), ("off", k!("Off"))];
 const ISLAND_KEYS: &[(&str, &str)] = &[("alt+`", k!("Alt+`")), ("ctrl+shift+space", k!("Ctrl+Shift+Space")), ("off", k!("Off"))];
 
@@ -46,6 +47,18 @@ pub enum Control {
     Updates,
     /// Calendars followed by their link, and how to add one.
     Calendars,
+    /// Whisper's download, and the user's spoken commands.
+    VoiceSetup,
+    /// The Whisper models there are, to switch between or add.
+    VoiceModels,
+    /// The spoken commands, each to try or remove.
+    VoiceCommands,
+    /// Sentences that work.
+    VoiceExamples,
+    /// The adhan's sound file: pick, try, stop, remove.
+    AdhanSound,
+    /// Prompts for the user's own Rafiqi pictures, and their folder.
+    RafiqiLook,
     /// The AI tab's assistants, each shown or hidden; the user's own with × (#27).
     AiAssistants,
     /// Assistants found on this PC, and Paste link.
@@ -88,6 +101,12 @@ impl Control {
                 | Control::Backup
                 | Control::Updates
                 | Control::Calendars
+                | Control::RafiqiLook
+                | Control::AdhanSound
+                | Control::VoiceSetup
+                | Control::VoiceModels
+                | Control::VoiceCommands
+                | Control::VoiceExamples
                 | Control::Language
                 | Control::AiAssistants
                 | Control::AiAdd
@@ -145,7 +164,7 @@ pub fn pages() -> Vec<Page> {
             subtitle: k!("Startup, updates and where the island shows"),
             colour: Rgba(0x8A, 0x8F, 0x98, 0xFF),
             rows: vec![
-                row(k!("Start with Windows"), k!("Open PixelPerch when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
+                row(k!("Start with Windows"), k!("Open Rafiqi when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
                 row(k!("Look for updates"), k!("On GitHub, every hour; they are installed when you say so"), toggle("general", "updates", |c| c.general.updates)),
                 row(
                     k!("Show tray icon"),
@@ -316,16 +335,36 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Bluetooth devices disconnecting"), "", toggle("popups", "bluetooth_gone", |c| c.popups.bluetooth_gone)),
                 row(k!("Wi-Fi"), k!("When a network connects or disconnects"), toggle("popups", "wifi", |c| c.popups.wifi)),
                 row(k!("Notifications"), k!("New notifications drop down from the island"), toggle("popups", "notifications", |c| c.popups.notifications)),
+                row(k!("Prayer times and azkar"), k!("Set your city and country in config.toml"), toggle("prayer", "enabled", |c| c.prayer.enabled)).apart(),
+                row("ملف الأذان", "ملف صوت من جهازك يتشغل وقت كل أذان", Control::AdhanSound),
+                row("صوت الأذان", "", slider("prayer", "adhan_volume", 0.0, 100.0, 5.0, "%", |c| f32::from(c.prayer.adhan_volume))),
+                row(k!("Rafiqi"), k!("He comes down under the island with prayers and reminders"), toggle("rafiqi", "enabled", |c| c.rafiqi.enabled)),
+                row(k!("Rafiqi on the desktop"), k!("He walks along the bottom of the screen; right-click him for more"), toggle("rafiqi", "walks", |c| c.rafiqi.walks)),
+                row(k!("Rafiqi's house"), k!("A small house on the desktop; drag it where you like"), toggle("rafiqi", "house", |c| c.rafiqi.house)),
+                row(k!("Rafiqi's size"), "", slider("rafiqi", "size", 50.0, 200.0, 10.0, "%", |c| c.rafiqi.size)),
+                row(k!("Rafiqi's walking speed"), "", slider("rafiqi", "speed", 30.0, 300.0, 10.0, "%", |c| c.rafiqi.speed)),
+                row(k!("Size of the house"), "", slider("rafiqi", "house_size", 50.0, 250.0, 10.0, "%", |c| c.rafiqi.house_size)),
+                row(k!("How much he walks"), "", slider("rafiqi", "activity", 0.0, 100.0, 5.0, "%", |c| c.rafiqi.activity as f32)),
+                row(k!("Walk on all screens"), "", toggle("rafiqi", "screens", |c| c.rafiqi.screens)),
+                row(k!("In front of other windows"), "", toggle("rafiqi", "on_top", |c| c.rafiqi.on_top)),
+                row(k!("Go home by himself"), k!("Now and then, and to bed at night"), toggle("rafiqi", "visits_home", |c| c.rafiqi.visits_home)),
+                row(k!("Say hello at the start"), k!("Your name goes into config.toml"), toggle("rafiqi", "greets", |c| c.rafiqi.greets)),
+                row(k!("Focus session"), k!("Minutes"), slider("rafiqi", "focus_minutes", 5.0, 120.0, 5.0, "", |c| c.rafiqi.focus_minutes as f32)),
+                row(k!("Break after it"), k!("Minutes"), slider("rafiqi", "break_minutes", 1.0, 60.0, 1.0, "", |c| c.rafiqi.break_minutes as f32)),
+                row(k!("Remind me to drink"), k!("Every so many minutes; 0 is off"), slider("rafiqi", "water_every", 0.0, 240.0, 10.0, "", |c| c.rafiqi.water_every as f32)),
+                row(k!("Remind me to rest my eyes"), k!("Every so many minutes; 0 is off"), slider("rafiqi", "rest_every", 0.0, 240.0, 10.0, "", |c| c.rafiqi.rest_every as f32)),
+                row("شكل رفيقي", "انسخ البرومبت، اعمل الصورة، وحطها في الفولدر بنفس الاسم", Control::RafiqiLook),
+                row(k!("Verses and azkar"), k!("One comes down every few minutes"), toggle("dhikr", "enabled", |c| c.dhikr.enabled)),
             ],
         },
         Page {
             title: k!("Taskbar"),
             glyph: '\u{E75B}',
-            subtitle: k!("PixelPerch's own dock"),
+            subtitle: k!("Rafiqi's own dock"),
             colour: Rgba(0x2F, 0x7F, 0xEA, 0xFF),
             rows: vec![
                 row(
-                    k!("Use PixelPerch's taskbar"),
+                    k!("Use Rafiqi's taskbar"),
                     k!("Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar."),
                     toggle("taskbar", "enabled", |c| c.taskbar.enabled),
                 ),
@@ -465,7 +504,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("IME mode"), k!("Whether a Chinese, Japanese or Korean keyboard types its own letters or English"), toggle("taskbar", "ime", |c| c.taskbar.ime)),
                 row(
                     k!("Battery opens"),
-                    k!("PixelPerch's controls on the island, or Windows' quick settings"),
+                    k!("Rafiqi's controls on the island, or Windows' quick settings"),
                     Control::Choice {
                         table: "taskbar",
                         key: "battery",
@@ -488,6 +527,9 @@ pub fn pages() -> Vec<Page> {
                     },
                 ),
                 row(k!("Clock on the dock"), k!("The notch already shows the time when nothing is playing"), toggle("taskbar", "clock", |c| c.taskbar.clock)),
+                row(k!("CPU on the dock"), k!("Processor and memory in use, every two seconds"), toggle("taskbar", "cpu", |c| c.taskbar.cpu)),
+                row(k!("Next prayer on the dock"), k!("Its name and how long is left"), toggle("taskbar", "prayer", |c| c.taskbar.prayer)),
+                row(k!("Timer on the dock"), k!("What is left of the Widgets tab's timer"), toggle("taskbar", "timer", |c| c.taskbar.timer)),
                 row(k!("Volume with the wheel"), k!("Scroll over the dock to turn the volume"), toggle("taskbar", "wheel_volume", |c| c.taskbar.wheel_volume)),
                 row(k!("Show desktop"), k!("A thin strip at the end of the dock"), toggle("taskbar", "desktop", |c| c.taskbar.desktop)),
                 row(k!("Line on Show desktop"), k!("Without it, the strip lights up only under the pointer"), toggle("taskbar", "desktop_line", |c| c.taskbar.desktop && c.taskbar.desktop_line)),
@@ -542,6 +584,7 @@ pub fn pages() -> Vec<Page> {
                     ),
                     row(k!("Copy screenshots"), k!("Ready to paste; each one is saved in your Screenshots folder too"), toggle("screenshots", "copy", |c| c.screenshots.copy)),
                     row(k!("Preview files with Space"), k!("In Explorer and on the desktop; arrow keys go on, Space or Esc closes"), toggle("preview", "enabled", |c| c.preview.enabled)).apart(),
+                    row(k!("Convert with Ctrl+drag"), k!("Drop files on a format; Tab shows tools: ZIP, smaller pictures, GIF"), toggle("tools", "drag_wheel", |c| c.tools.drag_wheel)),
                     row(k!("New wallpaper every day"), k!("From the section you switch \"Daily\" on for in the Wallpapers tab"), toggle("wallpapers", "daily", |c| c.wallpapers.daily)),
                     row(
                         k!("Temperature"),
@@ -635,6 +678,71 @@ pub fn pages() -> Vec<Page> {
                     toggle("notifications", "without_banners", |c| c.notifications.without_banners),
                 ),
                 row(k!("Muted apps"), k!("These never pop up"), Control::Muted),
+            ],
+        },
+        Page {
+            title: "الأوامر الصوتية",
+            glyph: '\u{E720}',
+            subtitle: "دوس المفتاح واتكلم. كله على جهازك من غير إنترنت",
+            colour: Rgba(0x1F, 0xA8, 0x8A, 0xFF),
+            rows: vec![
+                row("تفعيل الأوامر الصوتية", "المايك بيشتغل بس لما تدوس المفتاح", toggle("voice", "enabled", |c| c.voice.enabled)),
+                row("مفتاح الكلام", "", Control::Choice { table: "voice", key: "key", options: VOICE_KEYS, get: |c| chosen_key(VOICE_KEYS, c.voice.key) }),
+                row(
+                    "التسجيل يقف إزاي",
+                    "يدوي: دوسه تبدأ وتاني تنهي. ماسك: طول ما المفتاح مضغوط",
+                    Control::Choice {
+                        table: "voice",
+                        key: "mode",
+                        options: &[("manual", "يدوي"), ("hold", "ماسك المفتاح"), ("auto", "تلقائي")],
+                        get: |c| match c.voice.mode.as_str() {
+                            "hold" => "hold",
+                            "auto" => "auto",
+                            _ => "manual",
+                        },
+                    },
+                ),
+                row("الحالة والتجربة", "", Control::VoiceSetup),
+                row("الموديلات", "", Control::VoiceModels).apart(),
+                row(
+                    "الجودة",
+                    "الدقيق بيفهم أحسن وبياخد وقت أطول بكتير",
+                    Control::Choice { table: "voice", key: "quality", options: &[("fast", "سريع"), ("accurate", "دقيق")], get: |c| if c.voice.quality == "accurate" { "accurate" } else { "fast" } },
+                ),
+                row(
+                    "لغة الكلام",
+                    "",
+                    Control::Choice {
+                        table: "voice",
+                        key: "language",
+                        options: &[("ar", "عربي"), ("en", "English"), ("auto", "تلقائي")],
+                        get: |c| match c.voice.language.as_str() {
+                            "en" => "en",
+                            "auto" => "auto",
+                            _ => "ar",
+                        },
+                    },
+                ),
+                row(
+                    "دقة المطابقة",
+                    "المرن بيسامح أخطاء أكتر، وممكن ينفذ أمر غلط",
+                    Control::Choice {
+                        table: "voice",
+                        key: "strictness",
+                        options: &[("strict", "دقيق"), ("normal", "عادي"), ("loose", "مرن")],
+                        get: |c| match c.voice.strictness.as_str() {
+                            "strict" => "strict",
+                            "loose" => "loose",
+                            _ => "normal",
+                        },
+                    },
+                ),
+                row("صوت تنبيه", "لما يبدأ السمع ولما يخلص", toggle("voice", "beep", |c| c.voice.beep)).apart(),
+                row("حساسية المايك", "زوّدها لو مش بيسمعك", slider("voice", "sensitivity", 5.0, 100.0, 5.0, "%", |c| f32::from(c.voice.sensitivity))),
+                row("السكوت اللي ينهي الجملة", "", slider("voice", "silence_ms", 500.0, 3000.0, 100.0, " ms", |c| c.voice.silence_ms as f32)),
+                row("أطول جملة", "بالثواني", slider("voice", "seconds", 3.0, 60.0, 1.0, "", |c| c.voice.seconds as f32)),
+                row("أوامرك", "", Control::VoiceCommands),
+                row("تقدر تقول", "", Control::VoiceExamples),
             ],
         },
         Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Backup"), k!("Settings, notes, tasks and reminders in one file"), Control::Backup), row(k!("Updates"), "", Control::Updates)] },
@@ -743,7 +851,7 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["enabled", "shape", "width", "edge", "vertical_align", "autohide", "hide", "under", "monitors", "apps", "tray", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "ime", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
+            ["enabled", "shape", "width", "edge", "vertical_align", "autohide", "hide", "under", "monitors", "apps", "tray", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "ime", "battery", "quick", "clock", "cpu", "prayer", "timer", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
         );
     }
 
@@ -808,7 +916,7 @@ mod tests {
     fn every_language_is_offered_after_following_windows() {
         let all = languages();
         assert_eq!(all.len(), 14);
-        assert!(all.iter().any(|&(v, name)| v == "he" && name == "עברית"));
+        assert!(all.iter().any(|&(v, name)| v == "ar" && name == "العربية"));
         assert_eq!(all[0], ("system", "Same as Windows"));
         assert!(all.iter().any(|&(v, name)| v == "zh-CN" && name == "简体中文"));
         for (v, _) in &all {

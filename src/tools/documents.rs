@@ -49,7 +49,10 @@ impl WorkDir {
         static COUNT: AtomicU32 = AtomicU32::new(0);
         let all = data_dir().join("work");
         // Left by a job that was cut short. There is one job at a time.
-        let _ = std::fs::remove_dir_all(&all);
+        // (Tests run several.)
+        if !cfg!(test) {
+            let _ = std::fs::remove_dir_all(&all);
+        }
         let dir = all.join(format!("{}-{}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed)));
         for d in ["in", "out", "pages"] {
             std::fs::create_dir_all(dir.join(d))?;
@@ -57,7 +60,7 @@ impl WorkDir {
         Ok(WorkDir(dir))
     }
 
-    fn at(&self, name: &str) -> PathBuf {
+    pub fn at(&self, name: &str) -> PathBuf {
         self.0.join(name)
     }
 }

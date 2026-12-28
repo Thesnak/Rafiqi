@@ -1,10 +1,9 @@
 # Privacy
 
-Last changed: 9 December 2026. This is for PixelPerch from the Microsoft Store
-and from GitHub.
+Last changed: 9 December 2026. This is for Rafiqi from GitHub.
 
-**In short:** PixelPerch has no account, no advertising and no tracking. Its
-maker, Rover1218, receives nothing about you. What the app keeps stays on your
+**In short:** Rafiqi has no account, no advertising and no tracking. Its
+maker, Thesnak, receives nothing about you. What the app keeps stays on your
 PC.
 
 ## What the app uses on your PC
@@ -25,11 +24,8 @@ PC.
 All of it is in the app's own data folder on your PC, and so are your settings,
 with the place you typed for the weather.
 
-In the copy from the Microsoft Store, text that is kept (clipboard, notes,
-reminders, screen time, the shelf and Search) is encrypted for your Windows
-account. Copies from password managers are left out unless you switch them on.
-In the copy from GitHub, copies from password managers are encrypted, and you
-can leave them out. Pictures and settings are ordinary files in both.
+Copies from password managers are encrypted for your Windows account, and you can
+leave them out. Everything else is ordinary files.
 
 A backup (**Settings, Data & about, Export**) is a file you save yourself, where
 you like. It holds your settings, notes, tasks and reminders and isn't encrypted,
@@ -46,15 +42,12 @@ last five restores.
 | [LRCLIB](https://lrclib.net) | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted a calendar's link in Settings | a request for that calendar, by its link |
 | Google | only when you pick "Search the web for …", in your browser | the words you typed |
-| GitHub | only the copy from GitHub: every hour, with "Look for updates" on | a request for the newest version |
+| GitHub | every hour, with "Look for updates" on | a request for the newest version |
+| GitHub, Hugging Face | only when you press the download button in the voice commands settings | a request for Whisper and its model |
+| [Aladhan](https://aladhan.com) | once a day, with prayer times on (off at first) | your city, country and calculation method |
 
 As with any website, these services see your internet address, and their own
 privacy rules apply. Nothing is sold or given to anyone else.
-
-Microsoft runs the Store and has
-[its own privacy statement](https://privacy.microsoft.com/privacystatement). It
-shows the maker of an app totals, such as how often it was installed or crashed,
-but not who you are.
 
 ## What you can do
 
@@ -63,10 +56,9 @@ but not who you are.
 - Take back the access to notifications in Windows' Settings, under Privacy &
   security, Notifications.
 - Delete single entries or everything in each tab, or delete the data folder.
-- Uninstalling the copy from the Store deletes its data, screenshots too: copy
-  the ones you want to keep first. The one from GitHub asks whether to.
+- Uninstalling asks whether to delete the data too.
 
 ## Questions
 
-[Open an issue](https://github.com/Rover1218/PixelPerch/issues). Don't put
+[Open an issue](https://github.com/Thesnak/Rafiqi/issues). Don't put
 anything private in it: everyone can read it.

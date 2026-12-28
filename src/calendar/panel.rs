@@ -130,8 +130,12 @@ impl CalendarPanel {
     /// Enter: the reminder is set, and its day shown. Otherwise the words
     /// stay, with what is missing below them.
     fn set_reminder(&mut self, now: i64) {
-        let Ok((what, at)) = words::read(&self.field.text, self.picked, now) else { return };
+        let (text, every) = words::repeat(&self.field.text);
+        let Ok((what, at)) = words::read(&text, self.picked, now) else { return };
         if self.reminders.add(&what, at) {
+            if every > 0 {
+                self.reminders.repeat(at, &what, every);
+            }
             self.field.text.clear();
             let day = Day::from_number(at.div_euclid(DAY_MIN));
             self.go_to(day);
@@ -229,7 +233,7 @@ impl CalendarPanel {
         if !self.field.active() || self.field.text.trim().is_empty() {
             return None;
         }
-        Some(match words::read(&self.field.text, self.picked, now) {
+        Some(match words::read(&words::repeat(&self.field.text).0, self.picked, now) {
             Ok((_, at)) => (format!("{}  ·  Enter", when_text(at, now)), true),
             Err(Why::NoTime) => (tr("Add a time, like 6pm or tomorrow").into(), false),
             Err(Why::Past) => (tr("That time is over").into(), false),
@@ -525,6 +529,7 @@ impl Panel for CalendarPanel {
         match e {
             AppEvent::ReminderDue => self.say_due(remind::now()),
             AppEvent::CalendarsChanged => true,
+            AppEvent::VoiceRemind { what, minutes } => self.reminders.add(what, remind::now() + i64::from(*minutes)),
             AppEvent::EventSoon { what, at } => {
                 self.popups.push(PopupKind::Reminder { what: what.clone(), when: when_text(*at, remind::now()) });
                 true

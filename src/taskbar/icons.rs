@@ -2,7 +2,8 @@
 //! taskbar and Start show), cached per app.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{E_FAIL, HWND, LPARAM, SIZE, WPARAM};
@@ -22,6 +23,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{HSTRING, Interface, PCWSTR, Result};
 
+use crate::events::{AppEvent, EventSender};
 use crate::render::device::RenderDevice;
 use crate::render::image::{icon_bitmap, upload_pbgra};
 
@@ -135,11 +137,55 @@ fn hicon_pixels(icon: HICON, px: i32) -> Result<Vec<u8>> {
     }
 }
 
+/// The icon of program `exe` as windows' own are compared with it.
+fn compare_pixels(exe: &str) -> Vec<u8> {
+    icon_pixels(exe, COMPARE_PX).map(|(_, _, b)| b).unwrap_or_default()
+}
+
+/// What a program looks like, as the thread has read it.
+#[derive(Clone, Debug)]
+pub struct Program {
+    exe: String,
+    has_icon: bool,
+    pixels: Vec<u8>,
+}
+
+/// Reads what the programs `exes` look like on a thread: at the start there
+/// is one per open window, and together they take a second or more. Until
+/// `AppEvent::DockPrograms` brings them, none counts as showing another icon.
+pub fn read_programs(exes: impl Iterator<Item = String>, tx: EventSender) {
+    let known = |e: &String| PIXELS.with_borrow(|m| m.contains_key(e)) && HAS_ICON.with_borrow(|m| m.contains_key(e));
+    let new: HashSet<String> = exes.map(|e| e.to_ascii_lowercase()).filter(|e| !e.is_empty() && !known(e)).collect();
+    if new.is_empty() {
+        return;
+    }
+    let asked = new.clone();
+    let read = |exe: String| Program { has_icon: icon_inside(&exe), pixels: compare_pixels(&exe), exe };
+    if super::shell_thread("dock-programs", move || tx.send(AppEvent::DockPrograms(asked.into_iter().map(read).collect()))) {
+        READING.with_borrow_mut(|r| r.extend(new));
+    }
+}
+
+/// Takes in what the thread has read.
+pub fn add_programs(programs: Vec<Program>) {
+    for p in programs {
+        READING.with_borrow_mut(|r| r.remove(&p.exe));
+        HAS_ICON.with_borrow_mut(|m| m.insert(p.exe.clone(), p.has_icon));
+        PIXELS.with_borrow_mut(|m| m.insert(p.exe, p.pixels));
+    }
+}
+
+/// Whether the thread is still reading program `exe`.
+fn being_read(exe: &str) -> bool {
+    READING.with_borrow(|r| !r.is_empty() && r.contains(&exe.to_ascii_lowercase()))
+}
+
 /// Whether `icon` is another picture than the one inside program `exe`
 /// and than Windows' plain program icon.
 fn differs_from_program(icon: usize, exe: &str) -> bool {
     let Ok(mine) = hicon_pixels(HICON(icon as *mut _), COMPARE_PX) else { return false };
-    let program = icon_pixels(exe, COMPARE_PX).map(|(_, _, b)| b).unwrap_or_default();
+    let key = exe.to_ascii_lowercase();
+    let program = PIXELS.with_borrow_mut(|m| m.entry(key).or_insert_with(|| compare_pixels(exe)).clone());
     let plain = unsafe { LoadIconW(None, IDI_APPLICATION) }.ok().and_then(|i| hicon_pixels(i, COMPARE_PX).ok()).unwrap_or_default();
     !looks_alike(&mine, &program) && !looks_alike(&mine, &plain)
 }
@@ -148,6 +194,9 @@ fn differs_from_program(icon: usize, exe: &str) -> bool {
 /// program `exe`: one picked in the app's settings, or a web app's (#63).
 /// Looked at again every few seconds; compared only when it changed.
 pub fn custom_window_icon(hwnd: isize, exe: &str) -> Option<usize> {
+    if being_read(exe) {
+        return None;
+    }
     let known = CUSTOM.with_borrow(|m| m.get(&hwnd).copied());
     if let Some((at, icon, custom)) = known
         && at.elapsed() < CUSTOM_CHECK
@@ -172,6 +221,14 @@ pub fn custom_window_icon(hwnd: isize, exe: &str) -> Option<usize> {
 thread_local! {
     /// Whether each program has an icon inside it, as found.
     static HAS_ICON: RefCell<HashMap<String, bool>> = RefCell::new(HashMap::new());
+    /// Programs' icons, to compare windows' with.
+    static PIXELS: RefCell<HashMap<String, Vec<u8>>> = RefCell::new(HashMap::new());
+    /// Programs the thread hasn't answered for yet.
+    static READING: RefCell<HashSet<String>> = RefCell::new(HashSet::new());
+}
+
+fn icon_inside(exe: &str) -> bool {
+    unsafe { ExtractIconExW(&HSTRING::from(exe), -1, None, None, 0) > 0 }
 }
 
 /// Whether the program `exe` has an icon of its own inside it. Without
@@ -179,10 +236,10 @@ thread_local! {
 /// only on its windows (Avalonia apps, #49). Unknown programs count as
 /// having one.
 pub fn has_icon(exe: &str) -> bool {
-    if exe.is_empty() {
+    if exe.is_empty() || being_read(exe) {
         return true;
     }
-    HAS_ICON.with_borrow_mut(|m| *m.entry(exe.to_ascii_lowercase()).or_insert_with(|| unsafe { ExtractIconExW(&HSTRING::from(exe), -1, None, None, 0) } > 0))
+    HAS_ICON.with_borrow_mut(|m| *m.entry(exe.to_ascii_lowercase()).or_insert_with(|| icon_inside(exe)))
 }
 
 /// The icon window `hwnd` shows in its title bar and Alt+Tab, at most `px`.
@@ -467,6 +524,71 @@ mod tests {
         assert!(shape_distance(&px(&[200, 0, 0, 0]), &px(&[210, 0, 0, 0])) <= SAME_SHAPE, "a little apart is the same drawing");
     }
 
+    fn wanted(key: &str) -> Wanted {
+        Wanted { at: (key.into(), 24), sources: vec![key.into()], small: None }
+    }
+
+    #[test]
+    fn icons_are_read_in_the_order_asked_and_handed_over_together() {
+        let (ask, asked) = channel();
+        for k in ["a", "b", "c"] {
+            ask.send(wanted(k)).unwrap();
+        }
+        drop(ask);
+        let mut given: Vec<Vec<(String, bool)>> = Vec::new();
+        // One that can't be read is answered too, or it would be waited for.
+        let read = |w: &Wanted| (w.at.0 != "b").then(|| (1, 1, vec![0; 4]));
+        serve(&asked, read, |icons| given.push(icons.into_iter().map(|i| (i.at.0, i.pixels.is_some())).collect()));
+        assert_eq!(given, [[("a".to_string(), true), ("b".into(), false), ("c".into(), true)]]);
+    }
+
+    #[test]
+    fn slow_icons_are_shown_as_they_come() {
+        let (ask, asked) = channel();
+        for k in ["a", "b", "c"] {
+            ask.send(wanted(k)).unwrap();
+        }
+        drop(ask);
+        let mut given = Vec::new();
+        let read = |_: &Wanted| {
+            std::thread::sleep(GATHER);
+            None
+        };
+        serve(&asked, read, |icons| given.push(icons.len()));
+        assert_eq!(given, [1, 1, 1]);
+    }
+
+    #[test]
+    fn swapped_pins_take_their_icons_along() {
+        let mut c = IconCache::default();
+        let (a, b) = (vec!["a.lnk".to_string()], vec!["b.lnk".to_string()]);
+        for (key, s) in [("pin:0", &a), ("pin:1", &b), ("zoom:pin:0", &a), ("zoom:pin:1", &b)] {
+            c.map.insert((key.into(), 24), (s.clone(), None));
+        }
+        c.moved(&[("pin:0", &b), ("pin:1", &a)]);
+        for (key, s) in [("pin:0", &b), ("pin:1", &a), ("zoom:pin:0", &b), ("zoom:pin:1", &a)] {
+            assert!(c.has(&(key.into(), 24), s), "{key}");
+        }
+    }
+
+    #[test]
+    fn one_new_app_is_read_at_once_and_a_whole_dock_on_the_thread() {
+        let mut c = IconCache::default();
+        let (a, b, own) = (vec!["C:\\a.exe".to_string()], vec!["C:\\b.exe".to_string()], vec![window_source(7)]);
+        let one = [("a", a.as_slice()), ("w", own.as_slice())];
+        let two = [("a", a.as_slice()), ("b", b.as_slice())];
+        assert!(!c.many_missing(one.into_iter(), 24), "a window's own icon is quick");
+        assert!(c.many_missing(two.into_iter(), 24));
+        c.map.insert(("a".into(), 24), (a.clone(), None));
+        assert!(!c.many_missing(two.into_iter(), 24), "the other one is here already");
+        assert!(c.many_missing(two.into_iter(), 32), "another size is another icon");
+        // While the thread still reads, the last one is left to it as well.
+        c.asked.insert(("b".into(), 24), b.clone());
+        assert!(c.many_missing(two.into_iter(), 24));
+        c.clear();
+        assert!(c.asked.is_empty());
+    }
+
     #[test]
     fn a_file_source_names_its_file_and_index() {
         assert_eq!(file_of(&file_icon_source(r"C:\Windows\explorer.exe", -3)), Some((-3, r"C:\Windows\explorer.exe")));
@@ -502,6 +624,18 @@ mod tests {
         assert!(has_icon(&format!(r"{sys}\explorer.exe")));
         assert!(!has_icon(&format!(r"{sys}\System32\kernel32.dll")));
         assert!(has_icon(""), "unknown: left to the shell");
+    }
+
+    #[test]
+    fn a_program_still_being_read_shows_its_usual_icon_until_then() {
+        let exe = "C:\\No\\Such.exe";
+        READING.with_borrow_mut(|r| r.insert(exe.to_ascii_lowercase()));
+        assert!(has_icon(exe));
+        assert_eq!(custom_window_icon(0, exe), None);
+        assert!(CUSTOM.with_borrow(HashMap::is_empty), "looked at again once it is there");
+        add_programs(vec![Program { exe: exe.to_ascii_lowercase(), has_icon: false, pixels: vec![] }]);
+        assert!(!being_read(exe));
+        assert!(!has_icon(exe), "as the thread found it");
     }
 
     #[test]
@@ -613,9 +747,73 @@ pub fn shell_name(source: &str) -> Option<String> {
     }
 }
 
+/// The program or entry the shell is asked for, when that is an app's best
+/// icon source. The other kinds are a window's or come from a file.
+fn shell_source(sources: &[String]) -> Option<&String> {
+    sources.iter().find(|s| !s.is_empty()).filter(|s| window_of(s).is_none() && file_of(s).is_none())
+}
+
+/// Before an app's key: its icon for the zoom.
+const ZOOM: &str = "zoom:";
+
+/// An icon as the thread is asked for it.
+struct Wanted {
+    /// Its place in the cache.
+    at: (String, i32),
+    sources: Vec<String>,
+    /// For the zoom: the size it is drawn at otherwise.
+    small: Option<i32>,
+}
+
+/// An icon the thread has read.
+#[derive(Clone, Debug)]
+pub struct Read {
+    at: (String, i32),
+    sources: Vec<String>,
+    /// Width, height and pixels; `None` when the shell has none.
+    pixels: Option<(u32, u32, Vec<u8>)>,
+}
+
+/// Icons read within this time are handed over, and drawn, together.
+const GATHER: Duration = Duration::from_millis(150);
+
+/// Reads what is asked for, in that order, until nobody can ask any more.
+fn serve(asked: &Receiver<Wanted>, read: impl Fn(&Wanted) -> Option<(u32, u32, Vec<u8>)>, mut give: impl FnMut(Vec<Read>)) {
+    while let Ok(first) = asked.recv() {
+        let (mut next, mut done, mut since) = (Some(first), Vec::new(), Instant::now());
+        while let Some(w) = next {
+            let pixels = read(&w);
+            done.push(Read { at: w.at, sources: w.sources, pixels });
+            next = asked.try_recv().ok();
+            if next.is_none() || since.elapsed() >= GATHER {
+                give(std::mem::take(&mut done));
+                since = Instant::now();
+            }
+        }
+    }
+}
+
+/// Starts the thread that reads icons; it ends once the sender is gone.
+fn start_reading(tx: EventSender) -> Option<Sender<Wanted>> {
+    let (ask, asked) = channel();
+    let read = |w: &Wanted| {
+        let source = shell_source(&w.sources)?;
+        match w.small {
+            Some(small) => zoom_pixels(source, small, w.at.1),
+            None => icon_pixels(source, w.at.1),
+        }
+        .ok()
+    };
+    super::shell_thread("dock-icons", move || serve(&asked, read, |icons| tx.send(AppEvent::DockIcons(icons)))).then_some(ask)
+}
+
 /// Icons by app (group key) and size; a failed lookup is remembered too.
 #[derive(Default)]
 pub struct IconCache {
+    /// Asks the thread that reads icons; `None` until it is needed.
+    reader: Option<Sender<Wanted>>,
+    /// What it was asked for and has not answered, with the sources.
+    asked: HashMap<(String, i32), Vec<String>>,
     /// With the sources it came from: other sources (a new custom icon)
     /// look it up again.
     map: HashMap<(String, i32), (Vec<String>, Option<ID2D1Bitmap1>)>,
@@ -625,6 +823,86 @@ pub struct IconCache {
 }
 
 impl IconCache {
+    fn has(&self, at: &(String, i32), sources: &[String]) -> bool {
+        self.map.get(at).is_some_and(|(was, _)| was.as_slice() == sources)
+    }
+
+    /// Pins without an app of their own are told apart by place: after a
+    /// move, each takes along what was read for it at its old one.
+    pub fn moved(&mut self, apps: &[(&str, &[String])]) {
+        let mut found = Vec::new();
+        for (key, sources) in apps {
+            for ((old, px), (was, icon)) in &self.map {
+                let at = (if old.starts_with(ZOOM) { format!("{ZOOM}{key}") } else { key.to_string() }, *px);
+                if was.as_slice() == *sources && !self.has(&at, sources) {
+                    found.push((at, (was.clone(), icon.clone())));
+                }
+            }
+        }
+        self.map.extend(found);
+    }
+
+    /// Whether these apps' icons (key and sources) are better read on the
+    /// thread. The shell takes about 100 ms for each: a single new app is read
+    /// at once, so its button never shows without, but a whole dock would hold
+    /// up everything for seconds.
+    pub fn many_missing<'a>(&self, apps: impl Iterator<Item = (&'a str, &'a [String])>, px: i32) -> bool {
+        !self.asked.is_empty() || apps.filter(|(key, sources)| shell_source(sources).is_some() && !self.has(&(key.to_string(), px), sources)).nth(1).is_some()
+    }
+
+    /// Asks the thread for an icon, once. False when there is no thread.
+    fn ask(&mut self, tx: &EventSender, at: &(String, i32), sources: &[String], small: Option<i32>) -> bool {
+        if self.asked.get(at).is_some_and(|s| s.as_slice() == sources) {
+            return true;
+        }
+        if self.reader.is_none() {
+            self.reader = start_reading(tx.clone());
+        }
+        let wanted = Wanted { at: at.clone(), sources: sources.to_vec(), small };
+        let sent = self.reader.as_ref().is_some_and(|r| r.send(wanted).is_ok());
+        if sent {
+            self.asked.insert(at.clone(), sources.to_vec());
+        }
+        sent
+    }
+
+    /// As `get`, but an icon of the shell's that isn't here yet comes later,
+    /// as `AppEvent::DockIcons`; until then, the one the app had before.
+    pub fn get_later(&mut self, dev: &RenderDevice, tx: &EventSender, key: &str, sources: &[String], px: i32) -> Option<ID2D1Bitmap1> {
+        let at = (key.to_string(), px);
+        if self.has(&at, sources) || shell_source(sources).is_none() || !self.ask(tx, &at, sources, None) {
+            return self.get(dev, key, sources, px);
+        }
+        self.map.get(&at).and_then(|(_, v)| v.clone())
+    }
+
+    /// The icon for the dock's zoom (see `zoom_pixels`), read on the thread:
+    /// without it the usual one is drawn larger.
+    pub fn zoom_later(&mut self, dev: &RenderDevice, tx: &EventSender, key: &str, sources: &[String], small: i32, large: i32) -> Option<ID2D1Bitmap1> {
+        let at = (format!("{ZOOM}{key}"), large);
+        if self.has(&at, sources) || shell_source(sources).is_none() || !self.ask(tx, &at, sources, Some(small)) {
+            return self.get_zoom(dev, key, sources, small, large);
+        }
+        None
+    }
+
+    /// Takes in what the thread has read.
+    pub fn add(&mut self, dev: &RenderDevice, icons: Vec<Read>) {
+        for Read { at, sources, pixels } in icons {
+            // Forgotten meanwhile, or asked for again from elsewhere.
+            if self.asked.get(&at) != Some(&sources) {
+                continue;
+            }
+            self.asked.remove(&at);
+            let bmp = match pixels.and_then(|(w, h, px)| upload_pbgra(dev, w, h, &px).ok()) {
+                Some(bmp) => Some(bmp),
+                // The app's other sources, a window among them.
+                None => self.get(dev, at.0.strip_prefix(ZOOM).unwrap_or(&at.0), &sources, at.1),
+            };
+            self.map.insert(at, (sources, bmp));
+        }
+    }
+
     /// The icon for `key`, from the first of `sources` that has one.
     pub fn get(&mut self, dev: &RenderDevice, key: &str, sources: &[String], px: i32) -> Option<ID2D1Bitmap1> {
         let k = (key.to_string(), px);
@@ -661,7 +939,7 @@ impl IconCache {
     /// The icon for `key` at `large` px, for the dock's zoom: the drawing it
     /// has at `small` px (see `zoom_pixels`).
     pub fn get_zoom(&mut self, dev: &RenderDevice, key: &str, sources: &[String], small: i32, large: i32) -> Option<ID2D1Bitmap1> {
-        let k = (format!("zoom:{key}"), large);
+        let k = (format!("{ZOOM}{key}"), large);
         if let Some((was, v)) = self.map.get(&k)
             && was.as_slice() == sources
         {
@@ -669,10 +947,7 @@ impl IconCache {
         }
         // Only the shell's icons come in sizes of their own; a window's
         // icon, the other kinds, are what `get` gives.
-        let first = sources.iter().find(|s| !s.is_empty())?;
-        if window_of(first).is_some() || file_of(first).is_some() {
-            return self.get(dev, key, sources, large);
-        }
+        let Some(first) = shell_source(sources) else { return self.get(dev, key, sources, large) };
         match zoom_pixels(first, small, large).and_then(|(w, h, px)| upload_pbgra(dev, w, h, &px)) {
             Ok(bmp) => {
                 self.map.insert(k, (sources.to_vec(), Some(bmp.clone())));
@@ -686,5 +961,6 @@ impl IconCache {
     pub fn clear(&mut self) {
         self.map.clear();
         self.waiting.clear();
+        self.asked.clear();
     }
 }

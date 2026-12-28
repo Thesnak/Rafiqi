@@ -7,14 +7,16 @@ use windows::Win32::Foundation::GENERIC_READ;
 use windows::Win32::Graphics::Imaging::{
     CLSID_WICImagingFactory, GUID_ContainerFormatBmp, GUID_ContainerFormatJpeg, GUID_ContainerFormatPng, GUID_ContainerFormatTiff,
     GUID_WICPixelFormat24bppBGR, GUID_WICPixelFormat32bppBGRA, GUID_WICPixelFormat32bppPBGRA, WICBitmapEncoderNoCache, IWICBitmapFrameDecode, IWICBitmapSource, IWICImagingFactory, WICBitmapCacheOnLoad,
-    WICBitmapDitherTypeNone, WICBitmapInterpolationModeFant, WICBitmapPaletteTypeMedianCut, WICBitmapTransformFlipHorizontal, WICBitmapTransformFlipVertical,
+    WICBitmapDitherTypeNone, IWICColorContext, WICColorContextProfile, WICBitmapInterpolationModeFant, WICBitmapPaletteTypeMedianCut, WICBitmapTransformFlipHorizontal, WICBitmapTransformFlipVertical,
     WICBitmapTransformOptions, WICBitmapTransformRotate0, WICBitmapTransformRotate90, WICBitmapTransformRotate180, WICBitmapTransformRotate270,
-    WICDecodeMetadataCacheOnDemand,
+    WICDecodeMetadataCacheOnDemand, WICRect,
 };
 use windows::Win32::System::Com::StructuredStorage::{CreateStreamOnHGlobal, PROPBAG2, PROPVARIANT, PropVariantToUInt16};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, IStream, STATFLAG_NONAME, STATSTG, STREAM_SEEK_SET};
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{GUID, HSTRING, Interface, PWSTR, Result, w};
+
+use crate::log;
 
 /// Endings of files Windows can decode itself (some with an extension from
 /// the Store).
@@ -58,6 +60,16 @@ pub fn size(p: &IWICBitmapSource) -> Result<(u32, u32)> {
     Ok((w, h))
 }
 
+/// How many pictures a file holds: a scan's pages, or a moving one's. 0 when it
+/// can't be read.
+pub fn count(wic: &IWICImagingFactory, file: &Path) -> u32 {
+    unsafe {
+        wic.CreateDecoderFromFilename(&HSTRING::from(file), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand)
+            .and_then(|d| d.GetFrameCount())
+            .unwrap_or(0)
+    }
+}
+
 /// The (first) picture in a file, upright.
 pub fn open(wic: &IWICImagingFactory, file: &Path) -> Result<IWICBitmapSource> {
     unsafe {
@@ -75,20 +87,74 @@ pub fn open(wic: &IWICImagingFactory, file: &Path) -> Result<IWICBitmapSource> {
     }
 }
 
+/// The colour profile a picture carries for RGB pixels, so that a copy of it
+/// can say the same about its colours. A profile for ink (CMYK) or grey would
+/// be wrong for the RGB we write.
+pub fn profile(wic: &IWICImagingFactory, file: &Path) -> Option<IWICColorContext> {
+    let read = || -> Result<Option<IWICColorContext>> {
+        unsafe {
+            let decoder = wic.CreateDecoderFromFilename(&HSTRING::from(file), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand)?;
+            let frame = decoder.GetFrame(0)?;
+            let mut count = 0;
+            frame.GetColorContexts(&mut [], &mut count)?;
+            let mut all = Vec::new();
+            for _ in 0..count {
+                all.push(Some(wic.CreateColorContext()?));
+            }
+            frame.GetColorContexts(&mut all, &mut count)?;
+            Ok(all.into_iter().flatten().find(for_rgb))
+        }
+    };
+    // Most pictures carry none, and some kinds can't be asked.
+    read().ok().flatten()
+}
+
+fn for_rgb(context: &IWICColorContext) -> bool {
+    let read = || -> Result<bool> {
+        unsafe {
+            if context.GetType()? != WICColorContextProfile {
+                return Ok(false);
+            }
+            let mut len = 0;
+            // With no room it only says how much it needs, as an "error".
+            let _ = context.GetProfileBytes(&mut [], &mut len);
+            let mut bytes = vec![0; len as usize];
+            context.GetProfileBytes(&mut bytes, &mut len)?;
+            // An ICC header names the colours it is for at byte 16.
+            Ok(bytes.get(16..20) == Some(b"RGB "))
+        }
+    };
+    read().unwrap_or(false)
+}
+
 /// `p` as premultiplied BGRA, no side longer than `most`: (width, height,
 /// pixels).
 pub fn pixels(wic: &IWICImagingFactory, p: &IWICBitmapSource, most: u32) -> Result<(u32, u32, Vec<u8>)> {
+    let (w, h) = size(p)?;
+    let scale = (most as f32 / w.max(h).max(1) as f32).min(1.0);
+    let (tw, th) = (((w as f32 * scale) as u32).max(1), ((h as f32 * scale) as u32).max(1));
+    Ok((tw, th, scaled(wic, p, tw, th)?))
+}
+
+/// The part of `p` that begins at `x`, `y`.
+pub fn part(wic: &IWICImagingFactory, p: &IWICBitmapSource, (x, y): (u32, u32), (w, h): (u32, u32)) -> Result<IWICBitmapSource> {
     unsafe {
-        let (w, h) = size(p)?;
-        let scale = (most as f32 / w.max(h).max(1) as f32).min(1.0);
-        let (tw, th) = (((w as f32 * scale) as u32).max(1), ((h as f32 * scale) as u32).max(1));
+        let cut = wic.CreateBitmapClipper()?;
+        cut.Initialize(p, &WICRect { X: x as i32, Y: y as i32, Width: w as i32, Height: h as i32 })?;
+        cut.cast()
+    }
+}
+
+/// `p` at `w` by `h`, as premultiplied BGRA.
+pub fn scaled(wic: &IWICImagingFactory, p: &IWICBitmapSource, w: u32, h: u32) -> Result<Vec<u8>> {
+    unsafe {
         let scaler = wic.CreateBitmapScaler()?;
-        scaler.Initialize(p, tw, th, WICBitmapInterpolationModeFant)?;
+        scaler.Initialize(p, w, h, WICBitmapInterpolationModeFant)?;
         let conv = wic.CreateFormatConverter()?;
         conv.Initialize(&scaler, &GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeMedianCut)?;
-        let mut px = vec![0u8; tw as usize * th as usize * 4];
-        conv.CopyPixels(std::ptr::null(), tw * 4, &mut px)?;
-        Ok((tw, th, px))
+        let mut px = vec![0u8; w as usize * h as usize * 4];
+        conv.CopyPixels(std::ptr::null(), w * 4, &mut px)?;
+        Ok(px)
     }
 }
 
@@ -116,15 +182,22 @@ impl Format {
     }
 }
 
-const JPEG_QUALITY: f32 = 0.92;
+/// How good a JPG is (0..=1), unless there is a reason for another.
+pub const JPEG_QUALITY: f32 = 0.92;
 
 /// Premultiplied BGRA on white paper, as BGR.
 fn on_white(px: &[u8]) -> Vec<u8> {
     px.chunks_exact(4).flat_map(|p| [0, 1, 2].map(|i| p[i].saturating_add(255 - p[3]))).collect()
 }
 
-/// A picture file's bytes from premultiplied BGRA pixels.
-pub fn encode(wic: &IWICImagingFactory, w: u32, h: u32, px: &[u8], to: Format) -> Result<Vec<u8>> {
+/// A picture file's bytes from premultiplied BGRA pixels. `quality` is for
+/// JPG only.
+pub fn encode(wic: &IWICImagingFactory, w: u32, h: u32, px: &[u8], to: Format, quality: f32) -> Result<Vec<u8>> {
+    encode_with(wic, w, h, px, to, quality, None)
+}
+
+/// The same with a colour profile in the file, where the format takes one.
+pub fn encode_with(wic: &IWICImagingFactory, w: u32, h: u32, px: &[u8], to: Format, quality: f32, profile: Option<&IWICColorContext>) -> Result<Vec<u8>> {
     unsafe {
         let solid = !to.see_through() || px.chunks_exact(4).all(|p| p[3] == 0xFF);
         let source: IWICBitmapSource = if solid {
@@ -143,15 +216,25 @@ pub fn encode(wic: &IWICImagingFactory, w: u32, h: u32, px: &[u8], to: Format) -
         let page = page.ok_or_else(windows::core::Error::empty)?;
         if let (Format::Jpeg, Some(o)) = (to, &options) {
             let mut name: Vec<u16> = w!("ImageQuality").as_wide().iter().copied().chain([0]).collect();
-            let quality = PROPBAG2 { pstrName: PWSTR(name.as_mut_ptr()), ..Default::default() };
-            o.Write(1, &quality, &VARIANT::from(JPEG_QUALITY))?;
+            let option = PROPBAG2 { pstrName: PWSTR(name.as_mut_ptr()), ..Default::default() };
+            o.Write(1, &option, &VARIANT::from(quality))?;
         }
         page.Initialize(options.as_ref())?;
         page.SetSize(w, h)?;
-        page.WriteSource(&source, std::ptr::null())?;
-        page.Commit()?;
-        encoder.Commit()?;
-        read_all(&stream)
+        if let Some(profile) = profile {
+            if let Err(e) = page.SetColorContexts(&[Some(profile.clone())]) {
+                log::debug(&format!("picture: no colour profile: {e}"));
+            }
+        }
+        let written = page.WriteSource(&source, std::ptr::null()).and_then(|()| page.Commit()).and_then(|()| encoder.Commit());
+        match written {
+            // Taken, then found no good: the picture matters more.
+            Err(e) if profile.is_some() => {
+                log::debug(&format!("picture: written without its colour profile: {e}"));
+                encode_with(wic, w, h, px, to, quality, None)
+            }
+            written => written.and_then(|()| read_all(&stream)),
+        }
     }
 }
 
@@ -181,7 +264,7 @@ mod tests {
         // Half see-through red (premultiplied), beside solid blue.
         let px = [0, 0, 128, 128, 255, 0, 0, 255];
         for f in [Format::Png, Format::Jpeg, Format::Bmp, Format::Tiff] {
-            let bytes = encode(&wic, 2, 1, &px, f).unwrap();
+            let bytes = encode(&wic, 2, 1, &px, f, JPEG_QUALITY).unwrap();
             let (w, h, back) = crate::render::image::decode_pixels(&bytes, 100).unwrap();
             assert_eq!((w, h), (2, 1), "{f:?}");
             assert_eq!(back[3] < 0xFF, f.see_through(), "{f:?}");

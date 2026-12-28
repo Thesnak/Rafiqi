@@ -1,6 +1,6 @@
 //! Windows shows an app's notifications only to apps with a *package
-//! identity*. A tiny signed package (package\pixelperch.msix, in this exe)
-//! gives pixelperch.exe one while it stays in its own folder. Windows takes
+//! identity*. A tiny signed package (package\rafiqi.msix, in this exe)
+//! gives rafiqi.exe one while it stays in its own folder. Windows takes
 //! the package once its certificate is trusted on this PC: the one thing
 //! that asks for an administrator.
 //!
@@ -37,24 +37,24 @@ struct Signed {
 /// so that nobody on Windows 11 is asked for an administrator again.
 fn ours() -> &'static Signed {
     #[cfg(target_arch = "aarch64")]
-    return &Signed { package: include_bytes!("../../package/pixelperch-arm64.msix"), certificate: include_bytes!("../../package/pixelperch-others.cer") };
+    return &Signed { package: include_bytes!("../../package/rafiqi-arm64.msix"), certificate: include_bytes!("../../package/rafiqi-others.cer") };
     #[cfg(not(target_arch = "aarch64"))]
     if crate::winver::is_11() {
-        &Signed { package: include_bytes!("../../package/pixelperch.msix"), certificate: include_bytes!("../../package/pixelperch.cer") }
+        &Signed { package: include_bytes!("../../package/rafiqi.msix"), certificate: include_bytes!("../../package/rafiqi.cer") }
     } else {
-        &Signed { package: include_bytes!("../../package/pixelperch-win10.msix"), certificate: include_bytes!("../../package/pixelperch-others.cer") }
+        &Signed { package: include_bytes!("../../package/rafiqi-win10.msix"), certificate: include_bytes!("../../package/rafiqi-others.cer") }
     }
 }
 
 /// As in package\content\AppxManifest.xml, the same for all.
-const NAME: &str = "PixelPerch.Personal";
-const PUBLISHER: &str = "CN=PixelPerch Dev";
+const NAME: &str = "Rafiqi.Personal";
+const PUBLISHER: &str = "CN=Rafiqi Dev";
 const VERSION: (u16, u16, u16, u16) = (1, 0, 2, 0);
 /// Part of the certificate's subject.
-const SUBJECT: PCWSTR = w!("PixelPerch Dev");
+const SUBJECT: PCWSTR = w!("Rafiqi Dev");
 
 /// In front of the name in the manifest, and the two ends it can have.
-const NAMED: &[u8] = b"packageName=\"PixelPerch.";
+const NAMED: &[u8] = b"packageName=\"Rafiqi.";
 const APP: &[u8; 8] = b"Personal";
 const SETUP: &[u8; 8] = b"SetupApp";
 
@@ -103,7 +103,7 @@ impl Store {
         }
     }
 
-    /// Takes every certificate of PixelPerch's out (earlier ones too).
+    /// Takes every certificate of Rafiqi's out (earlier ones too).
     fn clear(&self) -> Result<()> {
         unsafe {
             let mut last: Option<*const CERT_CONTEXT> = None;
@@ -183,7 +183,7 @@ fn add(dir: &Path) -> Result<()> {
     for p in registered() {
         PackageManager::new()?.RemovePackageAsync(&p.Id()?.FullName()?)?.join()?;
     }
-    let file = std::env::temp_dir().join(format!("PixelPerch-{}.msix", std::process::id()));
+    let file = std::env::temp_dir().join(format!("Rafiqi-{}.msix", std::process::id()));
     std::fs::write(&file, ours().package).map_err(|e| Error::new(HRESULT(-1), e.to_string()))?;
     let uri = |p: &Path| Uri::CreateUri(&HSTRING::from(crate::tools::libre::address(p)));
     let done = (|| {
@@ -285,7 +285,7 @@ mod tests {
 
     #[test]
     fn folders_are_the_same_whatever_their_case() {
-        assert!(same_folder(r"C:\A\PixelPerch\", r"c:\a\pixelperch"));
-        assert!(!same_folder(r"C:\A\PixelPerch", r"C:\A"));
+        assert!(same_folder(r"C:\A\Rafiqi\", r"c:\a\rafiqi"));
+        assert!(!same_folder(r"C:\A\Rafiqi", r"C:\A"));
     }
 }

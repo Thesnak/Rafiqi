@@ -20,7 +20,7 @@ use windows::Win32::Graphics::Direct2D::{
 use windows::Win32::Graphics::Direct2D::Common::{D2D1_FIGURE_BEGIN_FILLED, D2D1_FIGURE_BEGIN_HOLLOW, D2D1_FIGURE_END_CLOSED, D2D1_FIGURE_END_OPEN, D2D1_GRADIENT_STOP};
 use windows::Win32::Graphics::DirectWrite::{
     DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT, DWRITE_MEASURING_MODE_NATURAL,
-    DWRITE_PARAGRAPH_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, DWRITE_READING_DIRECTION_RIGHT_TO_LEFT, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING,
+    DWRITE_PARAGRAPH_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, DWRITE_TEXT_RANGE, DWRITE_READING_DIRECTION_RIGHT_TO_LEFT, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING,
     DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_TRIMMING, DWRITE_TRIMMING_GRANULARITY_CHARACTER, DWRITE_WORD_WRAPPING_NO_WRAP,
     DWRITE_WORD_WRAPPING_WRAP, IDWriteFactory, IDWriteTextFormat, IDWriteTextLayout,
 };
@@ -67,6 +67,8 @@ enum Family {
     Text,
     Icon,
     Mono,
+    /// Has the marks of the Uthmani script; Windows picks another where it is missing.
+    Quran,
 }
 
 /// Text formats are cached by (size, weight, family, align, single line,
@@ -160,13 +162,15 @@ fn has_font(dwrite: &IDWriteFactory, name: PCWSTR) -> bool {
     }
 }
 
-/// Windows 10's icon font lacks these two of ours; the rest are the same.
-/// Both stand-ins were seen on a real Windows 10 22H2 (#295).
+/// Windows 10's icon font lacks these of ours; the rest are the same.
+/// The first two stand-ins were seen on a real Windows 10 22H2 (#295).
 fn old_glyph(glyph: char) -> char {
     match glyph {
         // "Blocked", and the shelf's "Move" as "Move to folder".
         '\u{E733}' => '\u{ECE4}',
         '\u{E7C2}' => '\u{E8DE}',
+        // A half-filled circle, as a half-filled sun.
+        '\u{E7A1}' => '\u{E793}',
         other => other,
     }
 }
@@ -202,7 +206,7 @@ impl Painter<'_> {
         *font.here.get_or_init(|| !crate::winver::as_10() && has_font(self.dwrite, font.name))
     }
 
-    /// `rtl` lays the text out right to left (Hebrew); `align` still means
+    /// `rtl` lays the text out right to left (Hebrew, Arabic); `align` still means
     /// the same side of `r`, so layouts made for English stay as they are.
     fn format(&self, size: f32, weight: u16, fam: Family, align: Align, single: bool, rtl: bool) -> Option<IDWriteTextFormat> {
         let lang = crate::i18n::current();
@@ -216,6 +220,7 @@ impl Painter<'_> {
             Family::Icon if self.has(&ICON_FONT) => ICON_FONT.name,
             Family::Icon => w!("Segoe MDL2 Assets"),
             Family::Mono => w!("Consolas"),
+            Family::Quran => w!("Arabic Typesetting"),
         };
         unsafe {
             let f = self
@@ -324,6 +329,39 @@ impl Painter<'_> {
             let layout = self.dwrite.CreateTextLayout(&wide, &f, w, 0.0).ok()?;
             layout.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR).ok()?;
             Some(layout)
+        }
+    }
+
+    /// Verses and azkar: centred lines, `w` wide, right to left.
+    pub fn verses(&self, s: &str, w: f32, size: f32, mushaf: bool) -> Option<IDWriteTextLayout> {
+        let f = match mushaf.then(|| crate::ui::mushaf::format(self.dwrite, size)).flatten() {
+            Some(f) => f,
+            None => self.format(size, 400, Family::Quran, Align::Center, false, true)?,
+        };
+        let wide: Vec<u16> = s.encode_utf16().collect();
+        unsafe {
+            let layout = self.dwrite.CreateTextLayout(&wide, &f, w, 0.0).ok()?;
+            layout.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR).ok()?;
+            Some(layout)
+        }
+    }
+
+    /// The first and last letters of `s` in `lines` (a verse's brackets) in
+    /// `c`, from the system font that has the ornate ones.
+    pub fn ornaments(&self, lines: &IDWriteTextLayout, s: &str, c: Rgba) {
+        let len = s.encode_utf16().count() as u32;
+        unsafe {
+            let mut system = None;
+            if self.dwrite.GetSystemFontCollection(&mut system, false).is_err() {
+                return;
+            }
+            let Ok(brush) = self.ctx.CreateSolidColorBrush(&d2d_color(c), None) else { return };
+            for start in [0, len.saturating_sub(1)] {
+                let at = DWRITE_TEXT_RANGE { startPosition: start, length: 1 };
+                let _ = lines.SetFontCollection(system.as_ref(), at);
+                let _ = lines.SetFontFamilyName(w!("Arabic Typesetting"), at);
+                let _ = lines.SetDrawingEffect(&brush, at);
+            }
         }
     }
 
@@ -555,16 +593,33 @@ impl Painter<'_> {
     }
 }
 
-/// Whether `s` reads right to left: its first letter is Hebrew or Arabic, as
+/// Whether `s` reads right to left: its first letter is from such a script, as
 /// HTML's `dir="auto"` decides, so a song title in English stays left to
-/// right. In Hebrew any Hebrew word does it, as in "182 GB פנויים".
+/// right. In Arabic any Arabic word does it, as in "182 GB متاحة".
 fn right_to_left(s: &str) -> bool {
-    reads_rtl(s, crate::i18n::current() == Lang::He)
+    reads_rtl(s, matches!(crate::i18n::current(), Lang::Ar))
 }
 
-fn reads_rtl(s: &str, hebrew: bool) -> bool {
+fn reads_rtl(s: &str, rtl_language: bool) -> bool {
     let rtl = |c: &char| matches!(c, '\u{0590}'..='\u{08FF}' | '\u{FB1D}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFF}');
-    s.chars().find(|c| c.is_alphabetic()).is_some_and(|c| rtl(&c)) || (hebrew && s.chars().any(|c| rtl(&c)))
+    s.chars().find(|c| c.is_alphabetic()).is_some_and(|c| rtl(&c)) || (rtl_language && s.chars().any(|c| rtl(&c)))
+}
+
+/// Whether an icon is in Windows 11's icon font, and it or its stand-in in
+/// Windows 10's.
+#[cfg(test)]
+pub fn has_glyph(glyph: char) -> (bool, bool) {
+    use windows::Win32::Graphics::DirectWrite::{DWRITE_FACTORY_TYPE_SHARED, DWriteCreateFactory};
+    let has = |family: PCWSTR, glyph: char| unsafe {
+        let dwrite: IDWriteFactory = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED).unwrap();
+        let (mut all, mut index, mut there) = (None, 0, windows::core::BOOL(0));
+        dwrite.GetSystemFontCollection(&mut all, false).unwrap();
+        let all = all.unwrap();
+        all.FindFamilyName(family, &mut index, &mut there).unwrap();
+        // A PC without this font can't say.
+        !there.as_bool() || all.GetFontFamily(index).unwrap().GetFont(0).unwrap().HasCharacter(glyph as u32).unwrap().as_bool()
+    };
+    (has(ICON_FONT.name, glyph), has(w!("Segoe MDL2 Assets"), old_glyph(glyph)))
 }
 
 /// Draws without a window, for tests; a picture of it is kept in the folder
@@ -741,7 +796,7 @@ mod tests {
         use windows::Win32::Graphics::DirectWrite::{DWRITE_FACTORY_TYPE_SHARED, DWriteCreateFactory};
         let dwrite: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }.unwrap();
         assert!(has_font(&dwrite, w!("Segoe UI")), "every Windows has Segoe UI");
-        assert!(!has_font(&dwrite, w!("PixelPerch's own font")));
+        assert!(!has_font(&dwrite, w!("Rafiqi's own font")));
     }
 
     #[test]
@@ -776,16 +831,16 @@ mod tests {
     }
 
     #[test]
-    fn hebrew_runs_right_to_left_and_the_rest_left_to_right() {
-        assert!(right_to_left("מוזיקה"));
-        assert!(right_to_left("+3 נוספים"));
-        assert!(right_to_left("12:30 · היום"));
-        assert!(!right_to_left("Spotify — שיר"));
+    fn arabic_runs_right_to_left_and_the_rest_left_to_right() {
+        assert!(right_to_left("موسيقى"));
+        assert!(right_to_left("+3 أخرى"));
+        assert!(right_to_left("12:30 · اليوم"));
+        assert!(!right_to_left("Spotify — أغنية"));
         assert!(!right_to_left("Wi-Fi"));
         assert!(!right_to_left("42%"));
         assert!(!right_to_left(""));
-        assert!(!reads_rtl("182 GB פנויים", false));
-        assert!(reads_rtl("182 GB פנויים", true));
+        assert!(!reads_rtl("182 GB متاحة", false));
+        assert!(reads_rtl("182 GB متاحة", true));
         assert!(!reads_rtl("Wi-Fi", true));
     }
 }

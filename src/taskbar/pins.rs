@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Once;
-use std::sync::atomic::{AtomicIsize, Ordering};
+use std::sync::atomic::{AtomicIsize, AtomicU32, Ordering};
 
 use windows::Win32::Foundation::{HWND, LPARAM, PROPERTYKEY, WPARAM};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CLSIDFromString, CoCreateInstance, CoTaskMemFree, IPersistFile, STGM_READ};
@@ -22,7 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, SW_SHOWNORMAL};
 use windows::core::{HSTRING, Interface, PWSTR, w};
 
 use super::tasks::{PinKeys, TaskWindow};
-use crate::events::WM_APP_PINS;
+use crate::events::{AppEvent, EventSender, WM_APP_PINS};
 use super::winwatch::PKEY_APP_USER_MODEL_ID;
 
 /// The shell's own place for File Explorer: what Windows' pin of it opens.
@@ -164,6 +164,43 @@ pub fn import_windows_pins() -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// What a look at Windows' own pins found.
+#[derive(Clone, Debug, Default)]
+pub struct Found {
+    /// Which look it was: only the last one counts.
+    pub look: u32,
+    pub windows: Vec<String>,
+    /// The keys of these pins and of the dock's.
+    pub keys: HashMap<String, PinKeys>,
+}
+
+/// Reads Windows' pins, and the keys of these and `ours`, on a thread of its
+/// own: the shell takes seconds for a long list. The answer comes as
+/// `AppEvent::DockPins`, with the number given back here.
+pub fn look(ours: Vec<String>, tx: EventSender) -> u32 {
+    static LOOKS: AtomicU32 = AtomicU32::new(1);
+    let look = LOOKS.fetch_add(1, Ordering::Relaxed);
+    super::shell_thread("dock-pins", move || {
+        let windows = import_windows_pins();
+        let keys = windows.iter().chain(&ours).map(|e| (e.clone(), keys_for(e))).collect();
+        tx.send(AppEvent::DockPins(Found { look, windows, keys }));
+    });
+    look
+}
+
+/// The dock's pins after a look at Windows' own. `dock` is `None` the first
+/// time, when they are taken over; `before` is what Windows had at the last look.
+pub fn after_look(dock: Option<&[String]>, before: Option<&[String]>, windows: &[String], same: impl Fn(&str, &str) -> bool + Copy) -> Vec<String> {
+    let Some(list) = dock else { return windows.to_vec() };
+    // Only against what Windows really had, and not on an empty read: that
+    // may be a failed one.
+    let kept = match before {
+        Some(before) if !windows.is_empty() => drop_unpinned(list, windows, before, same),
+        _ => list.to_vec(),
+    };
+    merge_new_pins(&kept, windows, before.unwrap_or(list), same)
+}
+
 /// The dock's pins once Windows' own taskbar gained some: each Windows pin
 /// not `seen` last time, and not on the dock already, goes at the end. Pins
 /// are only ever added, so one taken off the dock stays off (#30).
@@ -242,7 +279,12 @@ pub struct Known<F: Fn(&str) -> PinKeys> {
 
 impl<F: Fn(&str) -> PinKeys> Known<F> {
     pub fn new(read: F) -> Known<F> {
-        Known { read, keys: RefCell::new(HashMap::new()) }
+        Known::with(HashMap::new(), read)
+    }
+
+    /// With some read already.
+    pub fn with(keys: HashMap<String, PinKeys>, read: F) -> Known<F> {
+        Known { read, keys: RefCell::new(keys) }
     }
 
     pub fn keys(&self, entry: &str) -> PinKeys {
@@ -475,7 +517,7 @@ mod tests {
     fn windows_own_file_explorer_pin_is_explorers() {
         use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
         let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
-        let file = std::env::temp_dir().join(format!("pixelperch-explorer-{}.lnk", std::process::id()));
+        let file = std::env::temp_dir().join(format!("rafiqi-explorer-{}.lnk", std::process::id()));
         let path = file.to_string_lossy().into_owned();
         unsafe {
             let item: IShellItem = SHCreateItemFromParsingName(&HSTRING::from(format!("shell:{FILE_EXPLORER}")), None).unwrap();
@@ -584,6 +626,28 @@ mod tests {
         println!("pins that open something: {opens} of {}", list.len());
         assert_eq!(opens, list.len(), "every imported pin opens something");
         assert_eq!(none, 0);
+    }
+
+    #[test]
+    fn a_look_at_windows_pins_takes_over_adds_and_drops() {
+        let l = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let same = |a: &str, b: &str| a == b;
+        let (dock, before) = (l(&["a", "b", "mine"]), l(&["a", "b"]));
+        assert_eq!(after_look(None, None, &before, same), before, "the first time");
+        assert_eq!(after_look(Some(&dock), Some(&before), &l(&["b", "c"]), same), l(&["b", "mine", "c"]));
+        assert_eq!(after_look(Some(&dock), Some(&before), &[], same), dock, "an empty read may be a failed one");
+        // Taken off the dock while Windows was asked: it stays off.
+        assert_eq!(after_look(Some(&l(&["b"])), Some(&before), &before, same), l(&["b"]));
+    }
+
+    #[test]
+    fn keys_read_on_the_thread_are_not_read_again() {
+        let had = HashMap::from([("a".to_string(), PinKeys { aumid: Some("App".into()), exe: None })]);
+        let known = Known::with(had, |e| {
+            assert_eq!(e, "b");
+            PinKeys { aumid: Some("app".into()), exe: None }
+        });
+        assert!(known.same_app("a", "b"));
     }
 
     #[test]

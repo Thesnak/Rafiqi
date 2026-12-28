@@ -16,9 +16,10 @@ pub enum Job {
     Search = 1,
     Screenshot = 2,
     ToggleIsland = 3,
+    Voice = 4,
 }
 
-pub const JOBS: [Job; 3] = [Job::Search, Job::Screenshot, Job::ToggleIsland];
+pub const JOBS: [Job; 4] = [Job::Search, Job::Screenshot, Job::ToggleIsland, Job::Voice];
 
 impl Job {
     pub fn from_id(id: usize) -> Option<Job> {
@@ -59,6 +60,11 @@ fn key_name(vk: u16) -> String {
 }
 
 impl Hotkey {
+    /// The key itself, without Ctrl and the like.
+    pub fn vk(self) -> Option<u16> {
+        self.0.map(|(_, vk)| vk)
+    }
+
     /// `"ctrl+shift+x"`, or `"off"`. A letter alone (or with Shift only)
     /// would be lost for typing, so it is refused.
     pub fn parse(s: &str) -> Option<Hotkey> {

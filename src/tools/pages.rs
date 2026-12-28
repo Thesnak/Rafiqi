@@ -19,15 +19,30 @@ const SCALE: f32 = 200.0 / 96.0;
 const LONGEST: f32 = 6000.0;
 
 pub const LOCKED: &str = k!("That file has a password");
+pub const UNREADABLE: &str = k!("That PDF can't be read");
 
 fn why(e: &Error) -> String {
     log::debug(&format!("pdf: {e}"));
-    crate::i18n::tr(if e.code() == ERROR_WRONG_PASSWORD.to_hresult() { LOCKED } else { k!("That PDF can't be read") }).into()
+    crate::i18n::tr(if e.code() == ERROR_WRONG_PASSWORD.to_hresult() { LOCKED } else { UNREADABLE }).into()
 }
 
 fn open(file: &Path) -> std::result::Result<PdfDocument, String> {
     let load = || PdfDocument::LoadFromFileAsync(&StorageFile::GetFileFromPathAsync(&HSTRING::from(file))?.join()?)?.join();
     load().map_err(|e| why(&e))
+}
+
+/// How many pages `file` has, or why it can't be opened.
+pub fn count(file: &Path) -> std::result::Result<usize, String> {
+    open(file)?.PageCount().map(|n| n as usize).map_err(|e| why(&e))
+}
+
+/// Each page's width and height. (Tests don't draw in their own
+/// program: it doesn't end with `crate::leave`, and would crash.)
+#[cfg(test)]
+pub fn sizes(file: &Path) -> Vec<(f32, f32)> {
+    let pdf = open(file).unwrap();
+    let size = |i| pdf.GetPage(i)?.Size().map(|s| (s.Width, s.Height));
+    (0..pdf.PageCount().unwrap()).map(|i| size(i).unwrap()).collect()
 }
 
 /// Says why `file` can't be opened, if it can't.
@@ -93,5 +108,32 @@ mod tests {
         let (w, h) = size(10_000.0, 5_000.0);
         assert_eq!((w, h), (6000, 3000));
         assert_eq!(size(0.0, 0.0), (1, 1));
+    }
+
+    /// Windows' PDF reader keeps a graphics device once it has drawn, and
+    /// crashed the program when it ended the usual way. This test starts itself
+    /// again as a program that draws a page and then ends as the app does.
+    #[test]
+    fn the_program_ends_in_peace_after_drawing_a_page() {
+        use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
+        const FILE: &str = "NP_DRAW_AND_LEAVE";
+        const ENDED: u32 = 7;
+        let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+        if let Some(file) = std::env::var_os(FILE).map(PathBuf::from) {
+            let made = draw(&file, To::Jpg, file.parent().unwrap(), &AtomicBool::new(false), &|_| {});
+            assert_eq!(made.unwrap().len(), 1);
+            crate::leave(ENDED);
+        }
+        use crate::render::picture;
+        use crate::tools::pdf;
+        let dir = std::env::temp_dir().join(format!("np-leave-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("one.pdf");
+        let jpeg = picture::encode(&picture::factory().unwrap(), 40, 20, &[200; 40 * 20 * 4], picture::Format::Jpeg, 0.9).unwrap();
+        std::fs::write(&file, pdf::write(&[pdf::Page { jpeg, size: (40, 20) }])).unwrap();
+        let me = "tools::pages::tests::the_program_ends_in_peace_after_drawing_a_page";
+        let end = std::process::Command::new(std::env::current_exe().unwrap()).args([me, "--exact"]).env(FILE, &file).output().unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(end.status.code(), Some(ENDED as i32), "{}", String::from_utf8_lossy(&end.stdout));
     }
 }

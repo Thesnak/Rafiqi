@@ -131,7 +131,7 @@ fn run(from: &Path, to_file: &Path, to: To, stop: &AtomicBool, progress: &(dyn F
 
 #[cfg(test)]
 mod tests {
-    use super::super::convert::{Kind, Outcome, convert as convert_files};
+    use super::super::convert::{How, Kind, Outcome, convert as convert_files};
     use super::*;
 
     /// Half a second of a tone: a sound file to convert.
@@ -174,14 +174,14 @@ mod tests {
         let go = AtomicBool::new(false);
         let one = |p: &Path| vec![p.to_string_lossy().into_owned()];
         for to in [To::Mp3, To::M4a, To::Flac, To::Wav] {
-            let o = convert_files(&one(&from), Kind::Sound, to, &go, &|_| {});
+            let o = convert_files(&one(&from), Kind::Sound, to, &How::Usual, &go, &|_| {});
             assert_eq!((o.made.len(), o.why.as_str()), (1, ""), "{to:?}");
             assert!(o.made[0].ends_with(to.ending()) && std::fs::metadata(&o.made[0]).unwrap().len() > 1_000, "{to:?}");
         }
         // Not a sound at all: said plainly, and nothing is left behind.
         let bad = dir.join("bad.mp3");
         std::fs::write(&bad, b"no sound here").unwrap();
-        let o = convert_files(&one(&bad), Kind::Sound, To::Wav, &go, &|_| {});
+        let o = convert_files(&one(&bad), Kind::Sound, To::Wav, &How::Usual, &go, &|_| {});
         assert!(o.made.is_empty() && o.failed == one(&bad) && !o.why.is_empty());
         // The five sounds and the bad one, as they were.
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 6);
@@ -216,7 +216,7 @@ mod tests {
         for to in [To::Mp4Small, To::Mp4, To::Mp3, To::Wav] {
             let steps = std::sync::atomic::AtomicU32::new(0);
             let t = std::time::Instant::now();
-            let o = convert_files(&files, Kind::Video, to, &go, &|_| {
+            let o = convert_files(&files, Kind::Video, to, &How::Usual, &go, &|_| {
                 steps.fetch_add(1, Ordering::Relaxed);
             });
             assert_eq!((o.made.len(), o.why.as_str()), (1, ""), "{to:?}");
@@ -228,7 +228,7 @@ mod tests {
             std::thread::sleep(Duration::from_millis(400));
             later.store(true, Ordering::Relaxed);
         });
-        assert_eq!(convert_files(&files, Kind::Video, To::Mp4Small, &go, &|_| {}), Outcome { stopped: true, ..Default::default() });
+        assert_eq!(convert_files(&files, Kind::Video, To::Mp4Small, &How::Usual, &go, &|_| {}), Outcome { stopped: true, ..Default::default() });
         assert_eq!(there(), before);
     }
 }

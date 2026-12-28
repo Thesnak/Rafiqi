@@ -1,4 +1,4 @@
-//! The few requests PixelPerch makes to the internet, each for something the
+//! The few requests Rafiqi makes to the internet, each for something the
 //! user asked for (lyrics, weather, wallpapers). No cookies and nothing in
 //! Windows' web cache; what is kept, the callers keep in the data folder.
 
@@ -6,12 +6,13 @@ use windows::Foundation::Uri;
 use windows::Storage::Streams::{DataReader, InputStreamOptions};
 use windows::Web::Http::Filters::{HttpBaseProtocolFilter, HttpCacheReadBehavior, HttpCacheWriteBehavior, HttpCookieUsageBehavior};
 use windows::Web::Http::{HttpClient, HttpCompletionOption, HttpResponseMessage};
+use windows::Win32::Security::Cryptography::{BCRYPT_ALG_HANDLE, BCRYPT_HASH_HANDLE, BCRYPT_SHA256_ALG_HANDLE, BCryptCreateHash, BCryptDestroyHash, BCryptFinishHash, BCryptHashData};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::core::{HSTRING, Result};
 
 use crate::log;
 
-const USER_AGENT: &str = "PixelPerch";
+const USER_AGENT: &str = "Rafiqi";
 /// Larger answers are refused.
 const MAX_BYTES: u32 = 40 * 1024 * 1024;
 
@@ -49,6 +50,43 @@ impl Net {
         self.bytes_up_to(url, MAX_BYTES)
     }
 
+    /// Writes the answer into `file` when it has the SHA-256 `sha` (hex),
+    /// telling `got` how many bytes have come.
+    pub fn download(&self, url: &str, file: &std::path::Path, sha: &str, mut got: impl FnMut(u64)) -> std::io::Result<()> {
+        use std::io::{Error, Write};
+        let other = |e: windows::core::Error| Error::other(e);
+        let resp = self.0.GetWithOptionAsync(&Uri::CreateUri(&HSTRING::from(url)).map_err(other)?, HttpCompletionOption::ResponseHeadersRead).map_err(other)?.join().map_err(other)?;
+        if !resp.IsSuccessStatusCode().map_err(other)? {
+            return Err(Error::other("the server didn't give the file"));
+        }
+        let stream = resp.Content().map_err(other)?.ReadAsInputStreamAsync().map_err(other)?.join().map_err(other)?;
+        let reader = DataReader::CreateDataReader(&stream).map_err(other)?;
+        reader.SetInputStreamOptions(InputStreamOptions::Partial).map_err(other)?;
+        // Under another name until it is whole and right.
+        let part = file.with_extension("part");
+        let mut out = std::fs::File::create(&part)?;
+        let mut hash = Sha256::new().map_err(other)?;
+        let mut count = 0;
+        loop {
+            let n = reader.LoadAsync(PIECE).map_err(other)?.join().map_err(other)?;
+            if n == 0 {
+                break;
+            }
+            let mut piece = vec![0u8; n as usize];
+            reader.ReadBytes(&mut piece).map_err(other)?;
+            hash.add(&piece).map_err(other)?;
+            out.write_all(&piece)?;
+            count += u64::from(n);
+            got(count);
+        }
+        drop(out);
+        if !hash.hex().map_err(other)?.eq_ignore_ascii_case(sha) {
+            let _ = std::fs::remove_file(&part);
+            return Err(Error::other("the file isn't the expected one"));
+        }
+        std::fs::rename(part, file)
+    }
+
     /// The answer's bytes, when there are at most `most` of them.
     pub fn bytes_up_to(&self, url: &str, most: u32) -> Result<Option<Vec<u8>>> {
         // Only the headers first: the body is read below, a piece at a time.
@@ -72,6 +110,35 @@ impl Net {
             },
             most,
         )
+    }
+}
+
+/// SHA-256 of bytes that come in pieces.
+struct Sha256(BCRYPT_HASH_HANDLE);
+
+impl Sha256 {
+    fn new() -> Result<Sha256> {
+        let mut h = BCRYPT_HASH_HANDLE::default();
+        unsafe { BCryptCreateHash(BCRYPT_ALG_HANDLE(BCRYPT_SHA256_ALG_HANDLE.0), &mut h, None, None, 0).ok()? };
+        Ok(Sha256(h))
+    }
+
+    fn add(&mut self, data: &[u8]) -> Result<()> {
+        unsafe { BCryptHashData(self.0, data, 0).ok() }
+    }
+
+    fn hex(&mut self) -> Result<String> {
+        let mut out = [0u8; 32];
+        unsafe { BCryptFinishHash(self.0, &mut out, 0).ok()? };
+        Ok(out.iter().map(|b| format!("{b:02x}")).collect())
+    }
+}
+
+impl Drop for Sha256 {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = BCryptDestroyHash(self.0);
+        }
     }
 }
 
@@ -136,6 +203,14 @@ mod tests {
         assert_eq!(asked, 3, "stopped at the chunk that went over");
         let mut parts = vec![vec![1u8, 2], vec![3], vec![]].into_iter();
         assert_eq!(read_capped(|| Ok(parts.next().unwrap_or_default()), 3).unwrap(), Some(vec![1, 2, 3]), "exactly the most is fine");
+    }
+
+    #[test]
+    fn pieces_hash_like_the_whole() {
+        let mut h = Sha256::new().unwrap();
+        h.add(b"a").unwrap();
+        h.add(b"bc").unwrap();
+        assert_eq!(h.hex().unwrap(), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     }
 
     #[test]

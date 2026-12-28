@@ -40,6 +40,7 @@ mod tip;
 pub mod tray;
 mod traybar;
 mod tuck;
+mod widgets;
 pub mod watchdog;
 pub mod winwatch;
 pub mod workarea;
@@ -118,6 +119,8 @@ const TIMER_NET_LIVE: usize = 16;
 const TIMER_TRAY_MENU: usize = 17;
 /// The docks come above other topmost windows once the windows have settled.
 const TIMER_RAISE: usize = 18;
+/// Reads what the widgets show, while one is on.
+const TIMER_WIDGETS: usize = 19;
 /// Longer than Windows takes to bring every window back after Win+D.
 const RAISE_MS: u32 = 700;
 const LANG_MS: u32 = 300;
@@ -186,6 +189,12 @@ enum Deferred {
     Sound(Option<(f32, bool)>),
     /// Windows' own taskbar pins changed.
     Pins,
+    /// They were read.
+    PinsFound(pins::Found),
+    /// Icons were read.
+    Icons(Vec<icons::Read>),
+    /// The open windows' programs were read.
+    Programs(Vec<icons::Program>),
     /// The network connection changed.
     Net,
     /// A shell hook message (code, lParam).
@@ -307,10 +316,13 @@ struct Host {
     speed: Option<net::Speed>,
     /// The speed that always shows, when it is on.
     live: Option<net::Live>,
+    readings: widgets::Readings,
     /// Battery and power source notifications, on the first bar.
     power: Vec<HPOWERNOTIFY>,
     /// Running windows and pins, grouped into buttons.
     tasks: TaskList,
+    /// The last look at Windows' own pins (see `pins::look`).
+    pins_look: u32,
     /// The window in front when last looked at.
     front: Option<isize>,
     /// Windows that Show desktop leaves on top by mistake.
@@ -398,8 +410,34 @@ fn run(job: Deferred) {
         Deferred::Notifications(all) => slot.iter_mut().for_each(|h| h.on_notifications(&all)),
         Deferred::Number(n, new) => slot.iter_mut().for_each(|h| h.on_number(n, new)),
         Deferred::Pins => slot.iter_mut().for_each(Host::on_windows_pins),
+        Deferred::PinsFound(found) => {
+            if let Some(h) = slot {
+                h.on_pins_found(found);
+            }
+        }
+        Deferred::Programs(read) => {
+            icons::add_programs(read);
+            slot.iter_mut().for_each(Host::redraw_all);
+        }
+        Deferred::Icons(read) => {
+            if let Some(h) = slot {
+                h.icons.add(&h.dev, read);
+                h.redraw_all();
+            }
+        }
         Deferred::Net => slot.iter_mut().for_each(Host::on_net_changed),
     });
+}
+
+/// Runs `job` on a thread of its own, ready to ask the shell. Whether it started.
+fn shell_thread(name: &str, job: impl FnOnce() + Send + 'static) -> bool {
+    use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+    let spawned = std::thread::Builder::new().name(name.into()).spawn(move || {
+        // SAFETY: a new thread, and nothing before it used COM there.
+        let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+        job();
+    });
+    spawned.map_err(|e| log::debug(&format!("{name} thread failed: {e}"))).is_ok()
 }
 
 /// Starts, changes or stops the taskbar to match `cfg.taskbar`.
@@ -443,6 +481,7 @@ fn sync_in_place(h: &mut Host, cfg: &Config, pins_changed: bool) {
         h.close_flyout();
     }
     h.arm_live_speed();
+    h.arm_widgets();
     h.redraw_all();
     h.keep_space();
     h.refresh_hiding();
@@ -452,6 +491,9 @@ fn sync_in_place(h: &mut Host, cfg: &Config, pins_changed: bool) {
 pub fn on_event(e: &AppEvent) {
     match e {
         AppEvent::TrayChanged => run(Deferred::Tray),
+        AppEvent::DockPrograms(read) => run(Deferred::Programs(read.clone())),
+        AppEvent::DockIcons(read) => run(Deferred::Icons(read.clone())),
+        AppEvent::DockPins(found) => run(Deferred::PinsFound(found.clone())),
         AppEvent::MicMuted(_) => run(Deferred::Mic),
         AppEvent::AudioDeviceChanged => {
             run(Deferred::Mic);
@@ -590,8 +632,10 @@ impl Host {
             net: net::link(),
             speed: None,
             live: None,
+            readings: Default::default(),
             power: Vec::new(),
             tasks: TaskList::new(),
+            pins_look: 0,
             front: None,
             ontop: ontop::OnTop::default(),
             lang_target: 0,
@@ -631,7 +675,9 @@ impl Host {
         h.keep_space();
         h.load_pins();
         h.watch_tasks();
-        for w in winwatch::enum_tasks() {
+        let open = winwatch::enum_tasks();
+        icons::read_programs(open.iter().map(|w| w.exe.clone()), tx.clone());
+        for w in open {
             h.tasks.upsert(w);
         }
         h.tasks.set_active(winwatch::foreground());
@@ -644,6 +690,7 @@ impl Host {
         h.refresh_hiding();
         h.arm_clock();
         h.arm_live_speed();
+    h.arm_widgets();
         h.watch_power();
         Some(h)
     }
@@ -865,6 +912,7 @@ impl Host {
             chevron,
             desktop: self.cfg.desktop,
             desktop_line: self.cfg.desktop_line,
+            widgets: self.readings.shown.clone(),
         }.with_tray(self.bar_has_tray(i))
     }
 
@@ -1064,6 +1112,7 @@ impl Host {
         self.redraw_all();
         self.refresh_hiding();
         self.arm_live_speed();
+        self.arm_widgets();
         self.report_to_first_bar();
     }
 
@@ -1074,29 +1123,28 @@ impl Host {
         self.redraw_all();
     }
 
-    /// Feeds the pins to the task list. The first time, they're imported
-    /// from Windows' own taskbar; after that, apps pinned there since (from
-    /// Start, say) join the dock's list (#30), and apps unpinned there leave
-    /// it (#38). Both are saved to the config.
+    /// Feeds the saved pins to the task list, and looks at Windows' own.
     fn load_pins(&mut self) {
+        if let Some(list) = &self.cfg.pinned {
+            self.tasks.set_pins(list.iter().map(|e| pins::keys_for(e)).collect());
+        }
+        let ours = self.cfg.pinned.iter().chain(&self.cfg.windows_pins).flatten().cloned().collect();
+        self.pins_look = pins::look(ours, self.tx.clone());
+    }
+
+    /// Windows' own pins were read. The first time, the dock takes them over;
+    /// after that, apps pinned there since (from Start, say) join the dock's
+    /// list (#30), and apps unpinned there leave it (#38). Both are saved to
+    /// the config.
+    fn on_pins_found(&mut self, found: pins::Found) {
         use crate::settings::edit::{save_key, toml_array};
-        let started = std::time::Instant::now();
-        let windows = pins::import_windows_pins();
-        let known = pins::Known::new(pins::keys_for);
+        if found.look != self.pins_look {
+            return;
+        }
+        let windows = found.windows;
+        let known = pins::Known::with(found.keys, pins::keys_for);
         let same = |a: &str, b: &str| known.same_app(a, b);
-        let entries = match &self.cfg.pinned {
-            None => windows.clone(),
-            Some(list) => {
-                let seen = self.cfg.windows_pins.as_deref().unwrap_or(list);
-                // Only against what Windows really had, and not on an empty
-                // read: that may be a failed one.
-                let kept = match &self.cfg.windows_pins {
-                    Some(before) if !windows.is_empty() => pins::drop_unpinned(list, &windows, before, same),
-                    _ => list.clone(),
-                };
-                pins::merge_new_pins(&kept, &windows, seen, same)
-            }
-        };
+        let entries = pins::after_look(self.cfg.pinned.as_deref(), self.cfg.windows_pins.as_deref(), &windows, same);
         log::debug(&format!(
             "taskbar: pins {} -> {}, Windows has {}, seen {}",
             self.cfg.pinned.as_ref().map_or(0, Vec::len),
@@ -1108,7 +1156,9 @@ impl Host {
             if let Err(e) = save_key("taskbar", "pinned", &toml_array(&entries)) {
                 log::debug(&format!("taskbar: {e}"));
             }
-            self.cfg.pinned = Some(entries.clone());
+            self.tasks.set_pins(entries.iter().map(|e| known.keys(e)).collect());
+            self.cfg.pinned = Some(entries);
+            self.redraw_all();
         }
         // An empty read may be a failed one; keeping the old list then means
         // pins taken off the dock can't come back.
@@ -1118,8 +1168,6 @@ impl Host {
             }
             self.cfg.windows_pins = Some(windows);
         }
-        self.tasks.set_pins(entries.iter().map(|e| known.keys(e)).collect());
-        log::debug(&format!("taskbar: pins took {} ms", started.elapsed().as_millis()));
     }
 
     fn unwatch_tasks(&mut self) {
@@ -1364,6 +1412,7 @@ impl Host {
             WM_APP_NET => self.on_net_changed(),
             WM_TIMER if wp.0 == TIMER_NET => self.on_speed_timer(),
             WM_TIMER if wp.0 == TIMER_NET_LIVE => self.on_live_timer(),
+            WM_TIMER if wp.0 == TIMER_WIDGETS => self.on_widgets_timer(),
             // The end of a drag isn't a click.
             WM_LBUTTONUP if self.end_press() => {}
             WM_CAPTURECHANGED => {
@@ -1576,6 +1625,9 @@ fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: boo
         BarHit::Search => winwatch::open_search(),
         BarHit::Clock => send_keys(&[win, u16::from(b'N')]),
         BarHit::Desktop => send_keys(&[win, u16::from(b'D')]),
+        BarHit::Cpu => tx.send(AppEvent::OpenPanel(crate::panels::PanelId::TaskMgr)),
+        BarHit::Prayer => tx.send(AppEvent::OpenPanel(crate::panels::PanelId::Prayer)),
+        BarHit::Timer => tx.send(AppEvent::OpenPanel(crate::panels::PanelId::Widgets)),
         BarHit::Mic => crate::controls::system::open(tray::MIC_SETTINGS),
         BarHit::Battery | BarHit::Quick | BarHit::Sound => match battery {
             BatteryOpens::Island => tx.send(AppEvent::OpenControls),
@@ -1670,7 +1722,7 @@ mod tests {
 
     #[test]
     fn the_dock_timers_never_share_an_id() {
-        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE, TIMER_TRAY_MENU, TIMER_RAISE];
+        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE, TIMER_TRAY_MENU, TIMER_RAISE, TIMER_WIDGETS];
         let mut seen = std::collections::HashSet::new();
         assert!(ids.iter().all(|i| seen.insert(*i)), "{ids:?}");
         // Win+Space changes it without a reliable word from Windows (#37),

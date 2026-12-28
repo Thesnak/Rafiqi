@@ -1,10 +1,10 @@
-# PixelPerch translations: Deutsch (German) (de)
+# Rafiqi translations: Deutsch (German) (de)
 #
 # One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
 # Keep every {} : a number or a name goes there. You may move it within the sentence,
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
-# Don't translate PixelPerch, Windows, or names of other products.
+# Don't translate Rafiqi, Windows, or names of other products.
 +{} background	+{} im Hintergrund
 +{} more	+{} weitere
 0 min	0 Min.
@@ -311,7 +311,6 @@ No sound device	Kein Audiogerät
 No wireless displays found	Keine Drahtlosanzeigen gefunden
 None. Use the bell-off button on a notification to mute its app.	Keine. Klicken Sie bei einer Benachrichtigung auf die durchgestrichene Glocke, um die App stummzuschalten.
 Normal	Normal
-Not adjustable on this screen	Auf diesem Bildschirm nicht einstellbar
 Not all converted	Nicht alles konvertiert
 Not available	Nicht verfügbar
 Not converted	Nicht konvertiert
@@ -319,7 +318,7 @@ Not converted: {}	Nicht konvertiert: {}
 Not converted: {} and {} more	Nicht konvertiert: {} und {} weitere
 Not read yet	Noch nicht gelesen
 Not set up	Nicht eingerichtet
-Not saved. PixelPerch can't write to its folder: {}	Nicht gespeichert. PixelPerch kann nicht in seinen Ordner schreiben: {}
+Not saved. Rafiqi can't write to its folder: {}	Nicht gespeichert. Rafiqi kann nicht in seinen Ordner schreiben: {}
 Not saved. There is a mistake in config.toml.	Nicht gespeichert. In config.toml ist ein Fehler.
 Not supported on this Windows build	In diesem Windows-Build nicht unterstützt
 Not there now	Nicht mehr da
@@ -352,13 +351,13 @@ On the left, under “Settings for my calendars”, pick a calendar.	Wählen Sie
 One moment	Einen Moment
 Only icons on the buttons	Nur Symbole auf den Schaltflächen
 Only open apps	Nur geöffnete
-Only read: PixelPerch never changes your calendar.	Nur lesend: PixelPerch ändert Ihren Kalender nie.
+Only read: Rafiqi never changes your calendar.	Nur lesend: Rafiqi ändert Ihren Kalender nie.
 Only that screen's	Nur die dieses Bildschirms
 Opacity	Deckkraft
 Open	Öffnen
 Open Google Calendar's settings with the button below.	Öffnen Sie mit der Schaltfläche unten die Einstellungen von Google Kalender.
 Open Outlook's shared calendar settings with the button below.	Öffnen Sie mit der Schaltfläche unten die Einstellungen für freigegebene Kalender in Outlook.
-Open PixelPerch when you sign in	PixelPerch bei der Anmeldung öffnen
+Open Rafiqi when you sign in	Rafiqi bei der Anmeldung öffnen
 Open Todoist's integration settings with the button below.	Öffnen Sie mit der Schaltfläche unten die Integrationseinstellungen von Todoist.
 Open after hovering	Öffnungsverzögerung
 Open config file	Konfigurationsdatei öffnen
@@ -382,16 +381,16 @@ Photos	Fotos
 Pick an area or a window, from any app	Bereich oder Fenster wählen, aus jeder App
 Pin to taskbar	An Taskleiste anheften
 Pinned items are always kept	Angeheftete Elemente bleiben immer erhalten
-PixelPerch Settings	PixelPerch-Einstellungen
-PixelPerch Setup	PixelPerch-Setup
-PixelPerch is removed	PixelPerch wurde entfernt
-PixelPerch is running	PixelPerch wird ausgeführt
-PixelPerch is still in use: {}	PixelPerch wird noch verwendet: {}
-PixelPerch is still running and couldn't be closed: {}	PixelPerch läuft noch und konnte nicht geschlossen werden: {}
-PixelPerch isn't in that folder any more	PixelPerch ist nicht mehr in diesem Ordner
-PixelPerch needs Windows 11, or Windows 10 version 2004 or later.	PixelPerch erfordert Windows 11 oder Windows 10 ab Version 2004.
-PixelPerch's controls on the island, or Windows' quick settings	PixelPerch-Steuerelemente in der Insel oder die Schnelleinstellungen von Windows
-PixelPerch's own dock	Das eigene Dock von PixelPerch
+Rafiqi Settings	Rafiqi-Einstellungen
+Rafiqi Setup	Rafiqi-Setup
+Rafiqi is removed	Rafiqi wurde entfernt
+Rafiqi is running	Rafiqi wird ausgeführt
+Rafiqi is still in use: {}	Rafiqi wird noch verwendet: {}
+Rafiqi is still running and couldn't be closed: {}	Rafiqi läuft noch und konnte nicht geschlossen werden: {}
+Rafiqi isn't in that folder any more	Rafiqi ist nicht mehr in diesem Ordner
+Rafiqi needs Windows 11, or Windows 10 version 2004 or later.	Rafiqi erfordert Windows 11 oder Windows 10 ab Version 2004.
+Rafiqi's controls on the island, or Windows' quick settings	Rafiqi-Steuerelemente in der Insel oder die Schnelleinstellungen von Windows
+Rafiqi's own dock	Das eigene Dock von Rafiqi
 Popup time	Popup-Dauer
 Popups	Popups
 Power and battery	Netzbetrieb und Akku
@@ -412,10 +411,10 @@ Recovery	Wiederherstellung
 Reminder	Erinnerung
 Remote Desktop	Remotedesktop
 Remove	Entfernen
-Remove PixelPerch	PixelPerch entfernen
-Remove PixelPerch from this PC?	PixelPerch von diesem PC entfernen?
+Remove Rafiqi	Rafiqi entfernen
+Remove Rafiqi from this PC?	Rafiqi von diesem PC entfernen?
 Removing. Windows may ask for your permission…	Wird entfernt. Windows fragt evtl. nach Ihrer Erlaubnis…
-Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Halten Sie den Zeiger auf die Insel oben am Bildschirm, um sie zu öffnen. PixelPerch startet mit Windows; das und alles andere finden Sie in den Einstellungen.
+Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Halten Sie den Zeiger auf die Insel oben am Bildschirm, um sie zu öffnen. Rafiqi startet mit Windows; das und alles andere finden Sie in den Einstellungen.
 Restart	Neu starten
 Right	Rechts
 Rose	Rosé
@@ -527,7 +526,7 @@ This file can't be made into that format	Diese Datei kann nicht in dieses Format
 This file can't be read: {}	Diese Datei kann nicht gelesen werden: {}
 This file couldn't be converted	Diese Datei konnte nicht konvertiert werden
 This file isn't whole ({} names)	Diese Datei ist unvollständig ({} Namen)
-This is PixelPerch {}	Das ist PixelPerch {}
+This is Rafiqi {}	Das ist Rafiqi {}
 This is the newest	Das ist die neueste Version
 This needs Microsoft Office or LibreOffice	Dafür ist Microsoft Office oder LibreOffice nötig
 Thunderstorm	Gewitter
@@ -565,7 +564,7 @@ Update ready	Update bereit
 Updated	Aktualisiert
 Updates	Updates
 Updates come from the Microsoft Store	Updates kommen aus dem Microsoft Store
-Use PixelPerch's taskbar	Taskleiste von PixelPerch verwenden
+Use Rafiqi's taskbar	Taskleiste von Rafiqi verwenden
 VPN	VPN
 Version {}	Version {}
 Violet	Violett
@@ -581,7 +580,7 @@ What the closed island shows	Was die geschlossene Insel zeigt
 What you copy, kept for later	Was Sie kopieren, für später aufbewahrt
 Whatever you start shows up here	Alles, was Sie starten, erscheint hier
 When nothing is playing	Wenn nichts läuft
-Where PixelPerch goes	Installationsordner für PixelPerch
+Where Rafiqi goes	Installationsordner für Rafiqi
 Where things are kept, and the version	Speicherort und Version
 Which monitor shows the island	Welcher Bildschirm die Insel zeigt
 Which tabs the open island has, and their keys	Tabs der geöffneten Insel und ihre Tasten
@@ -594,7 +593,7 @@ Windows Security	Windows-Sicherheit
 Windows Update	Windows Update
 Windows accent colour	Windows-Akzentfarbe
 Windows asks for your permission once	Windows fragt einmal nach Ihrer Erlaubnis
-Windows asks once; PixelPerch then restarts	Windows fragt einmal; dann startet PixelPerch neu
+Windows asks once; Rafiqi then restarts	Windows fragt einmal; dann startet Rafiqi neu
 Windows behind don't show through; music colours still do	Fenster dahinter scheinen nicht durch, Musikfarben schon
 Windows can't read that picture	Windows kann dieses Bild nicht lesen
 Windows couldn't join {}	Windows konnte keine Verbindung mit {} herstellen
@@ -734,7 +733,7 @@ When several apps have music, the island shows this one	Wenn mehrere Apps Musik 
 Which assistants the AI tab shows	Welche Assistenten der KI-Tab zeigt
 Pop up when Windows' banners are off	Pop-ups auch ohne Windows-Banner
 Turn off an app's banners in Windows to see it only here	Deaktivieren Sie die Banner der App in Windows, um ihre Hinweise nur in der Insel zu sehen
-Support PixelPerch	PixelPerch unterstützen
+Based on PixelPerch	Basiert auf PixelPerch
 Start on the dock	Start auf dem Dock
 Off: the Windows key still opens Start	Aus: Die Windows-Taste öffnet Start weiterhin
 Todo	Aufgaben
@@ -768,5 +767,88 @@ Restore and restart	Wiederherstellen und neu starten
 Saved. Anyone who has the file can read the notes in it.	Gespeichert. Wer die Datei hat, kann die Notizen darin lesen.
 This replaces your settings, notes, tasks and reminders.	Das ersetzt deine Einstellungen, Notizen, Aufgaben und Erinnerungen.
 The backup couldn't be saved.	Die Sicherung konnte nicht gespeichert werden.
-This is no PixelPerch backup, or it is damaged.	Das ist keine PixelPerch-Sicherung, oder sie ist beschädigt.
+This is no Rafiqi backup, or it is damaged.	Das ist keine Rafiqi-Sicherung, oder sie ist beschädigt.
 The backup couldn't be restored. Nothing was changed.	Die Sicherung konnte nicht wiederhergestellt werden. Nichts wurde geändert.
+Prayer times and azkar	Gebetszeiten und Azkar
+Set your city and country in config.toml	Stadt und Land in config.toml eintragen
+Rafiqi	Rafiqi
+He comes down under the island with prayers and reminders	Er kommt bei Gebeten und Erinnerungen unter der Insel hervor
+Azkar and Quran	Azkar und Koran
+Verses and azkar	Verse und Azkar
+One comes down every few minutes	Alle paar Minuten erscheint eines
+Prayer	Gebet
+Midnight	Mitternacht
+Neon	Neon
+Emerald	Smaragd
+Gold	Gold
+Crimson	Karmesin
+Coffee	Kaffee
+Sakura	Sakura
+Sky	Himmel
+Sand	Sand
+CPU on the dock	CPU im Dock
+Processor and memory in use, every two seconds	Prozessor- und Speicherauslastung, alle zwei Sekunden
+Next prayer on the dock	Nächstes Gebet im Dock
+Its name and how long is left	Name und verbleibende Zeit
+Timer on the dock	Timer im Dock
+What is left of the Widgets tab's timer	Restzeit des Timers im Widgets-Tab
+Convert with Ctrl+drag	Mit Strg+Ziehen umwandeln
+Drop files on a format; Tab shows tools: ZIP, smaller pictures, GIF	Dateien auf ein Format ziehen; Tab: Werkzeuge (ZIP, kleinere Bilder, GIF)
+Half size	Halbe Maße
+Smaller file	Kleinere Datei
+Black and white	Schwarzweiß
+No photo details	Ohne Fotodaten
+That picture can't be made smaller	Dieses Bild lässt sich nicht verkleinern
+That file holds several pictures	Diese Datei enthält mehrere Bilder
+{} files	{} Dateien
+{}  ·  {}%	{}  ·  {} %
+That film is too long for a GIF (one minute at most)	Dieser Film ist zu lang für ein GIF (höchstens eine Minute)
+Tab	Tab
+Crop and size	Zuschnitt & Größe
+One PDF	Ein PDF
+Page by page	Seite für Seite
+Choose pages	Seiten wählen
+That PDF is protected against changes	Dieses PDF ist gegen Änderungen geschützt
+That PDF can't be taken apart	Dieses PDF lässt sich nicht zerlegen
+That PDF has only one page	Dieses PDF hat nur eine Seite
+That file doesn't have those pages	Diese Seiten gibt es in der Datei nicht
+Save a copy	Kopie speichern
+Which pages go into the new file?	Welche Seiten kommen in die neue Datei?
+{} of {} pages	{} von {} Seiten
+It has {} pages. For example: 1-3, 5	Sie hat {} Seiten. Zum Beispiel: 1-3, 5
+The same for all of them	Für alle gleich
+Quality	Qualität
+Rafiqi on the desktop	Rafiqi auf dem Desktop
+He walks along the bottom of the screen; right-click him for more	Er läuft am unteren Bildschirmrand entlang; Rechtsklick auf ihn für mehr
+Rafiqi's house	Rafiqis Haus
+A small house on the desktop; drag it where you like	Ein kleines Haus auf dem Desktop; ziehe es, wohin du willst
+Rafiqi's size	Rafiqis Größe
+Rafiqi's walking speed	Rafiqis Gehtempo
+End the focus session	Fokuszeit beenden
+Walk around	Herumlaufen
+Stay here	Hier bleiben
+Come out	Komm raus
+Go home	Geh nach Hause
+Leave the desktop	Desktop verlassen
+Size of the house	Größe des Hauses
+How much he walks	Wie viel er läuft
+Walk on all screens	Über alle Bildschirme laufen
+In front of other windows	Vor anderen Fenstern
+Go home by himself	Von selbst nach Hause gehen
+Now and then, and to bed at night	Ab und zu, und nachts ins Bett
+Say hello at the start	Beim Start grüßen
+Your name goes into config.toml	Dein Name steht in config.toml
+Focus session	Fokuszeit
+Minutes	Minuten
+Break after it	Pause danach
+Remind me to drink	Ans Trinken erinnern
+Every so many minutes; 0 is off	Alle so viele Minuten; 0 ist aus
+Remind me to rest my eyes	An eine Augenpause erinnern
+Start a focus session	Fokuszeit starten
+Remind me of the prayer in 5 minutes	In 5 Minuten ans Gebet erinnern
+Wave	Winken
+Cheer	Jubeln
+Reminders on again	Erinnerungen wieder an
+No reminders for 30 minutes	30 Minuten keine Erinnerungen
+No reminders for an hour	Eine Stunde keine Erinnerungen
+No reminders for 3 hours	3 Stunden keine Erinnerungen

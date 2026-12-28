@@ -1,6 +1,8 @@
 //! "call mum 6pm" into what and when (pure). Times are minutes of local time
 //! since 1970, as the clock on the wall shows them.
 
+mod arabic;
+
 use super::dates::{Day, Month};
 
 pub const DAY_MIN: i64 = 24 * 60;
@@ -13,8 +15,8 @@ const DAY_STARTS: u32 = 7;
 const MOST_IN: i64 = 100_000;
 
 /// Words that belong to the time after them.
-const LINKS: [&str; 8] = ["at", "@", "on", "by", "next", "this", "around", "from"];
-const LEADS: [&str; 3] = ["remind me to ", "remind me ", "reminder "];
+const LINKS: [&str; 9] = ["at", "@", "on", "by", "next", "this", "around", "from", "يوم"];
+const LEADS: [&str; 7] = ["remind me to ", "remind me ", "reminder ", "فكرني ان ", "فكرني ", "ذكرني ان ", "ذكرني "];
 
 const WEEKDAYS: [&str; 7] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const MONTHS: [&str; 12] = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
@@ -44,7 +46,7 @@ struct Words<'a> {
 impl<'a> Words<'a> {
     fn new(text: &'a str) -> Self {
         let all: Vec<&str> = text.split_whitespace().collect();
-        let low: Vec<String> = all.iter().map(|w| w.trim_end_matches([',', ';', '!', '?', '.']).to_lowercase()).collect();
+        let low: Vec<String> = all.iter().map(|w| w.trim_end_matches([',', ';', '!', '?', '.'])).map(|w| arabic::plain(&w.to_lowercase())).map(|w| arabic::day_word(&w).map_or(w, String::from)).collect();
         Words { used: vec![false; all.len()], all, low }
     }
 
@@ -198,6 +200,11 @@ fn find_day(w: &mut Words, time: Option<usize>, today: Day) -> Option<(Day, bool
             _ => None,
         };
         if let Some((n, tonight)) = ahead {
+            // "بعد بكره": the day after tomorrow.
+            if n == 1 && w.before(i) == "بعد" {
+                w.take(i - 1, 2);
+                return Some((Day::from_number(today.number() + 2), false));
+            }
             w.take(i, 1);
             return Some((Day::from_number(today.number() + n), tonight));
         }
@@ -205,7 +212,9 @@ fn find_day(w: &mut Words, time: Option<usize>, today: Day) -> Option<(Day, bool
         let led = matches!(w.before(i), "on" | "next" | "this" | "by");
         if let Some(n) = named(&WEEKDAYS, w.at(i)).filter(|n| WEEKDAYS[*n] == w.at(i) || by_time || led) {
             let on = (n as i64 - i64::from(today.weekday())).rem_euclid(7);
-            w.take(i, 1);
+            // "الجمعه الجايه": the word after belongs to the day.
+            let after = matches!(w.at(i + 1), "الجاي" | "الجايه" | "القادم" | "القادمه");
+            w.take(i, 1 + usize::from(after));
             // "Next" and a day is never today.
             return Some((Day::from_number(today.number() + if on == 0 { 7 } else { on }), false));
         }
@@ -226,17 +235,44 @@ fn capital(s: &str) -> String {
     c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
 }
 
+/// "every day", "كل اسبوع", "كل جمعه": how often in minutes (0: once), and
+/// the text without those words. A weekday stays, to say which day.
+pub fn repeat(text: &str) -> (String, i64) {
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let plain: Vec<String> = words.iter().map(|w| arabic::plain(&w.to_lowercase())).collect();
+    for i in 0..words.len() {
+        let next = plain.get(i + 1).map_or("", String::as_str);
+        let weekly = || WEEKDAYS.contains(&arabic::day_word(next).unwrap_or(next));
+        let found = match plain[i].as_str() {
+            "daily" => Some((DAY_MIN, 1)),
+            "weekly" => Some((7 * DAY_MIN, 1)),
+            "every" | "كل" => match next {
+                "day" | "يوم" => Some((DAY_MIN, 2)),
+                "week" | "اسبوع" => Some((7 * DAY_MIN, 2)),
+                _ if weekly() => Some((7 * DAY_MIN, 1)),
+                _ => None,
+            },
+            _ => None,
+        };
+        if let Some((every, n)) = found {
+            let left = [&words[..i], &words[i + n..]].concat();
+            return (left.join(" "), every);
+        }
+    }
+    (text.into(), 0)
+}
+
 /// What to say, and when. `picked` is the day on show, for text that names none.
 pub fn read(text: &str, picked: Day, now: i64) -> Result<(String, i64), Why> {
     let low = text.trim_start().to_lowercase();
     let text = LEADS.iter().find(|l| low.starts_with(**l)).and_then(|l| text.trim_start().get(l.len()..)).unwrap_or(text);
     let mut w = Words::new(text);
     let today = Day::from_number(now.div_euclid(DAY_MIN));
-    let ahead = find_in(&mut w);
+    let ahead = find_in(&mut w).or_else(|| arabic::find_in(&mut w));
     let at = match ahead {
         Some(m) if m % DAY_MIN != 0 => now + m,
         _ => {
-            let time = find_clock(&mut w);
+            let time = arabic::find_clock(&mut w).or_else(|| find_clock(&mut w));
             let named = match ahead {
                 Some(m) => Some((Day::from_number(today.number() + m / DAY_MIN), false)),
                 None => find_day(&mut w, time.map(|t| t.0), today),
@@ -363,6 +399,57 @@ mod tests {
         assert_eq!(got("pay 6.30 for 2 tickets at 5pm"), is("Pay 6.30 for 2 tickets", 0, "17:00"));
         assert_eq!(got("meet at 5 Park Street 6pm"), is("Meet at 5 Park Street", 0, "18:00"));
         assert_eq!(got("মাকে ফোন 6pm"), is("মাকে ফোন", 0, "18:00"));
+    }
+
+    #[test]
+    fn arabic_times_by_the_part_of_the_day() {
+        assert_eq!(got("كلم ماما ٦ المغرب"), is("كلم ماما", 0, "18:00"));
+        assert_eq!(got("فكرني أذاكر الساعة 8 بالليل"), is("أذاكر", 0, "20:00"));
+        assert_eq!(got("الدوا الساعة ٩ ونص الصبح"), is("الدوا", 1, "9:30"));
+        assert_eq!(got("اجتماع 4 إلا ربع العصر"), is("اجتماع", 0, "15:45"));
+        assert_eq!(got("غدا 1 الظهر"), is("Reminder", 1, "13:00"));
+        assert_eq!(got("نوم الساعة 12 بالليل"), is("نوم", 1, "0:00"));
+        assert_eq!(got("شاي الساعة تلاتة"), is("شاي", 0, "15:00"));
+        assert_eq!(got("مكالمة الساعة 17:30"), is("مكالمة", 0, "17:30"));
+    }
+
+    #[test]
+    fn arabic_days() {
+        assert_eq!(got("الدكتور بكرة الساعة 10"), is("الدكتور", 1, "10:00"));
+        assert_eq!(got("سفر بعد بكرة 7 الصبح"), is("سفر", 2, "7:00"));
+        assert_eq!(got("صلة رحم يوم الجمعة الجاية"), is("صلة رحم", 4, "9:00"));
+        assert_eq!(got("مذاكرة النهارده 9 بالليل"), is("مذاكرة", 0, "21:00"));
+    }
+
+    #[test]
+    fn arabic_so_long_from_now() {
+        assert_eq!(got("الشاي بعد ١٠ دقايق"), is("الشاي", 0, "14:15"));
+        assert_eq!(got("اتصل بعد ربع ساعة"), is("اتصل", 0, "14:20"));
+        assert_eq!(got("راجع بعد ساعتين"), is("راجع", 0, "16:05"));
+        assert_eq!(got("تمرين بعد ساعة"), is("تمرين", 0, "15:05"));
+        assert_eq!(got("التجديد بعد 3 أيام"), is("التجديد", 3, "9:00"));
+    }
+
+    #[test]
+    fn arabic_words_and_numbers_stay_words() {
+        for t in ["اشتري ٦ بيضات", "بعد الشغل", "ماتش المغرب", "كلم 12 واحد"] {
+            assert_eq!(read(t, TODAY, now()), Err(Why::NoTime), "{t}");
+        }
+    }
+
+    #[test]
+    fn arabic_dates_by_month() {
+        assert_eq!(got("عيد ميلاد منى 12 ديسمبر"), is("عيد ميلاد منى", 5, "9:00"));
+        assert_eq!(got("الفاتورة ٣ يناير ٨ الصبح"), is("الفاتورة", 27, "8:00"));
+    }
+
+    #[test]
+    fn what_repeats_says_how_often() {
+        assert_eq!(repeat("اشرب ميه كل يوم الساعة 9"), ("اشرب ميه الساعة 9".into(), DAY_MIN));
+        assert_eq!(repeat("الكهف كل جمعة 10 الصبح"), ("الكهف جمعة 10 الصبح".into(), 7 * DAY_MIN));
+        assert_eq!(repeat("stand up daily 9am"), ("stand up 9am".into(), DAY_MIN));
+        assert_eq!(repeat("bins every week 8pm"), ("bins 8pm".into(), 7 * DAY_MIN));
+        assert_eq!(repeat("كلم كل واحد 6 المغرب"), ("كلم كل واحد 6 المغرب".into(), 0));
     }
 
     #[test]

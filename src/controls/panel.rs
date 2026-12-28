@@ -303,7 +303,11 @@ const TILE_RADIUS: f32 = 10.0;
 const LABEL_H: f32 = 20.0;
 /// A quick tile's button is never taller than this, so a big island keeps
 /// short, wide buttons like Windows' quick settings (#57).
-const TILE_BTN_MAX_H: f32 = 48.0;
+const TILE_MAX_H: f32 = 86.0;
+const PILLAR_W: f32 = 58.0;
+const PILLAR_FOOT: f32 = 34.0;
+/// A split tile's right edge, which opens its list.
+const MORE_W: f32 = 30.0;
 /// Between the two rows of tiles (the label sits under each button).
 const TILE_ROW_GAP: f32 = 6.0;
 const FOOT_H: f32 = 22.0;
@@ -570,74 +574,68 @@ impl ControlsPanel {
     }
 
     fn draw_volume(&self, p: &mut Painter, r: RectF, st: &ControlsState, hits: &mut Vec<HitRegion>) {
-        let theme = p.theme.clone();
-        card(p, r);
         let (level, muted) = st.volume.unwrap_or((0.0, false));
         let has = st.volume.is_some();
-        let btn = RectF { x: r.x + CARD_PAD, y: r.y + CARD_PAD, w: CARD_ICON, h: CARD_ICON };
-        let (bg, fg) = if muted { (fade(DANGER, 0x38), DANGER) } else { (fade(theme.text, 0x18), theme.text) };
-        p.round_rect(btn, CARD_ICON / 2.0, bg);
-        p.icon(volume_glyph(level, muted), btn, CARD_GLYPH, fg);
+        pillar(p, r, level, has && !muted, volume_glyph(level, muted), Slider::Volume, has, hits);
         if has {
-            hits.push(HitRegion { rect: btn, action: Action::Ctl(CtlAction::SpeakerMute), drag: false });
-        }
-        heading(p, r, btn, tr("Volume"), has.then(|| percent(level)).as_deref());
-        let bar = RectF { x: r.x + 14.0, y: btn.y + btn.h + ROW_GAP, w: r.w - 28.0, h: BAR_H };
-        draw_slider(p, bar, level, has && !muted, Slider::Volume, has, hits);
-        let chip = RectF { x: r.x + CARD_PAD, y: bar.y + bar.h + ROW_GAP, w: r.w - 2.0 * CARD_PAD - APPS_BTN - 6.0, h: CHIP_H };
-        if chip.y + chip.h > r.y + r.h {
-            return;
-        }
-        let apps = RectF { x: chip.x + chip.w + 6.0, w: APPS_BTN, ..chip };
-        p.round_rect(apps, 12.0, fade(theme.text, 0x10));
-        p.icon(GLYPH_APPS, apps, 11.0, theme.subtext);
-        hits.push(HitRegion { rect: apps, action: Action::Ctl(CtlAction::ShowApps), drag: false });
-        let name = st.outputs.iter().find(|o| o.default).map_or(tr("No output device"), |o| o.name.as_str());
-        p.round_rect(chip, 12.0, fade(theme.text, 0x10));
-        p.icon(GLYPH_SPEAKERS, RectF { w: 26.0, ..chip }, 11.0, theme.subtext);
-        let t = TextStyle { size: 11.5, color: theme.subtext, ..TextStyle::default() };
-        p.text(name, RectF { x: chip.x + 26.0, w: chip.w - 50.0, ..chip }, &t);
-        if st.outputs.len() > 1 {
-            p.icon(GLYPH_CHEVRON, RectF { x: chip.x + chip.w - 24.0, w: 20.0, ..chip }, 9.0, theme.subtext);
-            hits.push(HitRegion { rect: chip, action: Action::Ctl(CtlAction::ShowOutputs), drag: false });
+            // The icon at the foot mutes; the rest of the pillar slides.
+            hits.push(HitRegion { rect: foot_of(r), action: Action::Ctl(CtlAction::SpeakerMute), drag: false });
         }
     }
 
     fn draw_brightness(&self, p: &mut Painter, r: RectF, st: &ControlsState, hits: &mut Vec<HitRegion>) {
-        let theme = p.theme.clone();
-        card(p, r);
-        let has = st.brightness.is_some();
         let level = st.brightness.unwrap_or(0.0);
-        // Halfway down the card, never above its padding.
-        let top = r.y + ((r.h - BRIGHTNESS_BODY_H) / 2.0).max(CARD_PAD).floor();
-        let ico = RectF { x: r.x + CARD_PAD, y: top, w: CARD_ICON, h: CARD_ICON };
-        p.round_rect(ico, CARD_ICON / 2.0, fade(theme.text, 0x18));
-        p.icon(GLYPH_SUN, ico, CARD_GLYPH, if has { theme.text } else { theme.subtext });
-        // With more than one screen, a chip in the percentage's place names
-        // the one the slider changes; a click goes on to the next (#36).
-        match st.screen.filter(|_| st.screens > 1) {
-            Some(screen) => {
-                heading(p, r, ico, tr("Brightness"), None);
-                let chip = screen_chip(r, ico);
-                p.round_rect(chip, SCREEN_CHIP_H / 2.0, fade(theme.text, 0x10));
-                let t = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
-                p.text(&screen_name(screen), RectF { x: chip.x + 9.0, w: chip.w - 30.0, ..chip }, &t);
-                p.icon(GLYPH_SWITCH, RectF { x: chip.x + chip.w - 22.0, w: 16.0, ..chip }, 10.0, theme.subtext);
-                hits.push(HitRegion { rect: chip, action: Action::Ctl(CtlAction::SwitchScreen), drag: false });
-            }
-            None => heading(p, r, ico, tr("Brightness"), has.then(|| percent(level)).as_deref()),
+        let has = st.brightness.is_some();
+        pillar(p, r, level, has, GLYPH_SUN, Slider::Brightness, has, hits);
+    }
+
+    /// Under it all: the battery, the screen the brightness is for, the
+    /// speakers and the apps' volumes. Narrow while a list is open.
+    fn draw_footer(&self, p: &mut Painter, r: RectF, st: &ControlsState, hits: &mut Vec<HitRegion>) {
+        let theme = p.theme.clone();
+        let mut x = r.x + 4.0;
+        if let Some((pct, charging)) = st.battery {
+            p.icon(battery_glyph(pct, charging), RectF { x, w: 22.0, ..r }, 13.0, battery_color(charging, &theme));
+            let t = TextStyle { size: 12.0, weight: 600, color: theme.text, mono: true, ..TextStyle::default() };
+            p.text(&format!("{pct}%"), RectF { x: x + 26.0, w: 44.0, ..r }, &t);
+            x += 74.0;
         }
-        let row = RectF { x: r.x + 14.0, y: ico.y + ico.h + ROW_GAP, w: r.w - 28.0, h: BAR_H };
-        let bar = brightness_bar(row, st.screens > 1 && st.screen.is_some());
-        if has {
-            draw_slider(p, bar, level, true, Slider::Brightness, true, hits);
-            if bar.w < row.w {
-                let t = TextStyle { size: 12.0, color: theme.subtext, align: Align::Right, mono: true, ..TextStyle::default() };
-                p.text(&percent(level), RectF { y: row.y - 6.0, h: row.h + 12.0, ..row }, &t);
-            }
-        } else {
-            let t = TextStyle { size: 11.5, color: theme.subtext, ..TextStyle::default() };
-            p.text(tr("Not adjustable on this screen"), row, &t);
+        let gear = RectF { x: r.x + r.w - 26.0, w: 26.0, ..r };
+        p.icon(GLYPH_GEAR, gear, 13.0, theme.subtext);
+        hits.push(HitRegion { rect: gear, action: Action::Ctl(CtlAction::Settings), drag: false });
+        if let Some(e) = &st.error {
+            let t = TextStyle { size: 11.0, color: DANGER, ..TextStyle::default() };
+            p.text(tr(e), RectF { x, w: gear.x - x - 4.0, ..r }, &t);
+            return;
+        }
+        let t = TextStyle { size: 11.5, color: theme.subtext, ellipsis: true, ..TextStyle::default() };
+        let mut right = gear.x - 6.0;
+        let apps = RectF { x: right - APPS_BTN, w: APPS_BTN, ..r };
+        p.round_rect(apps, r.h / 2.0, fade(theme.text, 0x10));
+        p.icon(GLYPH_APPS, apps, 11.0, theme.subtext);
+        hits.push(HitRegion { rect: apps, action: Action::Ctl(CtlAction::ShowApps), drag: false });
+        right = apps.x - 6.0;
+        // With more than one screen, the one the brightness changes is named;
+        // a click goes on to the next (#36).
+        if let Some(screen) = st.screen.filter(|_| st.screens > 1) {
+            let chip = RectF { x, w: SCREEN_CHIP_W.min(right - x), ..r };
+            p.round_rect(chip, r.h / 2.0, fade(theme.text, 0x10));
+            p.text(&screen_name(screen), RectF { x: chip.x + 9.0, w: chip.w - 30.0, ..chip }, &t);
+            p.icon(GLYPH_SWITCH, RectF { x: chip.x + chip.w - 22.0, w: 16.0, ..chip }, 10.0, theme.subtext);
+            hits.push(HitRegion { rect: chip, action: Action::Ctl(CtlAction::SwitchScreen), drag: false });
+            x = chip.x + chip.w + 6.0;
+        }
+        let chip = RectF { x, w: right - x, ..r };
+        if chip.w < 60.0 {
+            return;
+        }
+        let name = st.outputs.iter().find(|o| o.default).map_or(tr("No output device"), |o| o.name.as_str());
+        p.round_rect(chip, r.h / 2.0, fade(theme.text, 0x10));
+        p.icon(GLYPH_SPEAKERS, RectF { w: 26.0, ..chip }, 11.0, theme.subtext);
+        p.text(name, RectF { x: chip.x + 26.0, w: chip.w - 50.0, ..chip }, &t);
+        if st.outputs.len() > 1 {
+            p.icon(GLYPH_CHEVRON, RectF { x: chip.x + chip.w - 24.0, w: 20.0, ..chip }, 9.0, theme.subtext);
+            hits.push(HitRegion { rect: chip, action: Action::Ctl(CtlAction::ShowOutputs), drag: false });
         }
     }
 
@@ -711,24 +709,6 @@ impl ControlsPanel {
         }
         p.pop_clip();
         clip_hits(hits, first_hit, body);
-    }
-
-    fn draw_footer(&self, p: &mut Painter, r: RectF, st: &ControlsState, hits: &mut Vec<HitRegion>) {
-        let theme = p.theme.clone();
-        let mut x = r.x + 4.0;
-        if let Some((pct, charging)) = st.battery {
-            p.icon(battery_glyph(pct, charging), RectF { x, w: 22.0, ..r }, 13.0, battery_color(charging, &theme));
-            let t = TextStyle { size: 12.0, weight: 600, color: theme.text, mono: true, ..TextStyle::default() };
-            p.text(&format!("{pct}%"), RectF { x: x + 26.0, w: 44.0, ..r }, &t);
-            x += 74.0;
-        }
-        if let Some(e) = &st.error {
-            let t = TextStyle { size: 11.0, color: DANGER, ..TextStyle::default() };
-            p.text(tr(e), RectF { x, w: r.x + r.w - x - 30.0, ..r }, &t);
-        }
-        let gear = RectF { x: r.x + r.w - 26.0, w: 26.0, ..r };
-        p.icon(GLYPH_GEAR, gear, 13.0, theme.subtext);
-        hits.push(HitRegion { rect: gear, action: Action::Ctl(CtlAction::Settings), drag: false });
     }
 
     fn open_detail(&mut self, kind: DetailKind) -> bool {
@@ -1005,18 +985,6 @@ fn button_w(p: &Painter, label: &str, r: RectF) -> f32 {
     (p.text_width(label, &button_style(p.theme.text)).ceil() + 24.0).clamp(88.0, (r.w * 0.4).max(88.0))
 }
 
-/// Where the brightness card's screen chip goes: at the right of its
-/// heading, level with the icon.
-fn screen_chip(card: RectF, icon: RectF) -> RectF {
-    RectF { x: card.x + card.w - CARD_PAD - SCREEN_CHIP_W, y: icon.y + (icon.h - SCREEN_CHIP_H) / 2.0, w: SCREEN_CHIP_W, h: SCREEN_CHIP_H }
-}
-
-/// The brightness slider in its `row`: shorter when the percentage stands at
-/// its end, as the screen's chip has its place in the heading (#191).
-fn brightness_bar(row: RectF, chip: bool) -> RectF {
-    RectF { w: if chip { row.w - PERCENT_W } else { row.w }, ..row }
-}
-
 /// "Built-in screen", "Screen 1", "Screen 2"...
 fn screen_name(s: crate::controls::display::Screen) -> String {
     use crate::controls::display::Screen;
@@ -1026,24 +994,51 @@ fn screen_name(s: crate::controls::display::Screen) -> String {
     }
 }
 
-/// The volume card as tall as what is on it, brightness under it with the
-/// rest (#36: its slider ran into its bottom edge).
 /// Where a page's six tiles go in `r`: three across, two down, centred top
-/// to bottom, each a button with its label under it.
+/// to bottom.
 fn tile_cells(r: RectF) -> Vec<RectF> {
-    let gw = r.w - DOTS_W;
-    let w = (gw - 2.0 * GAP) / 3.0;
-    let btn = ((r.h - TILE_ROW_GAP) / 2.0 - LABEL_H).min(TILE_BTN_MAX_H);
-    let h = btn + LABEL_H;
+    let w = (r.w - DOTS_W - 2.0 * GAP) / 3.0;
+    let h = ((r.h - TILE_ROW_GAP) / 2.0).min(TILE_MAX_H);
     let top = r.y + (r.h - 2.0 * h - TILE_ROW_GAP) / 2.0;
     (0..TILES_PER_PAGE)
         .map(|i| RectF { x: r.x + (i % 3) as f32 * (w + GAP), y: top + (i / 3) as f32 * (h + TILE_ROW_GAP), w, h })
         .collect()
 }
 
-fn left_cards(left: RectF) -> (RectF, RectF) {
-    let vol_h = VOLUME_CARD_H.min((left.h * 0.6).floor());
-    (RectF { h: vol_h, ..left }, RectF { y: left.y + vol_h + GAP, h: left.h - vol_h - GAP, ..left })
+/// The part at a pillar's foot that its icon stands in.
+fn foot_of(r: RectF) -> RectF {
+    RectF { y: r.y + r.h - PILLAR_FOOT, h: PILLAR_FOOT, ..r }
+}
+
+/// Dark or white, whichever shows on `c`.
+fn ink_on(c: Rgba) -> Rgba {
+    let light = 0.299 * f32::from(c.0) + 0.587 * f32::from(c.1) + 0.114 * f32::from(c.2);
+    if light >= 140.0 { ON_ICON } else { Rgba(0xFF, 0xFF, 0xFF, 0xFF) }
+}
+
+/// A tall slider that fills from the bottom, its value at the top and its
+/// icon at the foot.
+#[allow(clippy::too_many_arguments)]
+fn pillar(p: &mut Painter, r: RectF, value: f32, live: bool, glyph: char, which: Slider, enabled: bool, hits: &mut Vec<HitRegion>) {
+    let theme = p.theme.clone();
+    p.round_rect(r, CARD_RADIUS, fade(theme.text, 0x12));
+    let fill = if live { theme.accent } else { fade(theme.subtext, 0x55) };
+    let level = if enabled { value.clamp(0.0, 1.0) } else { 0.0 };
+    // Cut from a full-height shape, so the corners stay the track's own.
+    p.push_clip(RectF { y: r.y + r.h * (1.0 - level), h: r.h * level, ..r });
+    p.round_rect(r, CARD_RADIUS, fill);
+    p.pop_clip();
+    let over = |covered: bool| if covered && live { ink_on(theme.accent) } else { theme.text };
+    let number = TextStyle { size: 12.0, weight: 700, color: over(level > 0.9), align: Align::Center, mono: true, ..TextStyle::default() };
+    let words = if enabled { percent(value) } else { "—".to_string() };
+    p.text(&words, RectF { y: r.y + 6.0, h: 18.0, ..r }, &number);
+    p.icon(glyph, foot_of(r), 15.0, if enabled { over(level > 0.2) } else { theme.subtext });
+    if enabled {
+        // The whole pillar, so a drag maps to what is seen; the mute button,
+        // added after, lies over its foot.
+        let grab = r;
+        hits.push(HitRegion { rect: grab, action: Action::Ctl(CtlAction::Slider(which)), drag: true });
+    }
 }
 
 fn heading(p: &mut Painter, card: RectF, icon: RectF, label: &str, value: Option<&str>) {
@@ -1067,54 +1062,63 @@ fn draw_slider(p: &mut Painter, bar: RectF, value: f32, live: bool, which: Slide
     }
 }
 
-/// A Windows-style tile: a rounded button (split for Wi-Fi and Bluetooth)
-/// with its label underneath.
+/// A tile: an icon at the top, its name and state at the foot. Wi-Fi and
+/// Bluetooth switch on the body and open their list from the right edge.
 fn draw_tile(p: &mut Painter, cell: RectF, t: &TileSpec, hits: &mut Vec<HitRegion>) {
     let theme = p.theme.clone();
-    let btn = RectF { h: cell.h - LABEL_H, ..cell };
-    let (bg, fg) = match t.state {
-        TileState::On => (theme.accent, ON_ICON),
-        TileState::Off => (fade(theme.text, 0x16), theme.text),
-        TileState::Missing => (fade(theme.text, 0x08), fade(theme.subtext, 0x70)),
-    };
-    p.round_rect(btn, TILE_RADIUS, bg);
+    let on = t.state == TileState::On;
     let live = t.state != TileState::Missing;
+    let bg = match t.state {
+        TileState::On => fade(theme.accent, 0x33),
+        TileState::Off => fade(theme.text, 0x12),
+        TileState::Missing => fade(theme.text, 0x08),
+    };
+    p.round_rect(cell, CARD_RADIUS, bg);
+    if on {
+        p.round_rect_stroke(cell, CARD_RADIUS, 1.0, fade(theme.accent, 0x99));
+    }
+    let (dot, fg) = match t.state {
+        TileState::On => (theme.accent, ink_on(theme.accent)),
+        TileState::Off => (fade(theme.text, 0x1C), theme.text),
+        TileState::Missing => (fade(theme.text, 0x0C), fade(theme.subtext, 0x70)),
+    };
+    let tall = cell.h >= 64.0;
+    let size = if tall { 30.0 } else { 24.0 };
+    let icon = RectF { x: cell.x + 9.0, y: cell.y + if tall { 9.0 } else { 4.0 }, w: size, h: size };
+    p.circle(icon.x + size / 2.0, icon.y + size / 2.0, size / 2.0, dot);
+    p.icon(t.glyph, icon, 13.0, fg);
+    let name = TextStyle { size: 11.5, weight: 600, color: if live { theme.text } else { fade(theme.subtext, 0x90) }, ellipsis: true, ..TextStyle::default() };
+    let line = |y: f32| RectF { x: cell.x + 10.0, y, w: cell.w - 16.0, h: 16.0 };
+    let switches = matches!(t.kind, TileKind::Switch | TileKind::Split) && live;
+    if tall && switches {
+        p.text(&t.label, line(cell.y + cell.h - 34.0), &name);
+        let state = TextStyle { size: 10.5, color: theme.subtext, ..TextStyle::default() };
+        p.text(tr(if on { "On" } else { "Off" }), line(cell.y + cell.h - 19.0), &state);
+    } else {
+        p.text(&t.label, line(cell.y + cell.h - 21.0), &name);
+    }
+    let edge = RectF { x: cell.x + cell.w - MORE_W, w: MORE_W, ..cell };
+    let corner = RectF { y: icon.y, h: size, ..edge };
     match t.kind {
         TileKind::Split => {
-            let split_x = btn.x + (btn.w * 0.58).round();
-            let left = RectF { w: split_x - btn.x, ..btn };
-            let right = RectF { x: split_x, w: btn.x + btn.w - split_x, ..btn };
-            p.icon(t.glyph, left, 14.0, fg);
-            p.round_rect(RectF { x: split_x, y: btn.y + 8.0, w: 1.0, h: btn.h - 16.0 }, 0.5, fade(fg, 0x40));
-            p.icon(GLYPH_CHEVRON, right, 11.0, fg);
+            p.icon(GLYPH_CHEVRON, corner, 10.0, theme.subtext);
             if live {
-                hits.push(HitRegion { rect: left, action: Action::Ctl(CtlAction::Toggle(t.id)), drag: false });
-                hits.push(HitRegion { rect: right, action: Action::Ctl(CtlAction::More(t.id)), drag: false });
+                hits.push(HitRegion { rect: RectF { w: cell.w - MORE_W, ..cell }, action: Action::Ctl(CtlAction::Toggle(t.id)), drag: false });
+                hits.push(HitRegion { rect: edge, action: Action::Ctl(CtlAction::More(t.id)), drag: false });
             }
         }
         TileKind::Open(chevron) => {
             if chevron {
-                p.icon(t.glyph, RectF { x: btn.x - 9.0, ..btn }, 14.0, fg);
-                p.icon(GLYPH_CHEVRON, RectF { x: btn.x + 13.0, ..btn }, 10.0, fg);
-            } else {
-                p.icon(t.glyph, btn, 14.0, fg);
+                p.icon(GLYPH_CHEVRON, corner, 10.0, theme.subtext);
             }
-            hits.push(HitRegion { rect: btn, action: Action::Ctl(CtlAction::More(t.id)), drag: false });
+            hits.push(HitRegion { rect: cell, action: Action::Ctl(CtlAction::More(t.id)), drag: false });
         }
         TileKind::Switch => {
-            p.icon(t.glyph, btn, 14.0, fg);
             if live {
-                hits.push(HitRegion { rect: btn, action: Action::Ctl(CtlAction::Toggle(t.id)), drag: false });
+                hits.push(HitRegion { rect: cell, action: Action::Ctl(CtlAction::Toggle(t.id)), drag: false });
             }
         }
     }
-    let label = TextStyle {
-        size: 11.5,
-        color: if live { theme.text } else { fade(theme.subtext, 0x90) },
-        align: Align::Center,
-        ..TextStyle::default()
-    };
-    p.text(&t.label, RectF { y: btn.y + btn.h + 2.0, h: LABEL_H - 2.0, ..cell }, &label);
 }
 
 impl Panel for ControlsPanel {
@@ -1149,20 +1153,24 @@ impl Panel for ControlsPanel {
         if let Some(kind) = self.detail {
             return self.draw_detail(p, area, kind, &st, hits);
         }
-        let left_w = (area.w * 0.42).floor();
+        let listed = self.apps_open || self.outputs_open;
+        // A list needs room for names; the two pillars don't.
+        let left_w = if listed { (area.w * 0.42).floor() } else { 2.0 * PILLAR_W + GAP };
         self.left_end_x = area.x + left_w + GAP / 2.0;
-        let left = RectF { w: left_w, h: area.h - FOOT_H - GAP, ..area };
-        let right = RectF { x: area.x + left_w + GAP + 4.0, w: area.w - left_w - GAP - 4.0, ..area };
+        let body = area.h - FOOT_H - GAP;
+        let left = RectF { w: left_w, h: body, ..area };
+        let right = RectF { x: area.x + left_w + GAP + 4.0, w: area.w - left_w - GAP - 4.0, h: body, ..area };
         if self.apps_open {
             self.draw_apps(p, left, &st, hits);
         } else if self.outputs_open {
             self.draw_outputs(p, left, &st, hits);
         } else {
-            let (volume, brightness) = left_cards(left);
+            let volume = RectF { w: PILLAR_W, ..left };
             self.draw_volume(p, volume, &st, hits);
-            self.draw_brightness(p, brightness, &st, hits);
+            self.draw_brightness(p, RectF { x: volume.x + PILLAR_W + GAP, ..volume }, &st, hits);
         }
-        self.draw_footer(p, RectF { y: area.y + area.h - FOOT_H, h: FOOT_H, ..RectF { w: left_w, ..area } }, &st, hits);
+        let foot = RectF { y: area.y + area.h - FOOT_H, h: FOOT_H, w: if listed { left_w } else { area.w }, ..area };
+        self.draw_footer(p, foot, &st, hits);
         self.draw_tiles(p, right, &st, hits);
     }
 
@@ -1333,12 +1341,12 @@ fn app_row_rects(body: RectF, y: f32) -> (RectF, RectF) {
 mod tests {
     #[test]
     fn quick_tiles_stay_compact_however_tall_the_island_is() {
-        // #57: short, wide buttons like Windows' quick settings, centred.
+        // #57: never stretched, centred.
         let tall = super::RectF { x: 300.0, y: 40.0, w: 330.0, h: 260.0 };
         let cells = super::tile_cells(tall);
         assert_eq!(cells.len(), super::TILES_PER_PAGE);
         for c in &cells {
-            assert!(c.h - super::LABEL_H <= super::TILE_BTN_MAX_H, "button {} tall", c.h - super::LABEL_H);
+            assert!(c.h <= super::TILE_MAX_H, "tile {} tall", c.h);
             assert!(c.x >= tall.x && c.x + c.w <= tall.x + tall.w - super::DOTS_W + 0.01);
             assert!(c.y >= tall.y && c.y + c.h <= tall.y + tall.h + 0.01);
         }
@@ -1351,7 +1359,7 @@ mod tests {
         let short = super::RectF { x: 0.0, y: 0.0, w: 300.0, h: 120.0 };
         let cells = super::tile_cells(short);
         assert!(cells.iter().all(|c| c.y >= 0.0 && c.y + c.h <= 120.0 + 0.01));
-        assert!(cells[0].h - super::LABEL_H > 20.0, "still a button");
+        assert!(cells[0].h > 40.0, "still a tile");
     }
 
     use super::*;
@@ -1529,7 +1537,7 @@ mod tests {
         let cfg = crate::config::Config::default();
         for (name, theme) in &cfg.themes {
             assert_eq!(battery_color(false, theme), theme.text, "{name}");
-            let want = if name == "light" { CHARGING_ON_LIGHT } else { CHARGING };
+            let want = if ["light", "snow", "sakura", "sky", "sand"].contains(&name.as_str()) { CHARGING_ON_LIGHT } else { CHARGING };
             assert_eq!(battery_color(true, theme), want, "{name}");
         }
     }
@@ -1573,22 +1581,13 @@ mod tests {
     }
 
     #[test]
-    fn the_brightness_slider_has_room_below_it_in_its_card() {
-        // The open island's usual left column (the default 260 tall island).
-        let left = RectF { x: 0.0, y: 0.0, w: 220.0, h: 166.0 };
-        let (v, b) = left_cards(left);
-        assert_eq!(v.h, VOLUME_CARD_H, "no empty space under the output");
-        assert_eq!(b.y + b.h, left.y + left.h);
-        // The slider's knob stands out of its bar: it keeps clear of the edge.
-        assert!(b.h - BRIGHTNESS_BODY_H >= 2.0 * CARD_PAD, "{}", b.h);
-    }
-
-    #[test]
-    fn the_brightness_percentage_has_room_beside_the_slider_with_several_screens() {
-        let row = RectF { x: 14.0, y: 50.0, w: 192.0, h: BAR_H };
-        assert_eq!(brightness_bar(row, false), row);
-        let bar = brightness_bar(row, true);
-        assert_eq!((bar.x, bar.w), (row.x, row.w - PERCENT_W));
+    fn a_tall_slider_fills_from_the_bottom_and_a_wide_one_from_the_left() {
+        use crate::ui::hit::fraction;
+        let tall = RectF { x: 0.0, y: 10.0, w: 58.0, h: 100.0 };
+        assert_eq!(fraction(tall, 500.0, 35.0), 0.75);
+        assert_eq!(fraction(tall, 0.0, 500.0), 0.0);
+        let wide = RectF { x: 10.0, y: 0.0, w: 100.0, h: 16.0 };
+        assert_eq!(fraction(wide, 35.0, 500.0), 0.25);
     }
 
     #[test]

@@ -436,12 +436,17 @@ impl Panel for WidgetsPanel {
             WidgetAction::Start(m) => {
                 self.timer = self.timer.start(*m, now_ms());
                 timer::wait(self.timer, ctx.tx.clone());
+                timer::share(self.timer);
             }
             WidgetAction::PauseOrGoOn => {
                 self.timer = self.timer.pause_or_go_on(now_ms());
                 timer::wait(self.timer, ctx.tx.clone());
+                timer::share(self.timer);
             }
-            WidgetAction::Stop => self.timer = self.timer.stop(),
+            WidgetAction::Stop => {
+                self.timer = self.timer.stop();
+                timer::share(self.timer);
+            }
             WidgetAction::OpenDrive(letter) => {
                 crate::controls::system::open(&drives::root(*letter));
                 ctx.tx.send(AppEvent::CloseIsland);
@@ -476,6 +481,7 @@ impl Panel for WidgetsPanel {
             AppEvent::TimerEnded(run) => {
                 let Some(t) = self.timer.ended(*run) else { return false };
                 self.timer = t;
+                timer::share(t);
                 self.popups.push(PopupKind::Timer { minutes: t.minutes });
                 unsafe {
                     let _ = MessageBeep(MB_ICONINFORMATION);

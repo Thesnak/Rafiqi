@@ -4,7 +4,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\make-package.ps1
 #
-# Every PC with PixelPerch trusts the package's certificate. Its key is made
+# Every PC with Rafiqi trusts the package's certificate. Its key is made
 # here, signs this one package and is destroyed again, so nobody can ever sign
 # anything else with it. The price: a new package has a new certificate, and
 # everybody has to say Yes to it once more. Windows 10's and ARM's packages
@@ -22,11 +22,11 @@ if (-not $bin) { throw 'Windows SDK (makeappx.exe) not found' }
 $x64 = 'ProcessorArchitecture="x64"'
 $first = 'MinVersion="10.0.22000.0"'
 $kinds = if ($Others) {
-    @{ File = 'pixelperch-win10.msix'; From = $first; To = 'MinVersion="10.0.19041.0"' }, @{ File = 'pixelperch-arm64.msix'; From = $x64; To = 'ProcessorArchitecture="arm64"' }
-} else { , @{ File = 'pixelperch.msix'; From = $x64; To = $x64 } }
-$cer = if ($Others) { 'pixelperch-others.cer' } else { 'pixelperch.cer' }
+    @{ File = 'rafiqi-win10.msix'; From = $first; To = 'MinVersion="10.0.19041.0"' }, @{ File = 'rafiqi-arm64.msix'; From = $x64; To = 'ProcessorArchitecture="arm64"' }
+} else { , @{ File = 'rafiqi.msix'; From = $x64; To = $x64 } }
+$cer = if ($Others) { 'rafiqi-others.cer' } else { 'rafiqi.cer' }
 $made = foreach ($kind in $kinds) {
-    $from = Join-Path ([IO.Path]::GetTempPath()) "pixelperch-package-$([guid]::NewGuid())"
+    $from = Join-Path ([IO.Path]::GetTempPath()) "rafiqi-package-$([guid]::NewGuid())"
     Copy-Item -Recurse (Join-Path $root 'package\content') $from
     try {
         $xml = Join-Path $from 'AppxManifest.xml'
@@ -40,7 +40,7 @@ $made = foreach ($kind in $kinds) {
     } finally { Remove-Item -Recurse -Force $from }
 }
 
-$cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=PixelPerch Dev' -KeyUsage DigitalSignature -KeyExportPolicy NonExportable -FriendlyName 'PixelPerch' `
+$cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=Rafiqi Dev' -KeyUsage DigitalSignature -KeyExportPolicy NonExportable -FriendlyName 'Rafiqi' `
     -NotAfter (Get-Date).AddYears(20) -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
 try {
     foreach ($msix in $made) {

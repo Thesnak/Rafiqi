@@ -50,6 +50,8 @@ pub enum AppEvent {
     /// A bar along a screen edge took, moved or gave back its space.
     WorkArea,
     ShowRequested,
+    /// Ctrl went down, for the drag wheel to look out for a drag.
+    CtrlDown,
     /// config.toml failed to parse; the last good config stays active.
     ConfigError(crate::config::ConfigError),
     /// Master volume changed (0..=1).
@@ -64,6 +66,12 @@ pub enum AppEvent {
     WifiChanged { name: String, connected: bool },
     /// The default audio device changed; re-bind volume watchers.
     AudioDeviceChanged,
+    /// News from listening for a spoken command.
+    Voice(crate::voice::News),
+    /// A reminder asked for by voice, `minutes` from now.
+    VoiceRemind { what: String, minutes: u32 },
+    /// The Azkar tab to the section whose title has this.
+    VoiceAzkar(&'static str),
     /// The media session to show changed (None: nothing is playing anywhere).
     Media(Option<crate::music::MediaSnapshot>),
     /// Lyrics for (title, artist); empty when none were found.
@@ -76,6 +84,18 @@ pub enum AppEvent {
     TimerEnded(u64),
     /// A reminder's time has come.
     ReminderDue,
+    /// A prayer or azkar popup is due.
+    Prayer(crate::prayer::Kind),
+    /// Rafiqi was clicked: the popup he came with closes.
+    RafiqiClicked,
+    /// So many minutes of a focus session, or of its break, are over.
+    FocusOver(u32),
+    /// The adhan just now is to be said once more in five minutes.
+    AdhanAgain,
+    /// The user's own pictures of Rafiqi are cut and can be shown.
+    RafiqiCut,
+    /// A button of the Rafiqi tab: show him doing this.
+    Summon(crate::prayer::Kind),
     /// The followed calendars were fetched again.
     CalendarsChanged,
     /// A calendar event starts soon (local minutes).
@@ -95,12 +115,20 @@ pub enum AppEvent {
     NotificationAccess(bool),
     /// An app's picture, read for its notifications.
     AppIcon { aumid: String, size: (u32, u32), pixels: Vec<u8> },
+    /// Icons read for the dock.
+    DockIcons(Vec<crate::taskbar::icons::Read>),
+    /// What the open windows' programs look like, read for the dock.
+    DockPrograms(Vec<crate::taskbar::icons::Program>),
+    /// Windows' own taskbar pins, read for the dock.
+    DockPins(crate::taskbar::pins::Found),
     /// Quick Controls state (only while that tab is open).
     Controls(crate::controls::service::ControlsState),
     /// A command picked from the dock's own menu (as from the tray icon's).
     Run(crate::window::tray::TrayCommand),
     /// The dock's battery was clicked: open the notch's Quick Controls.
     OpenControls,
+    /// A widget on the dock opens its tab.
+    OpenPanel(crate::panels::PanelId),
     /// Found by the Search tab's background threads.
     Search(crate::search::News),
     /// A file was loaded for the preview.

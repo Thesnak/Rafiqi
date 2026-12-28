@@ -1,10 +1,10 @@
-# PixelPerch translations: Tiếng Việt (Vietnamese) (vi)
+# Rafiqi translations: Tiếng Việt (Vietnamese) (vi)
 #
 # One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
 # Keep every {} : a number or a name goes there. You may move it within the sentence,
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
-# Don't translate PixelPerch, Windows, or names of other products.
+# Don't translate Rafiqi, Windows, or names of other products.
 +{} background	+{} chạy nền
 +{} more	+{} nữa
 0 min	0 phút
@@ -313,7 +313,6 @@ No sound device	Không có thiết bị âm thanh
 No wireless displays found	Không tìm thấy màn hình không dây
 None. Use the bell-off button on a notification to mute its app.	Không có. Dùng nút chuông gạch chéo trên thông báo để tắt thông báo của ứng dụng đó.
 Normal	Bình thường
-Not adjustable on this screen	Không thể điều chỉnh trên màn hình này
 Not all converted	Chưa chuyển đổi hết
 Not available	Không khả dụng
 Not converted	Chưa chuyển đổi
@@ -321,7 +320,7 @@ Not converted: {}	Chưa chuyển đổi: {}
 Not converted: {} and {} more	Chưa chuyển đổi: {} và {} tệp khác
 Not read yet	Chưa đọc
 Not set up	Chưa thiết lập
-Not saved. PixelPerch can't write to its folder: {}	Chưa lưu. PixelPerch không thể ghi vào thư mục của nó: {}
+Not saved. Rafiqi can't write to its folder: {}	Chưa lưu. Rafiqi không thể ghi vào thư mục của nó: {}
 Not saved. There is a mistake in config.toml.	Chưa lưu. Có lỗi trong config.toml.
 Not supported on this Windows build	Không được hỗ trợ trên bản dựng Windows này
 Not there now	Hiện không còn ở đó
@@ -354,13 +353,13 @@ On the left, under “Settings for my calendars”, pick a calendar.	Ở bên tr
 One moment	Chờ một chút
 Only icons on the buttons	Chỉ biểu tượng trên các nút
 Only open apps	Chỉ ứng dụng đang mở
-Only read: PixelPerch never changes your calendar.	Chỉ đọc: PixelPerch không bao giờ thay đổi lịch của bạn.
+Only read: Rafiqi never changes your calendar.	Chỉ đọc: Rafiqi không bao giờ thay đổi lịch của bạn.
 Only that screen's	Chỉ của màn hình đó
 Opacity	Độ mờ đục
 Open	Mở
 Open Google Calendar's settings with the button below.	Mở cài đặt Google Calendar bằng nút bên dưới.
 Open Outlook's shared calendar settings with the button below.	Mở cài đặt lịch chia sẻ của Outlook bằng nút bên dưới.
-Open PixelPerch when you sign in	Mở PixelPerch khi bạn đăng nhập
+Open Rafiqi when you sign in	Mở Rafiqi khi bạn đăng nhập
 Open Todoist's integration settings with the button below.	Mở cài đặt tích hợp của Todoist bằng nút bên dưới.
 Open after hovering	Mở sau khi di chuột
 Open config file	Mở tệp cấu hình
@@ -384,16 +383,16 @@ Photos	Ảnh
 Pick an area or a window, from any app	Chọn một vùng hoặc cửa sổ, từ bất kỳ ứng dụng nào
 Pin to taskbar	Ghim vào thanh tác vụ
 Pinned items are always kept	Các mục đã ghim luôn được giữ lại
-PixelPerch Settings	Cài đặt PixelPerch
-PixelPerch Setup	Trình cài đặt PixelPerch
-PixelPerch is removed	PixelPerch đã được gỡ
-PixelPerch is running	PixelPerch đang chạy
-PixelPerch is still in use: {}	PixelPerch vẫn đang được sử dụng: {}
-PixelPerch is still running and couldn't be closed: {}	PixelPerch vẫn đang chạy và không thể đóng: {}
-PixelPerch isn't in that folder any more	PixelPerch không còn ở trong thư mục đó nữa
-PixelPerch needs Windows 11, or Windows 10 version 2004 or later.	PixelPerch cần Windows 11, hoặc Windows 10 phiên bản 2004 trở lên.
-PixelPerch's controls on the island, or Windows' quick settings	Các điều khiển của PixelPerch trên island, hoặc cài đặt nhanh của Windows
-PixelPerch's own dock	Dock riêng của PixelPerch
+Rafiqi Settings	Cài đặt Rafiqi
+Rafiqi Setup	Trình cài đặt Rafiqi
+Rafiqi is removed	Rafiqi đã được gỡ
+Rafiqi is running	Rafiqi đang chạy
+Rafiqi is still in use: {}	Rafiqi vẫn đang được sử dụng: {}
+Rafiqi is still running and couldn't be closed: {}	Rafiqi vẫn đang chạy và không thể đóng: {}
+Rafiqi isn't in that folder any more	Rafiqi không còn ở trong thư mục đó nữa
+Rafiqi needs Windows 11, or Windows 10 version 2004 or later.	Rafiqi cần Windows 11, hoặc Windows 10 phiên bản 2004 trở lên.
+Rafiqi's controls on the island, or Windows' quick settings	Các điều khiển của Rafiqi trên island, hoặc cài đặt nhanh của Windows
+Rafiqi's own dock	Dock riêng của Rafiqi
 Popup time	Thời gian hiện popup
 Popups	Popup
 Power and battery	Nguồn & pin
@@ -414,8 +413,8 @@ Recovery	Khôi phục
 Reminder	Lời nhắc
 Remote Desktop	Máy tính từ xa
 Remove	Gỡ
-Remove PixelPerch	Gỡ PixelPerch
-Remove PixelPerch from this PC?	Gỡ PixelPerch khỏi máy này?
+Remove Rafiqi	Gỡ Rafiqi
+Remove Rafiqi from this PC?	Gỡ Rafiqi khỏi máy này?
 Removing. Windows may ask for your permission…	Đang gỡ. Windows có thể xin phép bạn…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Đặt con trỏ lên island ở đầu màn hình để mở nó. Nó chạy cùng Windows; điều đó và mọi thứ khác đều nằm trong Cài đặt của nó.
 Restart	Khởi động lại
@@ -533,7 +532,7 @@ This file can't be made into that format	Không thể chuyển tệp này sang �
 This file can't be read: {}	Không đọc được tệp này: {}
 This file couldn't be converted	Không thể chuyển đổi tệp này
 This file isn't whole ({} names)	Tệp này không đầy đủ ({} tên)
-This is PixelPerch {}	Đây là PixelPerch {}
+This is Rafiqi {}	Đây là Rafiqi {}
 This is the newest	Bạn đang dùng phiên bản mới nhất
 This needs Microsoft Office or LibreOffice	Cần có Microsoft Office hoặc LibreOffice
 Thunderstorm	Dông
@@ -571,7 +570,7 @@ Update ready	Bản cập nhật đã sẵn sàng
 Updated	Đã cập nhật
 Updates	Cập nhật
 Updates come from the Microsoft Store	Bản cập nhật đến từ Microsoft Store
-Use PixelPerch's taskbar	Dùng thanh tác vụ của PixelPerch
+Use Rafiqi's taskbar	Dùng thanh tác vụ của Rafiqi
 VPN	VPN
 Version {}	Phiên bản {}
 Violet	Tím
@@ -588,7 +587,7 @@ What the closed island shows	Những gì island hiển thị khi đóng
 What you copy, kept for later	Những gì bạn sao chép, được lưu để dùng sau
 Whatever you start shows up here	Bất cứ thứ gì bạn khởi chạy sẽ hiện ở đây
 When nothing is playing	Khi không phát gì
-Where PixelPerch goes	Nơi PixelPerch xuất hiện
+Where Rafiqi goes	Nơi Rafiqi xuất hiện
 Where things are kept, and the version	Nơi lưu dữ liệu và phiên bản
 Which monitor shows the island	Màn hình nào hiển thị island
 Which tabs the open island has, and their keys	Các tab của island khi mở và phím tắt của chúng
@@ -601,7 +600,7 @@ Windows Security	Bảo mật Windows
 Windows Update	Windows Update
 Windows accent colour	Màu nhấn của Windows
 Windows asks for your permission once	Windows chỉ xin phép bạn một lần
-Windows asks once; PixelPerch then restarts	Windows hỏi một lần; sau đó PixelPerch khởi động lại
+Windows asks once; Rafiqi then restarts	Windows hỏi một lần; sau đó Rafiqi khởi động lại
 Windows behind don't show through; music colours still do	Ẩn các cửa sổ phía sau nhưng vẫn giữ màu theo nhạc
 Windows can't read that picture	Windows không đọc được ảnh đó
 Windows couldn't join {}	Windows không thể kết nối với {}
@@ -734,7 +733,7 @@ Pop up when Windows' banners are off	Vẫn bật lên khi biểu ngữ của Win
 Turn off an app's banners in Windows to see it only here	Tắt biểu ngữ của một ứng dụng trong Windows để chỉ thấy nó ở đây
 Search on the dock	Tìm kiếm trên thanh dock
 Opens Windows' search	Mở tìm kiếm của Windows
-Support PixelPerch	Ủng hộ PixelPerch
+Based on PixelPerch	Dựa trên PixelPerch
 Start on the dock	Start trên dock
 Off: the Windows key still opens Start	Tắt: phím Windows vẫn mở Start
 Todo	Việc cần làm
@@ -768,5 +767,88 @@ Restore and restart	Khôi phục và khởi động lại
 Saved. Anyone who has the file can read the notes in it.	Đã lưu. Ai có tệp này cũng đọc được ghi chú bên trong.
 This replaces your settings, notes, tasks and reminders.	Thao tác này thay thế cài đặt, ghi chú, tác vụ và lời nhắc của bạn.
 The backup couldn't be saved.	Không thể lưu bản sao lưu.
-This is no PixelPerch backup, or it is damaged.	Đây không phải bản sao lưu của PixelPerch, hoặc tệp đã hỏng.
+This is no Rafiqi backup, or it is damaged.	Đây không phải bản sao lưu của Rafiqi, hoặc tệp đã hỏng.
 The backup couldn't be restored. Nothing was changed.	Không thể khôi phục bản sao lưu. Chưa có gì thay đổi.
+Prayer times and azkar	Giờ cầu nguyện và azkar
+Set your city and country in config.toml	Đặt thành phố và quốc gia trong config.toml
+Rafiqi	Rafiqi
+He comes down under the island with prayers and reminders	Xuất hiện dưới đảo khi có giờ cầu nguyện và lời nhắc
+Azkar and Quran	Azkar và Kinh Koran
+Verses and azkar	Câu kinh và azkar
+One comes down every few minutes	Vài phút lại hiện một lần
+Prayer	Cầu nguyện
+Midnight	Nửa đêm
+Neon	Neon
+Emerald	Ngọc lục bảo
+Gold	Vàng
+Crimson	Đỏ thẫm
+Coffee	Cà phê
+Sakura	Anh đào
+Sky	Bầu trời
+Sand	Cát
+CPU on the dock	CPU trên dock
+Processor and memory in use, every two seconds	Mức dùng bộ xử lý và bộ nhớ, mỗi hai giây
+Next prayer on the dock	Lễ cầu nguyện kế tiếp trên dock
+Its name and how long is left	Tên và thời gian còn lại
+Timer on the dock	Hẹn giờ trên dock
+What is left of the Widgets tab's timer	Thời gian còn lại của hẹn giờ ở thẻ Tiện ích
+Convert with Ctrl+drag	Chuyển đổi bằng Ctrl+kéo
+Drop files on a format; Tab shows tools: ZIP, smaller pictures, GIF	Thả tệp vào một định dạng; Tab hiện công cụ: ZIP, ảnh nhỏ hơn, GIF
+Half size	Nửa kích thước
+Smaller file	Tệp nhẹ hơn
+Black and white	Đen trắng
+No photo details	Xóa thông tin
+That picture can't be made smaller	Không thể làm ảnh này nhỏ hơn
+That file holds several pictures	Tệp này chứa nhiều ảnh
+{} files	{} tệp
+{}  ·  {}%	{}  ·  {}%
+That film is too long for a GIF (one minute at most)	Phim này quá dài để làm GIF (tối đa một phút)
+Tab	Tab
+Crop and size	Cắt và cỡ
+One PDF	Một PDF
+Page by page	Từng trang
+Choose pages	Chọn trang
+That PDF is protected against changes	PDF này được bảo vệ chống thay đổi
+That PDF can't be taken apart	Không tách được PDF này
+That PDF has only one page	PDF này chỉ có một trang
+That file doesn't have those pages	Tệp không có những trang đó
+Save a copy	Lưu bản sao
+Which pages go into the new file?	Đưa những trang nào vào tệp mới?
+{} of {} pages	{} / {} trang
+It has {} pages. For example: 1-3, 5	Có {} trang. Ví dụ: 1-3, 5
+The same for all of them	Giống nhau cho tất cả
+Quality	Chất lượng
+Rafiqi on the desktop	Rafiqi trên màn hình nền
+He walks along the bottom of the screen; right-click him for more	Cậu ấy đi dọc cạnh dưới màn hình; nhấp chuột phải vào cậu ấy để xem thêm
+Rafiqi's house	Nhà của Rafiqi
+A small house on the desktop; drag it where you like	Một ngôi nhà nhỏ trên màn hình nền; kéo đến nơi bạn muốn
+Rafiqi's size	Kích thước Rafiqi
+Rafiqi's walking speed	Tốc độ đi của Rafiqi
+End the focus session	Kết thúc phiên tập trung
+Walk around	Đi dạo
+Stay here	Ở lại đây
+Come out	Ra ngoài
+Go home	Về nhà
+Leave the desktop	Rời màn hình nền
+Size of the house	Kích thước ngôi nhà
+How much he walks	Mức độ đi lại
+Walk on all screens	Đi trên mọi màn hình
+In front of other windows	Phía trước các cửa sổ khác
+Go home by himself	Tự về nhà
+Now and then, and to bed at night	Thỉnh thoảng, và đi ngủ vào ban đêm
+Say hello at the start	Chào khi khởi động
+Your name goes into config.toml	Tên của bạn ghi trong config.toml
+Focus session	Phiên tập trung
+Minutes	Phút
+Break after it	Giờ nghỉ sau đó
+Remind me to drink	Nhắc tôi uống nước
+Every so many minutes; 0 is off	Cứ mỗi bấy nhiêu phút; 0 là tắt
+Remind me to rest my eyes	Nhắc tôi cho mắt nghỉ ngơi
+Start a focus session	Bắt đầu phiên tập trung
+Remind me of the prayer in 5 minutes	Nhắc tôi cầu nguyện sau 5 phút
+Wave	Vẫy tay
+Cheer	Ăn mừng
+Reminders on again	Bật lại lời nhắc
+No reminders for 30 minutes	Không nhắc trong 30 phút
+No reminders for an hour	Không nhắc trong một giờ
+No reminders for 3 hours	Không nhắc trong 3 giờ

@@ -147,10 +147,6 @@ impl Host {
             (Some(a), Some(b)) => {
                 let list = self.cfg.pinned.clone().unwrap_or_default();
                 self.cfg.pinned = Some(moved(&list, a, b));
-                // Pins without an app of their own are told apart by place.
-                if groups.iter().any(|g| g.key.starts_with("pin:")) {
-                    self.icons.clear();
-                }
                 // The same pins in another order: nothing to read again, which
                 // could hold up the drag at every step (#183).
                 self.tasks.move_pin(a, b);

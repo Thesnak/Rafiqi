@@ -4,6 +4,7 @@
 1 event
 7 days
 A note before events
+A small house on the desktop; drag it where you like
 A thin strip at the end of the dock
 AI
 AI apps on this PC, a website, or any program
@@ -38,22 +39,27 @@ Assistants
 Auto
 Auto-hide
 Automatic
+Azkar and Quran
 Background
 Backup
+Based on PixelPerch
 Battery opens
 Behaviour
 Black
+Black and white
 Bluetooth
 Bluetooth and devices
 Bluetooth devices
 Bluetooth devices disconnecting
 Bluetooth is off
 Bottom
+Break after it
 Brightness
 Brightness can't be changed on this screen
 Built-in screen
 Busy
 CPU
+CPU on the dock
 Calendar
 Calm
 Camera
@@ -66,7 +72,9 @@ Change
 Changing…
 Check for updates
 Checking the link…
+Cheer
 Choose files
+Choose pages
 City
 Clear
 Clear all
@@ -95,14 +103,17 @@ Closed height
 Closed width
 Closing…
 Cloudy
+Coffee
 Color filters
 Colors
 Colours of the island
+Come out
 Connect
 Connected
 Connected, secured
 Convert
 Convert files
+Convert with Ctrl+drag
 Converted
 Copied, and kept in the Tools tab
 Copy
@@ -116,6 +127,8 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't save the picture
 Couldn't save the picture: {}
 Counts an app's new notifications on its icon
+Crimson
+Crop and size
 Ctrl+Print Screen
 Ctrl+Shift+S
 Ctrl+Shift+Space
@@ -144,17 +157,21 @@ Drive {}
 Drives
 Drizzle
 Drop files here
+Drop files on a format; Tab shows tools: ZIP, smaller pictures, GIF
 Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
+Emerald
 Empty pill
 End
 End task
+End the focus session
 Energy saver
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Environment variables
 Events from the calendars you use
 Every screen
+Every so many minutes; 0 is off
 Export
 Extend
 Fetched from LRCLIB using only the song title and artist
@@ -166,6 +183,7 @@ Fit
 Fitted to its apps, or along the whole edge like Windows' taskbar
 Floating
 Floating shape only
+Focus session
 Fog
 Folder
 Folder with 1 item
@@ -194,12 +212,18 @@ Getting today's pictures…
 Ghibli
 GitHub couldn't be asked
 Glass
+Go home
+Go home by himself
+Gold
 Google Calendar, Outlook or Todoist, by their secret link
 Graphite
 Group Policy
+Half size
 Hang from the edge like the notch, or float above it
 Hanging
 Hanging joins the top edge like a laptop notch
+He comes down under the island with prayers and reminders
+He walks along the bottom of the screen; right-click him for more
 Heavy rain
 Hidden
 Hidden (password). Click to copy it again.
@@ -213,6 +237,7 @@ How fast the dock moves
 How large the app icons are
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
+How much he walks
 How quickly the island opens and closes
 How thick the dock is
 How thick the line is over maximised windows
@@ -223,6 +248,7 @@ Icons grow under the pointer
 Icons on a side dock
 Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
+In front of other windows
 In {} days
 Install
 Install and restart
@@ -237,12 +263,14 @@ Island in the music's colour
 It couldn't be put in that folder: {}
 It couldn't be saved
 It couldn't be started: {}
+It has {} pages. For example: 1-3, 5
 It is in the AI tab already.
 It is in {}
 It starts with Windows, for this account only.
 It stays on your PC. Off in Settings, Tabs.
 Items to keep
 Its level; a click opens the volume, the wheel over it turns it
+Its name and how long is left
 Its settings and history are gone too.
 Its settings are kept for the next time.
 Keep on the shelf
@@ -257,6 +285,7 @@ Language
 Language and region
 Last: {}
 Last: {} · {}
+Leave the desktop
 Left
 Length
 LibreOffice couldn't convert that file
@@ -290,7 +319,9 @@ Microphone in use
 Microphone is muted
 Microphone mute
 Microphone on the dock
+Midnight
 Minimal
+Minutes
 Mirror Windows notifications in the island
 Mobile hotspot
 Mobile hotspot isn't available on this connection
@@ -316,6 +347,7 @@ Nature
 Nearby sharing
 Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
+Neon
 Network and internet
 Network connections
 Network on the dock
@@ -325,6 +357,7 @@ New note
 New notifications drop down from the island
 New notifications from your apps show up here
 New wallpaper every day
+Next prayer on the dock
 Next to the original, which is unchanged
 Next: {}
 Night light
@@ -339,14 +372,17 @@ No more fit
 No networks found
 No output device
 No paired devices
+No photo details
 No place by that name
+No reminders for 3 hours
+No reminders for 30 minutes
+No reminders for an hour
 No screenshot
 No sound device
 No wireless displays found
 None. Use the bell-off button on a notification to mute its app.
 None. Use the button on a clipboard item to skip its app.
 Normal
-Not adjustable on this screen
 Not all converted
 Not available
 Not connected
@@ -354,7 +390,7 @@ Not converted
 Not converted: {}
 Not converted: {} and {} more
 Not read yet
-Not saved. PixelPerch can't write to its folder: {}
+Not saved. Rafiqi can't write to its folder: {}
 Not saved. There is a mistake in config.toml.
 Not set up
 Not supported on this Windows build
@@ -375,6 +411,7 @@ Notifications in the island
 Notifications need your permission
 Notifications: not set up yet: see the Notifications tab
 Notifications: set up
+Now and then, and to bed at night
 Ocean
 Of the words in the island, the dock and Settings
 Off
@@ -388,16 +425,18 @@ On GitHub, every hour; they are installed when you say so
 On the closed island, between the cover and the bars
 On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
+One PDF
+One comes down every few minutes
 One moment
 Only icons on the buttons
 Only open apps
-Only read: PixelPerch never changes your calendar.
+Only read: Rafiqi never changes your calendar.
 Only that screen's
 Opacity
 Open
 Open Google Calendar's settings with the button below.
 Open Outlook's shared calendar settings with the button below.
-Open PixelPerch when you sign in
+Open Rafiqi when you sign in
 Open Todoist's integration settings with the button below.
 Open after hovering
 Open config file
@@ -416,6 +455,7 @@ Or copy a website's link or a program's path, then press Paste link.
 Other screen
 Over maximised windows
 PC screen only
+Page by page
 Paired
 Partly cloudy
 Paste link
@@ -428,16 +468,6 @@ Pick an area or a window, from any app
 Pin to taskbar
 Pinned
 Pinned items are always kept
-PixelPerch Settings
-PixelPerch Setup
-PixelPerch is removed
-PixelPerch is running
-PixelPerch is still in use: {}
-PixelPerch is still running and couldn't be closed: {}
-PixelPerch isn't in that folder any more
-PixelPerch needs Windows 11, or Windows 10 version 2004 or later.
-PixelPerch's controls on the island, or Windows' quick settings
-PixelPerch's own dock
 Player doesn't report progress
 Player to follow
 Point at the closed island, or click it
@@ -446,29 +476,52 @@ Popup time
 Popups
 Power and battery
 Power plans
+Prayer
+Prayer times and azkar
 Press Enter to save
 Preview files with Space
 Printers and scanners
 Privacy and security
+Processor and memory in use, every two seconds
 Programs and Features
 Project
 Project page
 Push the pointer against the edge to bring the dock back
+Quality
 Quick
 Quick Controls
 Quick settings
 Quick settings button
 Quit
 RAM
+Rafiqi
+Rafiqi Settings
+Rafiqi Setup
+Rafiqi is removed
+Rafiqi is running
+Rafiqi is still in use: {}
+Rafiqi is still running and couldn't be closed: {}
+Rafiqi isn't in that folder any more
+Rafiqi needs Windows 11, or Windows 10 version 2004 or later.
+Rafiqi on the desktop
+Rafiqi's controls on the island, or Windows' quick settings
+Rafiqi's house
+Rafiqi's own dock
+Rafiqi's size
+Rafiqi's walking speed
 Rain
 Ready to paste; each one is saved in your Screenshots folder too
 Recent
 Recovery
+Remind me of the prayer in 5 minutes
+Remind me to drink
+Remind me to rest my eyes
 Reminder
+Reminders on again
 Remote Desktop
 Remove
-Remove PixelPerch
-Remove PixelPerch from this PC?
+Remove Rafiqi
+Remove Rafiqi from this PC?
 Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
@@ -476,12 +529,16 @@ Restore
 Restore and restart
 Right
 Rose
+Sakura
 Same as Windows
+Sand
+Save a copy
 Saved as {}
 Saved just now
 Saved {} ago
 Saved. Anyone who has the file can read the notes in it.
 Say Yes when Windows asks
+Say hello at the start
 Screen
 Screen time
 Screen {}
@@ -497,6 +554,7 @@ Search the web for “{}”
 Second screen only
 Secured
 Set up
+Set your city and country in config.toml
 Setting up
 Settings
 Settings and clipboard history live here
@@ -520,6 +578,9 @@ Shrink to a thin line so it never covers tabs
 Side
 Sign-in options
 Size
+Size of the house
+Sky
+Smaller file
 Snow
 Solid when closed
 Some files are still in use: {}
@@ -532,6 +593,7 @@ Space
 Space between an island dock and the screen edge
 Speakers
 Start
+Start a focus session
 Start at the top and add below, or centred along the side
 Start button
 Start on the dock
@@ -539,14 +601,15 @@ Start settings
 Start with Windows
 Startup apps
 Startup, updates and where the island shows
+Stay here
 Sticky keys
 Sticky keys aren't available
 Stopped; the rest wasn't converted
 Storage
 Sunset
-Support PixelPerch
 Synced lyrics
 System properties
+Tab
 Tabs
 Task Manager
 Task Manager order
@@ -558,16 +621,23 @@ Temperature
 Text
 Text size
 That PDF can't be read
+That PDF can't be taken apart
+That PDF has only one page
+That PDF is protected against changes
 That calendar is here already.
 That device can only be connected from Windows' Bluetooth settings
 That didn't work
 That file can't be read
+That file doesn't have those pages
 That file has a password
 That file has no name
+That file holds several pictures
+That film is too long for a GIF (one minute at most)
 That folder can't be written to
 That isn't a calendar link: copy the link first, then press Paste link.
 That kind of file can't be converted
 That link gives a web page, not a calendar: copy the secret (iCal) address.
+That picture can't be made smaller
 That picture couldn't be written
 That time is over
 The AI tab is full: hide one to add another.
@@ -582,6 +652,7 @@ The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
 The one playing
 The picture service didn't answer
+The same for all of them
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
 The update is being fetched again
@@ -605,14 +676,15 @@ This file can't be made into that format
 This file can't be read: {}
 This file couldn't be converted
 This file isn't whole ({} names)
-This is PixelPerch {}
-This is no PixelPerch backup, or it is damaged.
+This is Rafiqi {}
+This is no Rafiqi backup, or it is damaged.
 This is the newest
 This needs Microsoft Office or LibreOffice
 This replaces your settings, notes, tasks and reminders.
 Thunderstorm
 Time's up
 Timer
+Timer on the dock
 To drag out again anywhere
 To {}  ·  {}%
 Today
@@ -648,8 +720,9 @@ Update ready
 Updated
 Updates
 Updates come from the Microsoft Store
-Use PixelPerch's taskbar
+Use Rafiqi's taskbar
 VPN
+Verses and azkar
 Version {}
 Violet
 Voice access
@@ -659,24 +732,29 @@ Volume per app
 Volume with the wheel
 Volume, Wi-Fi and more in one click
 Wait for this one first
+Walk around
+Walk on all screens
 Wallpaper
 Wallpapers
+Wave
 Weather
 Website
 Weekday
 What drops down from the island
+What is left of the Widgets tab's timer
 What the closed island shows
 What you copy, kept for later
 Whatever you start shows up here
 When a network connects or disconnects
 When nothing is playing
 When several apps have music, the island shows this one
-Where PixelPerch goes
+Where Rafiqi goes
 Where things are kept, and the version
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English
 Which assistants the AI tab shows
 Which monitor shows the island
 Which one?
+Which pages go into the new file?
 Which tabs the open island has, and their keys
 While something plays
 Wi-Fi
@@ -689,7 +767,7 @@ Windows Security
 Windows Update
 Windows accent colour
 Windows asks for your permission once
-Windows asks once; PixelPerch then restarts
+Windows asks once; Rafiqi then restarts
 Windows behind don't show through; music colours still do
 Windows blue
 Windows can't read that picture
@@ -726,6 +804,7 @@ Yesterday
 You're all caught up
 Your calendars
 Your info
+Your name goes into config.toml
 Your {} minute timer
 Yours
 admin
@@ -735,6 +814,7 @@ now
 permission wasn't given
 there is no app to update
 under 1 min
+{}  ·  {}%
 {} PDFs
 {} a day
 {} bytes
@@ -742,6 +822,7 @@ under 1 min
 {} documents
 {} done
 {} events
+{} files
 {} files saved
 {} free
 {} h
@@ -751,6 +832,7 @@ under 1 min
 {} is taken by another app. Pick other keys in Settings.
 {} min
 {} more, scroll here
+{} of {} pages
 {} on the shelf
 {} pictures
 {} presentations

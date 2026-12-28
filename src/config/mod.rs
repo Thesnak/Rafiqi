@@ -145,7 +145,7 @@ pub struct General {
     pub follow: FollowMode,
     pub fixed_monitor: Option<String>,
     /// The words' language: `system` (Windows' own), or `en`, `pt-BR`,
-    /// `zh-CN`, `es`, `fr`, `de`, `hi`, `ja`, `ko`, `ru`, `vi`, `tr`. Anything else
+    /// `zh-CN`, `es`, `fr`, `de`, `hi`, `ja`, `ko`, `ru`, `vi`, `tr`, `he`, `ar`. Anything else
     /// follows Windows too.
     pub language: String,
     /// Themes that don't choose an accent of their own use Windows' accent
@@ -298,15 +298,15 @@ impl Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 15] = [
-    "music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+pub const PANELS: [&str; 18] = [
+    "music", "search", "ai", "calendar", "prayer", "azkar", "rafiqi", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
 ];
 
 /// Which tabs there were when `panels` was written.
-pub const PANELS_VERSION: u32 = 2;
+pub const PANELS_VERSION: u32 = 4;
 
 /// Tabs that came later, and with which version.
-const LATER_PANELS: [(&str, u32); 4] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2)];
+const LATER_PANELS: [(&str, u32); 7] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("azkar", 3), ("rafiqi", 3), ("prayer", 4)];
 
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
@@ -337,9 +337,11 @@ fn wallpaper_theme() -> Theme {
 }
 
 /// In the order Settings shows them.
-fn builtin_themes() -> [(&'static str, Theme); 11] {
+fn builtin_themes() -> [(&'static str, Theme); 21] {
     let solid = |tint| Theme { backdrop: Backdrop::Solid, tint, ..Theme::default() };
     let glass = |(r, g, b), accent| Theme { tint: Rgba(r, g, b, 0xB8), accent, ..Theme::default() };
+    // Pale glass, dark words: the accent is deep enough to be seen on it.
+    let pale = |(r, g, b), accent| Theme { tint: Rgba(r, g, b, 0xD0), text: INK, subtext: INK_DIM, accent, ..Theme::default() };
     [
         (WALLPAPER_THEME, wallpaper_theme()),
         ("glass", Theme::default()),
@@ -363,6 +365,16 @@ fn builtin_themes() -> [(&'static str, Theme); 11] {
         ("sunset", glass((0x35, 0x18, 0x14), Rgba(0xFF, 0xA5, 0x6E, 0xFF))),
         ("rose", glass((0x34, 0x13, 0x28), Rgba(0xFF, 0x98, 0xC8, 0xFF))),
         ("violet", glass((0x22, 0x18, 0x3A), Rgba(0xBE, 0xA6, 0xFF, 0xFF))),
+        ("midnight", glass((0x0A, 0x0F, 0x24), Rgba(0x7A, 0x9B, 0xFF, 0xFF))),
+        ("neon", glass((0x0C, 0x06, 0x14), Rgba(0xFF, 0x4F, 0xD8, 0xFF))),
+        ("emerald", glass((0x04, 0x2B, 0x27), Rgba(0x3D, 0xF5, 0xC4, 0xFF))),
+        ("gold", glass((0x17, 0x13, 0x0A), Rgba(0xF2, 0xC1, 0x4E, 0xFF))),
+        ("crimson", glass((0x2A, 0x08, 0x0E), Rgba(0xFF, 0x6B, 0x7A, 0xFF))),
+        ("coffee", glass((0x2A, 0x1D, 0x16), Rgba(0xE0, 0xB0, 0x88, 0xFF))),
+        ("snow", Theme { backdrop: Backdrop::Solid, ..pale((0xFF, 0xFF, 0xFF), Rgba(0x00, 0x5F, 0xCC, 0xFF)) }),
+        ("sakura", pale((0xFF, 0xE9, 0xF0), Rgba(0xC2, 0x1F, 0x63, 0xFF))),
+        ("sky", pale((0xE4, 0xF1, 0xFF), Rgba(0x0B, 0x66, 0xB8, 0xFF))),
+        ("sand", pale((0xF7, 0xEE, 0xDD), Rgba(0x9A, 0x52, 0x0F, 0xFF))),
     ]
 }
 
@@ -387,6 +399,133 @@ pub struct PopupsCfg {
 impl Default for PopupsCfg {
     fn default() -> Self {
         Self { volume: true, mic: true, caps_lock: true, brightness: true, bluetooth: true, bluetooth_gone: false, notifications: true, wifi: false, duration_ms: 1500 }
+    }
+}
+
+/// The character the app is named after.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct RafiqiCfg {
+    /// Comes down under the island with prayers and reminders.
+    pub enabled: bool,
+    /// Walks along the bottom of the screen.
+    pub walks: bool,
+    /// Has a house on the desktop.
+    pub house: bool,
+    /// Him, his house, and how fast he walks, in percent.
+    pub size: f32,
+    pub house_size: f32,
+    pub speed: f32,
+    /// How often he walks on instead of resting, in percent.
+    pub activity: u32,
+    /// Stays where he is.
+    pub still: bool,
+    /// Walks on to the next screen.
+    pub screens: bool,
+    /// In front of the other windows; else behind them all.
+    pub on_top: bool,
+    /// Goes home by himself now and then, and to bed at night.
+    pub visits_home: bool,
+    /// Says hello when the app starts, and to whom.
+    pub greets: bool,
+    pub name: String,
+    /// A focus session and the break after it, in minutes.
+    pub focus_minutes: u32,
+    pub break_minutes: u32,
+    /// Reminds you to drink, and to rest your eyes; 0 is never.
+    pub water_every: u32,
+    pub rest_every: u32,
+}
+
+impl Default for RafiqiCfg {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            walks: true,
+            house: true,
+            size: 100.0,
+            house_size: 100.0,
+            speed: 100.0,
+            activity: 55,
+            still: false,
+            screens: true,
+            on_top: true,
+            visits_home: true,
+            greets: true,
+            name: String::new(),
+            focus_minutes: 25,
+            break_minutes: 5,
+            water_every: 0,
+            rest_every: 0,
+        }
+    }
+}
+
+/// Spoken commands (Whisper on this PC). Off at first.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct VoiceCfg {
+    pub enabled: bool,
+    /// Starts and ends listening.
+    pub key: Hotkey,
+    /// "base" or "small".
+    pub model: String,
+    /// The language spoken: "ar", "en" or "auto".
+    pub language: String,
+    /// How close a sentence must be: "strict", "normal" or "loose".
+    pub strictness: String,
+    /// A sound when listening starts and ends.
+    pub beep: bool,
+    /// The microphone's, 1 to 100.
+    pub sensitivity: u8,
+    /// The pause that ends a sentence.
+    pub silence_ms: u32,
+    /// The longest sentence.
+    pub seconds: u32,
+    /// Ends on "manual" (the key again), "hold" (letting go) or "auto" (a pause).
+    pub mode: String,
+    /// "fast" or "accurate".
+    pub quality: String,
+}
+
+impl Default for VoiceCfg {
+    fn default() -> Self {
+        VoiceCfg { enabled: false, key: Hotkey::parse("ctrl+alt+space").unwrap_or_default(), model: "small".into(), language: "ar".into(), strictness: "normal".into(), beep: true, sensitivity: 50, silence_ms: 1500, seconds: 30, mode: "manual".into(), quality: "fast".into() }
+    }
+}
+
+/// Verses and azkar that come now and then. Off at first.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct DhikrCfg {
+    pub enabled: bool,
+    pub every_minutes: u32,
+}
+
+impl Default for DhikrCfg {
+    fn default() -> Self {
+        DhikrCfg { enabled: false, every_minutes: 15 }
+    }
+}
+
+/// Prayer times and azkar popups. Off at first: it goes online.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct PrayerCfg {
+    pub enabled: bool,
+    pub city: String,
+    pub country: String,
+    /// Aladhan's number for the way of calculating; 5 is Egypt's.
+    pub method: u8,
+    /// A sound file played at each adhan (a full path); none when empty.
+    pub adhan_sound: String,
+    /// How loud it is played, in percent.
+    pub adhan_volume: u8,
+}
+
+impl Default for PrayerCfg {
+    fn default() -> Self {
+        Self { enabled: false, city: String::new(), country: String::new(), method: 5, adhan_sound: String::new(), adhan_volume: 80 }
     }
 }
 
@@ -574,7 +713,7 @@ impl QuickButton {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum StartLogo {
-    /// In the accent colour, like the rest of PixelPerch.
+    /// In the accent colour, like the rest of Rafiqi.
     #[default]
     Accent,
     /// Windows' own blue.
@@ -637,10 +776,14 @@ pub enum StatusItem {
     Battery,
     Quick,
     Clock,
+    /// The widgets.
+    Timer,
+    Prayer,
+    Cpu,
 }
 
-pub const DEFAULT_STATUS_ORDER: [StatusItem; 8] = [
-    StatusItem::Tray, StatusItem::Mic, StatusItem::Language, StatusItem::Network,
+pub const DEFAULT_STATUS_ORDER: [StatusItem; 11] = [
+    StatusItem::Timer, StatusItem::Prayer, StatusItem::Cpu, StatusItem::Tray, StatusItem::Mic, StatusItem::Language, StatusItem::Network,
     StatusItem::Sound, StatusItem::Quick, StatusItem::Battery, StatusItem::Clock,
 ];
 
@@ -655,7 +798,7 @@ pub fn normalize_status_order(configured: &[StatusItem]) -> Vec<StatusItem> {
     order
 }
 
-pub fn resolved_status_order(configured: &[StatusItem]) -> [StatusItem; 8] {
+pub fn resolved_status_order(configured: &[StatusItem]) -> [StatusItem; 11] {
     normalize_status_order(configured).try_into().expect("each status item appears once")
 }
 
@@ -737,6 +880,10 @@ pub struct TaskbarCfg {
     pub tray_order: Vec<String>,
     /// Items after the divider, before the Show desktop strip (#70).
     pub status_order: Vec<StatusItem>,
+    /// Widgets: processor and memory, the next prayer, the timer.
+    pub cpu: bool,
+    pub prayer: bool,
+    pub timer: bool,
 }
 
 impl Default for TaskbarCfg {
@@ -779,6 +926,9 @@ impl Default for TaskbarCfg {
             windows_pins: None,
             tray_order: Vec::new(),
             status_order: Vec::new(),
+            cpu: false,
+            prayer: false,
+            timer: false,
         }
     }
 }
@@ -882,6 +1032,14 @@ impl Default for PreviewCfg {
     }
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ToolsCfg {
+    /// Ctrl-drag files and drop them on a format in a ring. Off at first: it
+    /// needs a keyboard hook.
+    pub drag_wheel: bool,
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SearchCfg {
@@ -935,8 +1093,13 @@ pub struct Config {
     pub wallpapers: WallpapersCfg,
     pub search: SearchCfg,
     pub preview: PreviewCfg,
+    pub tools: ToolsCfg,
     pub screenshots: ScreenshotsCfg,
     pub ai: AiCfg,
+    pub prayer: PrayerCfg,
+    pub rafiqi: RafiqiCfg,
+    pub dhikr: DhikrCfg,
+    pub voice: VoiceCfg,
 }
 
 impl Default for Config {
@@ -959,8 +1122,13 @@ impl Default for Config {
             wallpapers: WallpapersCfg::default(),
             search: SearchCfg::default(),
             preview: PreviewCfg::default(),
+            tools: ToolsCfg::default(),
             screenshots: ScreenshotsCfg::default(),
             ai: AiCfg::default(),
+            prayer: PrayerCfg::default(),
+            rafiqi: RafiqiCfg::default(),
+            dhikr: DhikrCfg::default(),
+            voice: VoiceCfg::default(),
         };
         c.add_builtin_themes();
         c
@@ -1100,8 +1268,8 @@ mod tests {
     #[test]
     fn the_dock_accepts_a_new_order_for_all_its_status_items() {
         use StatusItem::*;
-        let t = parse("[taskbar]\nstatus_order = ['clock', 'sound', 'network', 'battery', 'mic', 'tray', 'quick', 'language']").unwrap().taskbar;
-        let order = [Clock, Sound, Network, Battery, Mic, Tray, Quick, Language];
+        let t = parse("[taskbar]\nstatus_order = ['clock', 'sound', 'network', 'battery', 'mic', 'tray', 'quick', 'language', 'timer', 'prayer', 'cpu']").unwrap().taskbar;
+        let order = [Clock, Sound, Network, Battery, Mic, Tray, Quick, Language, Timer, Prayer, Cpu];
         assert_eq!(t.status_order, order);
         assert_eq!(resolved_status_order(&t.status_order), order);
     }
@@ -1110,14 +1278,14 @@ mod tests {
     fn a_repeated_status_item_keeps_its_first_place() {
         use StatusItem::*;
         let t = parse("[taskbar]\nstatus_order = ['sound', 'clock', 'sound', 'tray', 'clock']").unwrap().taskbar;
-        assert_eq!(normalize_status_order(&t.status_order), [Sound, Clock, Tray, Mic, Language, Network, Quick, Battery]);
+        assert_eq!(normalize_status_order(&t.status_order), [Sound, Clock, Tray, Timer, Prayer, Cpu, Mic, Language, Network, Quick, Battery]);
     }
 
     #[test]
     fn missing_status_items_follow_in_their_usual_order() {
         use StatusItem::*;
         let t = parse("[taskbar]\nstatus_order = ['battery', 'network']").unwrap().taskbar;
-        assert_eq!(normalize_status_order(&t.status_order), [Battery, Network, Tray, Mic, Language, Sound, Quick, Clock]);
+        assert_eq!(normalize_status_order(&t.status_order), [Battery, Network, Timer, Prayer, Cpu, Tray, Mic, Language, Sound, Quick, Clock]);
     }
 
     #[test]
@@ -1169,6 +1337,19 @@ mod tests {
         let c = parse("[taskbar]\nlanguage = false\nstart_logo = \"windows\"\n").unwrap();
         assert!(!c.taskbar.language);
         assert_eq!(c.taskbar.start_logo, StartLogo::Windows);
+    }
+
+    #[test]
+    fn prayer_popups_are_off_until_chosen() {
+        let c = parse("").expect("empty config");
+        assert!(!c.prayer.enabled);
+        assert_eq!(c.prayer.method, 5);
+        let on = parse("[prayer]\nenabled = true\ncity = 'Cairo'\ncountry = 'Egypt'").expect("loads");
+        assert!(on.prayer.enabled && on.prayer.city == "Cairo");
+        assert!(c.rafiqi.enabled && c.rafiqi.walks && c.rafiqi.house);
+        assert!(!c.dhikr.enabled && c.dhikr.every_minutes == 15);
+        let off = parse("[rafiqi]\nwalks = false").expect("loads").rafiqi;
+        assert!(off.enabled && !off.walks);
     }
 
     #[test]
@@ -1299,10 +1480,11 @@ speed = \"quick\"
     #[test]
     fn new_tabs_join_an_older_list_once() {
         let panels = |text: &str| parse(text).unwrap().panels;
-        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["controls", "calendar", "todo", "notes", "shelf", "screentime", "clipboard"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "todo", "notes", "tools", "shelf", "screentime"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "todo", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "tools"]);
+        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["controls", "calendar", "prayer", "azkar", "rafiqi", "todo", "notes", "shelf", "screentime", "clipboard"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "prayer", "azkar", "rafiqi", "todo", "notes", "tools", "shelf", "screentime"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "prayer", "azkar", "rafiqi", "todo", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "prayer", "azkar", "rafiqi", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 4"), ["music", "tools"]);
     }
 
     #[test]
@@ -1313,12 +1495,41 @@ speed = \"quick\"
     }
 
     #[test]
+    fn every_built_in_theme_can_be_read() {
+        // WCAG's relative luminance, of the tint as if it were solid.
+        let light = |c: Rgba| {
+            let f = |v: u8| {
+                let v = f32::from(v) / 255.0;
+                if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+            };
+            0.2126 * f(c.0) + 0.7152 * f(c.1) + 0.0722 * f(c.2)
+        };
+        let contrast = |a: Rgba, b: Rgba| {
+            let (a, b) = (light(a) + 0.05, light(b) + 0.05);
+            a.max(b) / a.min(b)
+        };
+        for (name, t) in builtin_themes() {
+            assert!(contrast(t.text, t.tint) >= 7.0, "{name}: text");
+            // The older light theme keeps the bright accent.
+            if name != "light" {
+                assert!(contrast(t.accent, t.tint) >= 4.5, "{name}: accent");
+            }
+        }
+    }
+
+    #[test]
     fn themes_are_listed_built_in_ones_first() {
         let c = parse("[themes.aqua]\ntint=\"#101010\"").unwrap();
         let names = c.theme_names();
         assert_eq!((names[0], names[1], *names.last().unwrap()), ("wallpaper", "glass", "aqua"));
         assert_eq!(names.len(), c.themes.len());
         assert_eq!(parse("theme = \"ocean\"").unwrap().active_theme().accent, Rgba(0x66, 0xCC, 0xFF, 0xFF));
+    }
+
+    #[test]
+    fn the_drag_wheel_starts_off() {
+        assert!(!Config::default().tools.drag_wheel);
+        assert!(parse("[tools]\ndrag_wheel = true").unwrap().tools.drag_wheel);
     }
 
     #[test]

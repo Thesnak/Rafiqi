@@ -173,7 +173,7 @@ fn stem() -> String {
 
 fn keep(shot: &Shot, dir: &Path) -> std::result::Result<Saved, String> {
     let (w, h) = (shot.at.width() as u32, shot.at.height() as u32);
-    let png = picture::factory().and_then(|wic| picture::encode(&wic, w, h, &shot.px, Format::Png)).map_err(|e| e.to_string())?;
+    let png = picture::factory().and_then(|wic| picture::encode(&wic, w, h, &shot.px, Format::Png, picture::JPEG_QUALITY)).map_err(|e| e.to_string())?;
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let file = super::convert::write_new(dir, &stem(), "png", &png).map_err(|e| e.to_string())?;
     Ok(Saved { file, png, dib: dib_from_bgra(w, h, &shot.px) })

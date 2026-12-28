@@ -42,7 +42,7 @@ use crate::render::island::IslandVisual;
 use crate::render::shoulder::Edge;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 
-pub const CLASS: PCWSTR = w!("PixelPerchBar");
+pub const CLASS: PCWSTR = w!("RafiqiBar");
 
 /// The dock's corner radius (DIP).
 const DOCK_RADIUS: f32 = 14.0;
@@ -146,6 +146,10 @@ pub enum BarHit {
     Quick,
     Battery,
     Clock,
+    /// The widgets: processor and memory, next prayer, timer.
+    Cpu,
+    Prayer,
+    Timer,
     /// The strip that shows the desktop.
     Desktop,
 }
@@ -229,6 +233,7 @@ pub struct BarScene {
     pub desktop: bool,
     /// Its short line; without it the strip shows only under the pointer.
     pub desktop_line: bool,
+    pub widgets: super::widgets::Widgets,
 }
 
 impl BarScene {
@@ -326,7 +331,7 @@ pub struct Bar {
     pub full: bool,
     /// Down a side: icons start at the top rather than being centred.
     top: bool,
-    status_order: [StatusItem; 8],
+    status_order: [StatusItem; 11],
 }
 
 fn register_class() {
@@ -353,7 +358,7 @@ fn create_window(r: RectI) -> Result<HWND> {
         let hwnd = CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP,
             CLASS,
-            w!("PixelPerch taskbar"),
+            w!("Rafiqi taskbar"),
             WS_POPUP,
             r.left,
             r.top,
@@ -771,6 +776,9 @@ impl Bar {
             clock: scene.clock.is_some(),
             desktop: scene.desktop,
             status_order: self.status_order,
+            cpu: scene.widgets.cpu.is_some(),
+            prayer: scene.widgets.prayer.is_some(),
+            timer: scene.widgets.timer.is_some(),
         };
         let swell = rest_swell() + bump(&self.lens);
         let parts = layout_dock(self.thick + swell, span, vertical, contents, BUTTON_W * self.icons);
@@ -845,7 +853,8 @@ impl Bar {
             let grows = app && full.is_some();
             let r = match hit {
                 BarHit::Tray(_) | BarHit::Chevron | BarHit::Mic | BarHit::Sound | BarHit::Quick
-                | BarHit::Battery | BarHit::Clock | BarHit::Lang | BarHit::Net => tray_highlight(cell, self.side, self.icons),
+                | BarHit::Battery | BarHit::Clock | BarHit::Lang | BarHit::Net
+                | BarHit::Cpu | BarHit::Prayer | BarHit::Timer => tray_highlight(cell, self.side, self.icons),
                 BarHit::Desktop => wide_highlight(without_the_end(cell, self.side), self.side, self.thick - 2.0 * WIDE_INSET),
                 _ => {
                     highlight_rect(cell, self.side, if grows { 1.0 + GROWTH } else { 1.0 } * self.icons)
@@ -962,6 +971,9 @@ pub(super) fn hits_of(p: &DockParts) -> Vec<(RectF, BarHit)> {
     v.extend(p.lang.map(|r| (r, BarHit::Lang)));
     v.extend(p.battery.map(|r| (r, BarHit::Battery)));
     v.extend(p.clock.map(|r| (r, BarHit::Clock)));
+    v.extend(p.cpu.map(|r| (r, BarHit::Cpu)));
+    v.extend(p.prayer.map(|r| (r, BarHit::Prayer)));
+    v.extend(p.timer.map(|r| (r, BarHit::Timer)));
     v.extend(p.desktop.map(|r| (to_the_end(r), BarHit::Desktop)));
     v
 }
@@ -1083,6 +1095,13 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     }
     if let (Some(cell), Some(now)) = (parts.clock, &scene.clock) {
         clock(p, cell, theme, now, look.icons);
+    }
+    // Two lines, like the clock's.
+    let w = &scene.widgets;
+    for (cell, lines) in [(parts.cpu, &w.cpu), (parts.prayer, &w.prayer), (parts.timer, &w.timer)] {
+        if let (Some(cell), Some(lines)) = (cell, lines) {
+            clock(p, cell, theme, lines, look.icons);
+        }
     }
     if let Some(cell) = parts.desktop.filter(|_| scene.desktop_line) {
         p.round_rect(desktop_mark(cell, side), 1.0, faint);
@@ -1474,7 +1493,7 @@ mod tests {
             lang: Some(super::super::lang::LangLabel { lang: "ZHO".into(), region: "CN".into() }),
             battery: Some((80, true)), net: Some(Net::Wired), net_rates: Some((1.0, 2.0)),
             sound: Some(Sound::of(0.5, false)), quick: true, tray: vec![None], chevron: Some(false),
-            desktop: true, desktop_line: true,
+            desktop: true, desktop_line: true, widgets: Default::default(),
             tasks: vec![TaskCell { icon: None, large: None, running: true, active: false, flashing: false, badge: None }],
         };
         let main = make().with_tray(true);
@@ -1648,6 +1667,10 @@ mod tests {
 
     /// The dock with made-up apps, at the bottom of `h` DIP.
     fn picture(name: &str, h: f32, lens: impl Fn(f32) -> Lens) {
+        picture_with(name, h, lens, Default::default());
+    }
+
+    fn picture_with(name: &str, h: f32, lens: impl Fn(f32) -> Lens, widgets: super::super::widgets::Widgets) {
         use crate::ui::painter::shot;
         let app = |p: &mut Painter, glyph, c, (running, active), badge: Option<&str>| TaskCell {
             icon: Some(shot::app_icon(p, 40, glyph, c)),
@@ -1659,7 +1682,9 @@ mod tests {
         };
         let contents = Contents {
             search: true, tasks: 8, chevron: true, mic: true, lang: true, net: true,
-            net_speed: true, battery: true, clock: true, desktop: true, ..Contents::default()
+            net_speed: true, battery: true, clock: true, desktop: true,
+            cpu: widgets.cpu.is_some(), prayer: widgets.prayer.is_some(), timer: widgets.timer.is_some(),
+            ..Contents::default()
         };
         let w = layout_dock(THICK, 1200.0, false, contents, BUTTON_W).len.ceil();
         let lens = lens(w);
@@ -1696,6 +1721,7 @@ mod tests {
                 chevron: Some(false),
                 desktop: true,
                 desktop_line: true,
+                widgets,
             };
             let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS };
             paint(p, &parts, RectF { x: 0.0, y: h - thick, w, h: thick }, &scene, &look);
@@ -1706,6 +1732,17 @@ mod tests {
     #[ignore = "a picture for the README"]
     fn picture_dock() {
         picture("dock", THICK, |_| Lens::default());
+    }
+
+    #[test]
+    #[ignore = "a picture to look at the widgets"]
+    fn picture_dock_widgets() {
+        let widgets = super::super::widgets::Widgets {
+            cpu: Some(("CPU 100%".into(), "RAM 100%".into())),
+            prayer: Some(("المغرب".into(), "12:59".into())),
+            timer: Some(("\u{23F1}".into(), "1:00:00".into())),
+        };
+        picture_with("dock-widgets", THICK, |_| Lens::default(), widgets);
     }
 
     /// The pointer going along the dock: from 0.08 to 0.68 of it.

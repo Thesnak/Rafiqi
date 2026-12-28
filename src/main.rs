@@ -6,8 +6,10 @@
 mod i18n;
 mod ai;
 mod app;
+mod azkar;
 mod autostart;
 mod backup;
+mod voice;
 mod calendar;
 mod clipboard;
 mod controls;
@@ -23,6 +25,8 @@ mod monitors;
 mod music;
 mod net;
 mod panels;
+mod prayer;
+mod rafiqi;
 mod settings;
 mod shelf;
 mod setup;
@@ -41,23 +45,40 @@ mod tools;
 mod ui;
 mod update;
 mod wallpaper;
+mod wheel;
 mod widgets;
 mod window;
 mod winver;
 
 use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, LPARAM, WPARAM};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
-use windows::Win32::System::Threading::CreateMutexW;
+use windows::Win32::System::Threading::{CreateMutexW, GetCurrentProcess, TerminateProcess};
 use windows::Win32::System::WinRT::{CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT, DispatcherQueueOptions};
 use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, FindWindowW, GetMessageW, MSG, PostMessageW, TranslateMessage};
 use windows::System::DispatcherQueueController;
 use windows::core::{Result, w};
 
+/// The program's name where people see it.
+pub const BRAND: &str = "Rafiqi";
+
 fn main() {
     if let Err(e) = run() {
         log::debug(&format!("fatal: {e}"));
-        std::process::exit(1);
+        leave(1);
     }
+    leave(0);
+}
+
+/// Ends the program at once. The usual end lets every library say goodbye
+/// first, and there Windows' PDF reader crashes if it has drawn a page: it
+/// still holds a graphics device, and what that needs is gone. All of our own
+/// is put away before this (`Drop for App`).
+pub fn leave(code: u32) -> ! {
+    // SAFETY: ends this very process; nothing runs after it.
+    unsafe {
+        let _ = TerminateProcess(GetCurrentProcess(), code);
+    }
+    std::process::exit(code as i32)
 }
 
 /// What windows with glass need on their thread. Keep it while they are there.
@@ -76,9 +97,9 @@ pub fn ui_thread() -> Result<DispatcherQueueController> {
 }
 
 fn run() -> Result<()> {
-    // `pixelperch.exe --settings` opens the Settings window.
+    // `rafiqi.exe --settings` opens the Settings window.
     let args: Vec<String> = std::env::args().collect();
-    // `pixelperch.exe --watchdog <pid>` restores Windows' taskbar if that
+    // `rafiqi.exe --watchdog <pid>` restores Windows' taskbar if that
     // process dies while it is hidden. Not a second instance of the app.
     if let Some(pid) = taskbar::watchdog::watchdog_pid(&args) {
         taskbar::watchdog::run(pid);
@@ -93,7 +114,7 @@ fn run() -> Result<()> {
         std::process::exit(setup::run(job));
     }
     unsafe {
-        let mutex = CreateMutexW(None, true, w!("Local\\PixelPerch.Personal.SingleInstance"))?;
+        let mutex = CreateMutexW(None, true, w!("Local\\Rafiqi.Personal.SingleInstance"))?;
         if GetLastError() == ERROR_ALREADY_EXISTS {
             // Sign-in should not disturb the already-running copy, even if it is paused.
             if launch::opens_settings(args, true)

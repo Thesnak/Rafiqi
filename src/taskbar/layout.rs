@@ -22,6 +22,9 @@ pub const BATTERY_LEN_V: f32 = 40.0;
 /// Time over date (the short two-line clock on a vertical dock).
 pub const CLOCK_LEN: f32 = 74.0;
 pub const CLOCK_LEN_V: f32 = 40.0;
+/// A widget: two short lines.
+const WIDGET_LEN: f32 = 62.0;
+const WIDGET_LEN_V: f32 = 40.0;
 /// The keyboard language: three letters over two (one line down a side).
 pub const LANG_LEN: f32 = 48.0;
 pub const LANG_LEN_V: f32 = 36.0;
@@ -59,6 +62,9 @@ pub struct DockParts {
     pub sound: Option<RectF>,
     /// Quick settings, on a PC without a battery.
     pub quick: Option<RectF>,
+    pub cpu: Option<RectF>,
+    pub prayer: Option<RectF>,
+    pub timer: Option<RectF>,
     /// None on a PC without a battery.
     pub battery: Option<RectF>,
     /// Only when it's switched on (the notch shows the time too).
@@ -87,7 +93,10 @@ pub struct Contents {
     pub battery: bool,
     pub clock: bool,
     pub desktop: bool,
-    pub status_order: [StatusItem; 8],
+    pub status_order: [StatusItem; 11],
+    pub cpu: bool,
+    pub prayer: bool,
+    pub timer: bool,
 }
 
 impl Contents {
@@ -96,6 +105,7 @@ impl Contents {
         mic: false, lang: false, net: false, net_speed: false, sound: false,
         quick: false, battery: false, clock: false, desktop: false,
         status_order: DEFAULT_STATUS_ORDER,
+        cpu: false, prayer: false, timer: false,
     };
 }
 
@@ -108,7 +118,7 @@ impl Default for Contents {
 /// Lays out a dock `thick` DIPs thick that may be at most `max_len` long,
 /// with Start's and the apps' buttons `button` long.
 pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents, button: f32) -> DockParts {
-    let Contents { no_start, search, tasks, tray, chevron, mic, lang, net, net_speed, sound, quick, battery, clock, desktop, status_order } = contents;
+    let Contents { no_start, search, tasks, tray, chevron, mic, lang, net, net_speed, sound, quick, battery, clock, desktop, status_order, cpu, prayer, timer } = contents;
     // The status area grows with the apps' icons, so the tray and the rest
     // stay in the same proportion to them.
     let k = button / BUTTON_W;
@@ -120,8 +130,10 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
     let (battery_len, clock_len) = (battery_len * k, clock_len * k);
     let battery_len = if battery { battery_len } else { 0.0 };
     let clock_len = if clock { clock_len } else { 0.0 };
+    let widget_len = if vertical { WIDGET_LEN_V } else { WIDGET_LEN } * k;
+    let widgets_len = widget_len * (usize::from(cpu) + usize::from(prayer) + usize::from(timer)) as f32;
     // With nothing after it, there is nothing to divide.
-    let divider_len = if tray > 0 || chevron || mic || lang || net || sound || quick || battery || clock || desktop { DIVIDER } else { 0.0 };
+    let divider_len = if tray > 0 || chevron || mic || lang || net || sound || quick || battery || clock || desktop || cpu || prayer || timer { DIVIDER } else { 0.0 };
     let desktop_len = if desktop { DESKTOP_W } else { 0.0 };
     let mic_len = if mic { tray_w } else { 0.0 };
     let net_len = match (net, net_speed, vertical) {
@@ -138,7 +150,7 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
         (true, false) => LANG_LEN * k,
         (true, true) => LANG_LEN_V * k,
     };
-    let tail = divider_len + if chevron { chevron_w } else { 0.0 } + tray_w * tray as f32 + mic_len + lang_len + icons_len + battery_len + clock_len + desktop_len;
+    let tail = divider_len + if chevron { chevron_w } else { 0.0 } + tray_w * tray as f32 + mic_len + lang_len + icons_len + battery_len + clock_len + desktop_len + widgets_len;
     let search_len = if search { button } else { 0.0 };
     let start_len = if no_start { 0.0 } else { button };
     let fixed = DOCK_PAD + start_len + search_len + tail + DOCK_PAD;
@@ -175,6 +187,9 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
             StatusItem::Quick => parts.quick = quick.then(|| take(tray_w)),
             StatusItem::Battery => parts.battery = battery.then(|| take(battery_len)),
             StatusItem::Clock => parts.clock = clock.then(|| take(clock_len)),
+            StatusItem::Cpu => parts.cpu = cpu.then(|| take(widget_len)),
+            StatusItem::Prayer => parts.prayer = prayer.then(|| take(widget_len)),
+            StatusItem::Timer => parts.timer = timer.then(|| take(widget_len)),
         }
     }
     parts.desktop = desktop.then(|| take(desktop_len));
@@ -207,6 +222,9 @@ pub fn stretch(parts: &DockParts, span: f32, vertical: bool, top: bool) -> DockP
         more: parts.more.map(h),
         divider: t(parts.divider),
         chevron: parts.chevron.map(t),
+        cpu: parts.cpu.map(t),
+        prayer: parts.prayer.map(t),
+        timer: parts.timer.map(t),
         tray: parts.tray.iter().copied().map(t).collect(),
         mic: parts.mic.map(t),
         lang: parts.lang.map(t),
@@ -238,6 +256,9 @@ impl DockParts {
             net: self.net.map(m),
             sound: self.sound.map(m),
             quick: self.quick.map(m),
+            cpu: self.cpu.map(m),
+            prayer: self.prayer.map(m),
+            timer: self.timer.map(m),
             battery: self.battery.map(m),
             clock: self.clock.map(m),
             desktop: self.desktop.map(m),
@@ -302,7 +323,7 @@ mod tests {
     }
     fn reordered_dock(vertical: bool) -> DockParts {
         use StatusItem::*;
-        let status_order = [Clock, Quick, Battery, Sound, Tray, Network, Language, Mic];
+        let status_order = [Clock, Quick, Battery, Sound, Tray, Network, Language, Mic, Cpu, Prayer, Timer];
         layout_dock(48.0, 900.0, vertical, Contents { status_order, ..all_status_items() }, BUTTON_W)
     }
 

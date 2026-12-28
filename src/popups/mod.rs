@@ -30,6 +30,10 @@ pub enum PopupKind {
     Timer { minutes: u32 },
     /// A reminder from the Calendar tab.
     Reminder { what: String, when: String },
+    /// Prayer times and azkar.
+    Prayer(crate::prayer::Kind),
+    /// A verse or a short dhikr that comes now and then.
+    Dhikr { ayah: bool, text: String, source: String },
     /// `aumid`: the app it came from, opened by a click (empty: unknown).
     Notification { app: String, title: String, body: String, aumid: String },
     /// Something the Tools tab has done (or couldn't do).
@@ -43,9 +47,14 @@ const LONG_MS: u64 = 3000;
 
 impl PopupKind {
     /// How long this kind shows; `configured` is `popups.duration_ms`.
-    fn duration(&self, configured: u64) -> u64 {
+    pub fn duration(&self, configured: u64) -> u64 {
         match self {
             PopupKind::Error(_) => ERROR_MS,
+            // Stays as long as the microphone may be listening.
+            PopupKind::Note { title, .. } if title == "سامعك..." => 62_000,
+            // The adhan's card stays while it is heard, to be stopped from.
+            PopupKind::Prayer(crate::prayer::Kind::Adhan(_)) => crate::prayer::sound::left_ms().max(crate::azkar::card::CARD_MS),
+            PopupKind::Dhikr { .. } | PopupKind::Prayer(_) => crate::azkar::card::CARD_MS,
             PopupKind::Timer { .. } => TIMER_MS,
             PopupKind::Reminder { .. } => REMINDER_MS,
             PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } => LONG_MS,
@@ -56,6 +65,7 @@ impl PopupKind {
     /// The island's size for it.
     pub fn size(&self) -> SizeClass {
         match self {
+            PopupKind::Dhikr { .. } | PopupKind::Prayer(_) => SizeClass::Card,
             PopupKind::Volume { .. } | PopupKind::Brightness(_) | PopupKind::Mic(_) | PopupKind::Caps(_) => SizeClass::Level,
             PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Error(_) | PopupKind::Timer { .. } | PopupKind::Reminder { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } => {
                 SizeClass::Popup
@@ -70,7 +80,7 @@ impl PopupKind {
 
     /// Waits until it can be seen, when the island is hidden or open.
     pub fn can_wait(&self) -> bool {
-        matches!(self, PopupKind::Reminder { .. })
+        matches!(self, PopupKind::Reminder { .. } | PopupKind::Prayer(_))
     }
 
     /// `other` takes its place; two reminders both show.
@@ -86,11 +96,25 @@ impl PopupKind {
 pub struct PopupQueue {
     showing: Option<(PopupKind, u64)>,
     waiting: VecDeque<(PopupKind, u64)>,
+    /// The time left, while the showing one is held to be read.
+    held: Option<u64>,
 }
 
 impl PopupQueue {
     pub fn push(&mut self, k: PopupKind, now_ms: u64, duration_ms: u64) {
         let dur = k.duration(duration_ms);
+        // A card only passes the time: anything else takes its place.
+        if matches!(self.showing, Some((PopupKind::Dhikr { .. }, _))) {
+            self.showing = None;
+            self.held = None;
+        }
+        // A passing popup shows over the adhan's card, which comes back after.
+        if !k.can_wait() && matches!(self.showing, Some((PopupKind::Prayer(crate::prayer::Kind::Adhan(_)), _))) {
+            if let Some((adhan, deadline)) = self.showing.take() {
+                let left = self.held.take().unwrap_or_else(|| deadline.saturating_sub(now_ms));
+                self.waiting.push_front((adhan, left));
+            }
+        }
         if let Some((cur, deadline)) = &mut self.showing {
             if cur.same_variant(&k) {
                 *cur = k;
@@ -110,7 +134,7 @@ impl PopupQueue {
 
     /// The popup to show at `now_ms`, advancing past expired ones.
     pub fn current(&mut self, now_ms: u64) -> Option<&PopupKind> {
-        while let Some((_, deadline)) = self.showing {
+        while let Some((_, deadline)) = self.showing.as_ref().filter(|_| self.held.is_none()).cloned() {
             if now_ms < deadline {
                 break;
             }
@@ -119,14 +143,43 @@ impl PopupQueue {
         self.showing.as_ref().map(|(k, _)| k)
     }
 
+    /// Ends the showing popup now; the next one's time starts.
+    pub fn dismiss(&mut self, now_ms: u64) {
+        self.held = None;
+        self.showing = self.waiting.pop_front().map(|(k, d)| (k, now_ms + d));
+    }
+
     /// When the showing popup ends (for arming a one-shot timer).
     pub fn deadline(&self) -> Option<u64> {
-        self.showing.as_ref().map(|(_, d)| *d)
+        self.showing.as_ref().filter(|_| self.held.is_none()).map(|(_, d)| *d)
+    }
+
+    /// The showing one stays while it is being read.
+    pub fn hold(&mut self, now_ms: u64) {
+        if let (None, Some((_, d))) = (self.held, &self.showing) {
+            self.held = Some(d.saturating_sub(now_ms));
+        }
+    }
+
+    pub fn release(&mut self, now_ms: u64) {
+        if let (Some(left), Some((_, d))) = (self.held.take(), &mut self.showing) {
+            *d = now_ms + left;
+        }
+    }
+
+    pub fn is_held(&self) -> bool {
+        self.held.is_some()
+    }
+
+    /// The time the showing one has left.
+    pub fn left(&self, now_ms: u64) -> u64 {
+        self.held.unwrap_or_else(|| self.showing.as_ref().map_or(0, |(_, d)| d.saturating_sub(now_ms)))
     }
 
     /// Empties it; those that hadn't shown yet and must be seen come back.
     pub fn clear(&mut self) -> Vec<PopupKind> {
         self.showing = None;
+        self.held = None;
         self.waiting.drain(..).map(|(k, _)| k).filter(PopupKind::can_wait).collect()
     }
 }
@@ -191,11 +244,16 @@ pub fn popup_content(k: &PopupKind) -> PopupContent {
         PopupKind::Error(msg) => ('\u{E783}', tr("Settings error").into(), msg.clone(), None),
         PopupKind::Timer { minutes } => ('\u{E916}', tr("Time's up").into(), trf("Your {} minute timer", &[minutes]), None),
         PopupKind::Reminder { what, when } => ('\u{E787}', what.clone(), when.clone(), None),
+        PopupKind::Prayer(k) => {
+            let (title, detail) = crate::prayer::text(*k);
+            ('\u{E823}', title, detail, None)
+        }
         PopupKind::Notification { app, title, body, .. } => {
             let (head, line) = notification_lines(app, title, body);
             ('\u{EA8F}', head, line, None)
         }
         PopupKind::Note { glyph, title, detail } => (*glyph, title.clone(), detail.clone(), None),
+        PopupKind::Dhikr { text, source, .. } => ('\u{E708}', text.clone(), source.clone(), None),
     };
     let muted = matches!(k, PopupKind::Volume { muted: true, .. });
     PopupContent { glyph, title, detail, level, muted }
@@ -223,6 +281,16 @@ fn draw_small(p: &mut Painter, r: RectF, c: &PopupContent) {
 
 /// Draws a popup filling `r` (the island at the popup's size).
 pub fn draw(p: &mut Painter, r: RectF, k: &PopupKind) {
+    if let PopupKind::Dhikr { ayah, text, source } = k {
+        return crate::azkar::card::draw(p, r, if *ayah { "آية" } else { "ذكر" }, *ayah, text, source);
+    }
+    if let PopupKind::Prayer(kind) = k {
+        let (title, mut detail) = crate::prayer::text(*kind);
+        if matches!(kind, crate::prayer::Kind::Adhan(_)) && crate::prayer::playing() {
+            detail = "اضغط هنا لإيقاف الأذان".into();
+        }
+        return crate::azkar::card::draw(p, r, crate::prayer::label(*kind), false, &title, &detail);
+    }
     let c = popup_content(k);
     if k.size() == SizeClass::Level {
         return draw_small(p, r, &c);
@@ -345,6 +413,57 @@ mod tests {
         q.push(r("next"), 0, 1000);
         assert_eq!(q.clear(), [r("next")]);
         assert_eq!(q.current(0), None);
+    }
+
+    #[test]
+    fn the_adhan_card_comes_back_after_a_passing_popup() {
+        let adhan = PopupKind::Prayer(crate::prayer::Kind::Adhan(crate::prayer::Prayer::Fajr));
+        let mut q = PopupQueue::default();
+        q.push(adhan.clone(), 0, 1000);
+        q.push(PopupKind::Caps(true), 100, 1000);
+        assert_eq!(q.current(100), Some(&PopupKind::Caps(true)));
+        assert_eq!(q.current(1200), Some(&adhan));
+    }
+
+    #[test]
+    fn a_prayer_popup_waits_to_be_seen() {
+        let k = PopupKind::Prayer(crate::prayer::Kind::Morning);
+        assert!(k.can_wait());
+        assert_eq!(k.size(), SizeClass::Card);
+    }
+
+    #[test]
+    #[ignore = "a picture to look at"]
+    fn picture_prayer_popup() {
+        use crate::prayer::{Kind, Prayer};
+        for (name, kind) in [("prayer-before", Kind::Before(Prayer::Maghrib)), ("prayer-after", Kind::After(Prayer::Fajr))] {
+            let r = RectF { x: 0.0, y: 0.0, w: 520.0, h: 180.0 };
+            crate::ui::painter::shot::take(name, 520, 180, |p| draw(p, r, &PopupKind::Prayer(kind)));
+        }
+    }
+
+    #[test]
+    fn a_dismissed_popup_makes_way_for_the_next() {
+        let mut q = PopupQueue::default();
+        q.push(PopupKind::Caps(true), 0, 1000);
+        q.push(PopupKind::Mic(true), 0, 1000);
+        q.dismiss(100);
+        assert_eq!(q.current(100), Some(&PopupKind::Mic(true)));
+        assert_eq!(q.deadline(), Some(1100));
+        q.dismiss(200);
+        assert_eq!(q.current(200), None);
+    }
+
+    #[test]
+    fn a_card_waits_while_read_and_gives_way() {
+        let mut q = PopupQueue::default();
+        q.push(crate::azkar::card::pick(false, 0), 0, 1000);
+        q.hold(5_000);
+        assert!(q.current(100_000).is_some() && q.deadline().is_none());
+        q.release(100_000);
+        assert_eq!(q.deadline(), Some(115_000));
+        q.push(PopupKind::Caps(true), 101_000, 1000);
+        assert_eq!(q.current(101_000), Some(&PopupKind::Caps(true)));
     }
 
     #[test]

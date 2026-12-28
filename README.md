@@ -1,44 +1,28 @@
 <div align="center">
 
-<img src="package/content/Assets/logo.png" width="88" alt="PixelPerch's logo">
+<img src="package/content/Assets/logo.png" width="88" alt="Rafiqi's logo">
 
-# PixelPerch
+# Rafiqi
 
-**A Dynamic Island and a glass dock for Windows 11 and Windows 10, on x64 and ARM64. One small file, written in Rust.**
+**رفيقي: a Dynamic Island, a glass dock and a small companion for Windows, with prayer times and azkar. One small file, written in Rust.**
 
-[![Latest release](https://img.shields.io/github/v/release/Rover1218/PixelPerch)](https://github.com/Rover1218/PixelPerch/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/Thesnak/Rafiqi)](https://github.com/Thesnak/Rafiqi/releases/latest)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 ![Windows 11 and 10](https://img.shields.io/badge/Windows-11%20%7C%2010-0078D4)
-![x64 and ARM64](https://img.shields.io/badge/PC-x64%20%7C%20ARM64-0078D4)
 
-<a href="https://apps.microsoft.com/detail/9P2959VB9726"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="220" alt="Get it from Microsoft"></a>
+### [⬇ Download Rafiqi-Setup.exe](https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-Setup.exe)
 
-### [⬇ Download PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup.exe)
+> **Built on [PixelPerch](https://github.com/Rover1218/PixelPerch)** by Rover1218 and its
+> contributors, under the MIT licence. The island and the dock are theirs. New here:
+> the companion, prayer times, azkar and Quran, voice commands, Arabic, and the
+> tools on Ctrl+drag. Problems with Rafiqi belong
+> [here](https://github.com/Thesnak/Rafiqi/issues), not in their project.
 
-> ### 1.4.0 is the most stable version so far
-> It has more than 40 fixes, big and small. It is also more lightweight: it gives
-> memory back soon after the island closes, and does less work in the background.
->
-> **New in 1.4.0: Windows 10 and ARM64.** Both are first versions, so please
-> [say what doesn't work](https://github.com/Rover1218/PixelPerch/issues).
-> There are lyrics on the closed island, a switch between players, a dock button
-> for each browser profile and much more, in a file of about 3 MB.
->
-> **Free here on GitHub, forever.** The Microsoft Store version costs a
-> one-time **1.99 USD**. It is the same app with the same features
-> and the same updates. The price is for the convenience: Microsoft checks
-> and signs it, so Windows shows no warning, and the Store updates it for you.
->
-> **Updates about once a week.** Open issues and pull requests are looked at
-> every 7 days, and if something needs fixing, a new version follows. The
-> [latest release](https://github.com/Rover1218/PixelPerch/releases/latest) is
-> always the main, stable one.
-
-![The island opens with music, a reminder is typed, a file is dropped on the shelf, and the pointer goes along the dock](docs/pictures/film.webp)
+![Rafiqi walks in and waves, the island opens with the prayer times and a surah, he goes home for a focus session, and a row of drawn figures becomes his walk](docs/pictures/film.webp)
 
 </div>
 
-PixelPerch sits at the top of your screen as a small pill with the time. Point
+Rafiqi sits at the top of your screen as a small pill with the time. Point
 at it and it opens: music, search, clipboard history, notes, reminders, quick
 settings and more. If you like, it also replaces the taskbar with a glass dock.
 
@@ -61,39 +45,28 @@ settings and more. If you like, it also replaces the taskbar with a glass dock.
 
 ## Install
 
-There are two ways. Pick one, not both: only one copy runs at a time, and each
-has its own settings.
-
 | Your PC | What to take |
 |---|---|
-| Windows 11 | the Microsoft Store, or [PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup.exe) |
-| Windows 11 on ARM (Snapdragon) | [PixelPerch-Setup-arm64.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup-arm64.exe) |
-| Windows 10, version 2004 or later | the same two: the Microsoft Store, or [PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup.exe) |
+| Windows 11 | [Rafiqi-Setup.exe](https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-Setup.exe) |
+| Windows 10, version 2004 or later | the same: [Rafiqi-Setup.exe](https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-Setup.exe) |
 
 <details>
-<summary><b>What is different on Windows 10 and ARM64?</b></summary>
+<summary><b>What is different on Windows 10 and ARM?</b></summary>
 
 - **Windows 10** draws no blur behind windows like ours, so the glass is a
   see-through tint, and Settings has a plain background. The fonts and icons are
   Windows 10's own. The dock is the newest part there.
-- **ARM64** is the same app, built for ARM processors. It updates itself with
-  ARM's own file.
+- **ARM (Snapdragon)** has no file of its own yet. Windows 11 there runs the
+  normal one by emulation.
 - Not sure which version you have? Press Win+R and type `winver`; the processor
   is in Windows Settings, System, About.
 
 </details>
 
-### From the Microsoft Store (1.99 USD)
-
-Open [PixelPerch in the Microsoft Store](https://apps.microsoft.com/detail/9P2959VB9726)
-and click **Get** or **Install**. Windows shows no warning, and the Store keeps
-it up to date.
-
-### With the setup file (free)
+### With the setup file
 
 1. Download
-   [PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup.exe)
-   (on ARM: [PixelPerch-Setup-arm64.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup-arm64.exe))
+   [Rafiqi-Setup.exe](https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-Setup.exe)
    and open it.
 2. Windows may say "Windows protected your PC", because the file isn't signed
    with a paid certificate. Click **More info**, then **Run anyway**.
@@ -102,7 +75,7 @@ it up to date.
    the island. With **No**, everything else still works, and you can allow it
    later in the Notifications tab.
 
-That's all. PixelPerch starts right away, and again each time you sign in. You
+That's all. Rafiqi starts right away, and again each time you sign in. You
 can switch that off in Settings.
 
 <img src="docs/pictures/setup.png" width="520" alt="The setup window">
@@ -112,7 +85,7 @@ can switch that off in Settings.
 
 Windows lets an app read notifications only if the app belongs to a *package*,
 and takes a package only if it trusts the certificate that signed it.
-PixelPerch carries a tiny package with its own certificate. Adding the
+Rafiqi carries a tiny package with its own certificate. Adding the
 certificate to this PC's "Trusted People" needs an administrator's Yes. The key
 behind the certificate signed this one package and was then destroyed, so
 nothing else can be signed with it. Uninstalling takes both away again.
@@ -125,17 +98,16 @@ altogether, as it does with most small unsigned apps.
 ### Portable, without installing
 
 Download
-[PixelPerch-portable-x64.zip](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-portable-x64.zip)
-(on ARM: [PixelPerch-portable-arm64.zip](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-portable-arm64.zip)),
-unzip it anywhere and open `pixelperch.exe` inside. It is the same app: its
+[Rafiqi-portable-x64.zip](https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-portable-x64.zip),
+unzip it anywhere and open `rafiqi.exe` inside. It is the same app: its
 settings stay in a `data` folder beside it, and updates replace it where it is.
 
 ## The island
 
-Point at the pill to open it. Right-click PixelPerch's icon near the clock for
-Settings. Every tab can be switched on or off there. PixelPerch speaks 13
+Point at the pill to open it. Right-click Rafiqi's icon near the clock for
+Settings. Every tab can be switched on or off there. Rafiqi speaks 14
 languages: English, Deutsch, Español, Français, हिन्दी, 日本語, 한국어, Português
-(Brasil), Русский, Türkçe, Tiếng Việt, 简体中文 and עברית. It follows Windows, or pick one
+(Brasil), Русский, Türkçe, Tiếng Việt, 简体中文, עברית and العربية. It follows Windows, or pick one
 in **Settings, General**.
 
 | | |
@@ -205,13 +177,40 @@ Days with a reminder have a dot. If the island is hidden at that time, for
 example behind a game, you hear the sound and see the reminder afterwards. If
 the PC was off, you see it at the next start.
 
+Arabic works too, in Egyptian or standard words: `كلم ماما ٦ المغرب`,
+`الدكتور بكرة الساعة 10`, `الشاي بعد ربع ساعة`. A number alone is a time only
+after `الساعة` or before a part of the day (`الصبح`, `العصر`, `بالليل`…).
+In the Calendar tab, `كل يوم`, `كل أسبوع` or `كل جمعة` (and `every day`,
+`every week`) make a reminder come again.
+
+The **Prayer** tab shows today's times, the Hijri date and a countdown to the
+next prayer.
+
+The **Azkar and Quran** tab has the morning, evening and bedtime azkar with a
+counter, and the verses read with them (Hafs text from api.quran.com,
+kept in the app, so nothing goes online). The **Rafiqi** tab calls him down to
+do any of his things.
+
+A verse or a short dhikr can also come down every few minutes (off at first).
+It stays while you read it and a click puts it away. Turn it on in Settings,
+or in `config.toml`:
+
+```toml
+[dhikr]
+enabled = true
+every_minutes = 15
+```
+
+Verses are in the KFGQPC Hafs font of the King Fahd Quran Complex, unchanged,
+with the text from api.quran.com; both are inside the app.
+
 ### Your calendars
 
 The Calendar tab can show the events of Google Calendar, Outlook or Todoist
 too, each calendar with a colour of its own. In **Settings, Calendar**, pick
 where your calendar is, follow the three steps to copy its secret link, and
-press **Paste link**: PixelPerch checks it at once and says how many events it
-found. There is no sign-in, and PixelPerch only reads the calendar, every half
+press **Paste link**: Rafiqi checks it at once and says how many events it
+found. There is no sign-in, and Rafiqi only reads the calendar, every half
 hour. Ten minutes before an event, the island says so; that can be switched
 off on the same page.
 
@@ -246,8 +245,26 @@ Documents need Microsoft Office or LibreOffice (free) on the PC. Pictures,
 sound, video and PDF pages need nothing. Everything happens on your PC. Files
 with a password, and videos Windows can't play, can't be converted.
 
+**Convert with Ctrl+drag** (Settings, off at first): hold Ctrl and drag files
+anywhere. A ring of formats opens at the pointer; drop them on one. **Tab** turns
+the ring over to its tools: for pictures half size, a smaller file, black and
+white, a copy without the details the camera wrote (place, camera, time), or
+**Crop and size**; for PDFs **One PDF** of several (in the order of their names),
+**Page by page**, or **Choose pages** of one; for films of up to a minute a GIF; and
+for any files and folders one ZIP of them all.
+Files with no format to offer open the ring on its tools at once. Letting go in the
+middle, or Esc, does nothing. It needs the Tools tab.
+
+Crop and size opens the island on the picture: drag the frame, choose the size and,
+for a JPG, the quality. For several pictures at once there is a size and quality
+for all, and no frame. Choose pages asks which: `1-3, 5`, or `8-` to the end. Text in
+the new PDFs stays text, and links and forms go along; bookmarks and signatures
+don't. PDFs with a password or protected against changes are left alone.
+
 ### Quick Controls
 
+Volume and brightness are two tall sliders; the speaker at the foot of the
+first one mutes.
 A click on a tile switches it. The **›** opens a page inside the island: Wi-Fi
 networks, Bluetooth devices, accessibility, projecting and casting. Scroll over
 the tiles for the second page. What your PC doesn't have, such as Wi-Fi on a
@@ -264,6 +281,8 @@ Windows' taskbar:
 - your pinned apps, running apps, and live previews of their windows
 - a button for each browser profile
 - with several screens: all apps on each dock, or only the ones open there
+- widgets if you want them: processor and memory, the next prayer, and the
+  Widgets tab's timer
 - tray icons (on the main screen or on every one), battery, microphone, and a
   clock if you want one
 - unread notifications counted on the apps
@@ -275,18 +294,18 @@ Windows' taskbar:
 With **Tray icons** set to **Main screen**, only the date and time follow
 the apps on other docks. Choose **Every screen** for all system controls.
 
-Right-click PixelPerch's tray icon to switch between the Windows taskbar
-and PixelPerch's dock.
+Right-click Rafiqi's tray icon to switch between the Windows taskbar
+and Rafiqi's dock.
 
 Drag apps to reorder them. Drop a file on an app to open it there.
 Right-click the Start button for Windows' quick links menu (as Win+X), and an
 app for its Jump List (recent items and tasks), plus **End task** when it is on in Windows' settings. To get
-Windows' own taskbar back, right-click the dock or PixelPerch's tray icon.
+Windows' own taskbar back, right-click the dock or Rafiqi's tray icon.
 Right-clicking the dock also gives Windows' Task Manager, Settings, Pause
 notch, Restart and Quit,
 so the tray icon can be switched off in **Settings, General** while the dock
 is on; with the dock off the icon stays, since it is then the way to Settings
-and Quit. If PixelPerch
+and Quit. If Rafiqi
 ever stops unexpectedly, Windows' taskbar comes back by itself.
 
 ## File preview
@@ -299,13 +318,7 @@ open it.
 
 ## Updates
 
-A new version comes about once a week, when there is something to fix or add.
-It is the same for both; the Store's can be a few days later, because
-Microsoft checks each one first.
-
-**From the Microsoft Store:** the Store updates it.
-
-**With the setup file:** PixelPerch looks for a new version here on GitHub
+Rafiqi looks for a new version here on GitHub
 every hour. When there is one, an **Update** button shows in the island.
 One click puts it in place, and your settings stay. Nothing is installed without that click, and only
 updates signed with this project's own key are accepted.
@@ -315,9 +328,73 @@ General**.
 
 ## Uninstall
 
-**Windows Settings, Apps, Installed apps, PixelPerch, Uninstall.** You can keep
-your settings and history, or delete them too. The copy from the Store always
-takes them with it, screenshots too, so copy the ones you want to keep first.
+**Windows Settings, Apps, Installed apps, Rafiqi, Uninstall.** You can keep
+your settings and history, or delete them too.
+
+## Prayer times and azkar
+
+Popups for the adhan, ten minutes before it, the azkar after prayer, and the
+morning and evening azkar, Duha, before sleep and Fridays, in Arabic. Off at first; add to `config.toml`:
+
+```toml
+[prayer]
+enabled = true
+city = "Cairo"
+country = "Egypt"
+method = 5   # Egypt's authority; see aladhan.com for the others
+# adhan_sound = 'C:\Sounds\adhan.mp3'   # your own file, played at each adhan
+```
+
+## Rafiqi
+
+The small man the app is named after. He walks along the bottom of the screen,
+stops, sits down to read, and every now and then goes home: he has a little house
+on the desktop, behind all windows. Pick him up and drop him where you like, on
+another screen too; drag the house as well. Click him and he comes under the island
+to say hello; click the house to send him in or call him out.
+
+He walks on to the next screen by himself, and at night, after the reminder before
+sleep, he goes to bed. Turn the wheel over him to make him larger or smaller.
+
+Right-click him for a **focus session**: 25 minutes of work (or as many as you like),
+with the time that is left above him, then a break. He works too, at home or at his
+desk. In the same menu: say the adhan again in five minutes, no reminders for a
+while, wave, cheer, stay where he is, or leave the desktop. He can also remind you to
+drink and to rest your eyes.
+
+With a prayer, azkar, reminder or timer popup he comes down under the island; a
+click sends him and the popup away. All of it is in **Settings, Popups**, or in
+`config.toml`:
+
+```toml
+[rafiqi]
+enabled = true  # comes down under the island
+walks = true    # walks on the desktop
+house = true
+size = 100      # percent, 50 to 200
+house_size = 100
+speed = 100
+activity = 55   # how often he walks on instead of resting
+still = false   # stays where he is
+screens = true  # walks on to the next screen
+on_top = true   # in front of other windows
+visits_home = true
+greets = true   # says hello at the start
+name = ""       # to whom
+focus_minutes = 25
+break_minutes = 5
+water_every = 0 # minutes; 0 is never
+rest_every = 0
+```
+
+He hides for games and fullscreen films. You can also give him another look with
+your own pictures: **Settings, Popups** has a prompt for each movement. Make the
+standing picture from a photo first, attach it to the others, and put the pictures into
+the folder that opens there. Rafiqi cuts each row of figures into a movement by himself.
+
+**[Step by step, with all the prompts](docs/own-look.md)** · **[الشرح بالعربي](docs/own-look.ar.md)**
+
+![Four steps: the standing picture, the movements, the folder, done](docs/pictures/look/steps-en.jpg)
 
 ## What goes online
 
@@ -326,12 +403,14 @@ files is sent.
 
 | Service | When | What it gets |
 |---|---|---|
-| GitHub | only with the setup file's copy: every hour, with "Look for updates" on | a request for the newest version |
+| GitHub | every hour, with "Look for updates" on | a request for the newest version |
 | Open-Meteo | in the Widgets tab, once you typed a place | that place |
 | Wallhaven, Picsum, Bing | in the Wallpapers tab, and once a day with "Daily" on | the section you look at |
 | LRCLIB | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
 | Google | only when you pick "Search the web for …" | the words you typed |
+| GitHub, Hugging Face | only when you press the download button in the voice commands settings | a request for Whisper and its model |
+| Aladhan | once a day, with prayer times on (off at first) | your city, country and calculation method |
 
 As with any website, these services see your internet address. The whole
 [privacy page](PRIVACY.md) is short, too.
@@ -340,13 +419,12 @@ As with any website, these services see your internet address. The whole
 
 A backup: **Settings, Data & about, Export** puts your settings, notes, tasks and
 reminders into one file, and **Restore** brings them back, on another PC too.
-PixelPerch then starts again. What you had before stays in `data\before-restore`.
+Rafiqi then starts again. What you had before stays in `data\before-restore`.
 Clipboard history, screen time and calendar links aren't in the file. Keep it
 safe: anyone who has it can read the notes in it.
 
-Everything is in the `data` folder next to `pixelperch.exe`. Unless you chose
-another folder, that is `%LOCALAPPDATA%\Programs\PixelPerch\data`. The copy from
-the Store has a folder of its own, which **Settings, Data & about** opens.
+Everything is in the `data` folder next to `rafiqi.exe`. Unless you chose
+another folder, that is `%LOCALAPPDATA%\Programs\Rafiqi\data`.
 
 | What | Where |
 |---|---|
@@ -362,9 +440,7 @@ the Store has a folder of its own, which **Settings, Data & about** opens.
 | How long each app was in front and in the background, for at most 14 days | `screentime.json` |
 
 Copies from password managers are encrypted, so only your Windows account can
-read them. You can also leave them out, in Settings. The copy from the Store
-leaves them out at first, and encrypts everything in this table except settings
-and pictures.
+read them. You can also leave them out, in Settings.
 
 **Screen time** never leaves your PC. It counts only names of apps and minutes,
 not what you do in them. "Background" is how long an app ran behind another one,
@@ -383,10 +459,10 @@ media controls. Browsers, Spotify and most players do.
 **"Set up" in the Notifications tab does nothing.** That was a fault of the
 portable copy up to 1.3.0. Update, then click **Set up** once more.
 
-**Does it work on Windows 10 or ARM?** Yes, since 1.4.0: see [Install](#install).
+**Does it work on Windows 10 or ARM?** Windows 10 yes, ARM by emulation: see [Install](#install).
 
 **Something is wrong.**
-[Open an issue](https://github.com/Rover1218/PixelPerch/issues) and say what
+[Open an issue](https://github.com/Thesnak/Rafiqi/issues) and say what
 you did, what happened, and your Windows version.
 
 ## Build it yourself
@@ -394,13 +470,13 @@ you did, what happened, and your Windows version.
 You need [Rust](https://rustup.rs) with the Visual Studio C++ build tools.
 
 ```powershell
-git clone https://github.com/Rover1218/PixelPerch
-cd PixelPerch
+git clone https://github.com/Thesnak/Rafiqi
+cd Rafiqi
 cargo test
 cargo build --release
 ```
 
-`target\release\pixelperch.exe` is the app. Renamed to `PixelPerch-Setup.exe`
+`target\release\rafiqi.exe` is the app. Renamed to `Rafiqi-Setup.exe`
 it is the setup. How the code is put together and how releases are made is in
 [CLAUDE.md](CLAUDE.md), for people as well as for coding agents.
 
@@ -408,7 +484,7 @@ it is the setup. How the code is put together and how releases are made is in
 
 Want to help? Thank you! Here is how it works:
 
-1. Pick an [open issue](https://github.com/Rover1218/PixelPerch/issues), or
+1. Pick an [open issue](https://github.com/Thesnak/Rafiqi/issues), or
    open one first if yours isn't there.
 2. Open a pull request that names it (`Fixes #123`). It gets checked, tested
    and merged if all is well.
@@ -421,5 +497,9 @@ Want to help? Thank you! Here is how it works:
 
 [MIT](LICENSE). The logos in `res/brands` belong to their owners and are only
 used to point to their services; see
-[res/brands/LICENSE.txt](res/brands/LICENSE.txt). PixelPerch has nothing to do
+[res/brands/LICENSE.txt](res/brands/LICENSE.txt). The mushaf font belongs to the
+King Fahd Glorious Quran Printing Complex and may be passed on free of charge, but not
+sold or changed ([its licence](res/fonts/LICENSE.txt)). Rafiqi is built on
+[PixelPerch](https://github.com/Rover1218/PixelPerch) (MIT, © Rover1218); their
+copyright notice stays in the licence. It has nothing to do
 with Microsoft, Apple or any of the services it links to.

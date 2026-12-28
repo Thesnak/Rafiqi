@@ -20,9 +20,10 @@ pub enum TrayCommand {
     Quit,
     /// Turn our taskbar off and give Windows' back.
     ShowWindowsTaskbar,
-    UsePixelPerchTaskbar,
+    UseRafiqiTaskbar,
     /// Put the fetched update in place.
     Update,
+    StopAdhan,
 }
 
 const ID_SETTINGS: u32 = 1;
@@ -31,7 +32,8 @@ const ID_RESTART: u32 = 3;
 const ID_QUIT: u32 = 4;
 const ID_SHOW_TASKBAR: u32 = 5;
 const ID_UPDATE: u32 = 6;
-const ID_USE_PIXELPERCH: u32 = 7;
+const ID_USE_RAFIQI: u32 = 7;
+const ID_STOP_ADHAN: u32 = 8;
 /// A separator line in `menu_items`.
 const SEPARATOR: u32 = 0;
 
@@ -44,7 +46,7 @@ pub fn menu_items(paused: bool, taskbar: bool, update: bool) -> Vec<(u32, &'stat
     if taskbar {
         items.push((ID_SHOW_TASKBAR, tr("Show Windows taskbar")));
     } else {
-        items.push((ID_USE_PIXELPERCH, tr("Use PixelPerch's taskbar")));
+        items.push((ID_USE_RAFIQI, tr("Use Rafiqi's taskbar")));
     }
     items.extend([(SEPARATOR, ""), (ID_RESTART, tr("Restart")), (ID_QUIT, tr("Quit"))]);
     items
@@ -95,7 +97,7 @@ impl Tray {
             if let Ok(inst) = GetModuleHandleW(None) {
                 nid.hIcon = LoadIconW(Some(inst.into()), PCWSTR(1 as _)).unwrap_or_default();
             }
-            let tip: Vec<u16> = "PixelPerch".encode_utf16().collect();
+            let tip: Vec<u16> = crate::BRAND.encode_utf16().collect();
             nid.szTip[..tip.len()].copy_from_slice(&tip);
             let _ = Shell_NotifyIconW(NIM_ADD, &nid);
         }
@@ -118,6 +120,10 @@ impl Tray {
         theme_menus(dark);
         unsafe {
             let menu = CreatePopupMenu().ok()?;
+            if crate::prayer::playing() {
+                let _ = AppendMenuW(menu, MF_STRING, ID_STOP_ADHAN as usize, w!("إيقاف الأذان"));
+                let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
+            }
             for (id, label) in menu_items(paused, taskbar, update) {
                 if id == SEPARATOR {
                     let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
@@ -146,8 +152,9 @@ impl Tray {
                 ID_RESTART => Some(TrayCommand::Restart),
                 ID_QUIT => Some(TrayCommand::Quit),
                 ID_SHOW_TASKBAR => Some(TrayCommand::ShowWindowsTaskbar),
-                ID_USE_PIXELPERCH => Some(TrayCommand::UsePixelPerchTaskbar),
+                ID_USE_RAFIQI => Some(TrayCommand::UseRafiqiTaskbar),
                 ID_UPDATE => Some(TrayCommand::Update),
+                ID_STOP_ADHAN => Some(TrayCommand::StopAdhan),
                 _ => None,
             }
         }
@@ -203,8 +210,8 @@ mod tests {
         for update in [true, false] {
             for enabled in [true, false] {
                 let entries = menu_items(false, enabled, update);
-                let actions: Vec<_> = entries.iter().filter(|(id, _)| matches!(*id, ID_SHOW_TASKBAR | ID_USE_PIXELPERCH)).copied().collect();
-                assert_eq!(actions, [if enabled { (ID_SHOW_TASKBAR, "Show Windows taskbar") } else { (ID_USE_PIXELPERCH, "Use PixelPerch's taskbar") }]);
+                let actions: Vec<_> = entries.iter().filter(|(id, _)| matches!(*id, ID_SHOW_TASKBAR | ID_USE_RAFIQI)).copied().collect();
+                assert_eq!(actions, [if enabled { (ID_SHOW_TASKBAR, "Show Windows taskbar") } else { (ID_USE_RAFIQI, "Use Rafiqi's taskbar") }]);
             }
         }
         assert!(menu_items(false, true, false).iter().any(|(_, s)| *s == "Show Windows taskbar"));

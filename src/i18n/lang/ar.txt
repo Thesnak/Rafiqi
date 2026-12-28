@@ -1,0 +1,847 @@
++{} background	+{} في الخلفية
++{} more	+{} أخرى
+0 min	٠ دقيقة
+1 event	حدث واحد
+7 days	٧ أيام
+A note before events	ملاحظة قبل الأحداث
+A thin strip at the end of the dock	شريط رفيع في آخر الدوك
+AI	الذكاء الاصطناعي
+AI apps on this PC, a website, or any program	تطبيقات الذكاء الاصطناعي على الجهاز، أو موقع، أو أي برنامج
+About this PC	حول هذا الكمبيوتر
+Accent colour	لون التمييز
+Accessibility	إمكانية الوصول
+Activation	التنشيط
+Add a reminder, e.g. Meeting 15:30	أضف تذكيرًا، مثل: كلم ماما ٦ المغرب
+Add a task, e.g. Pay rent friday	أضف مهمة، مثل: دفع الإيجار الجمعة
+Add a time, like 6pm or tomorrow	أضف وقتًا، مثل ٦ المغرب أو بكرة
+Add your own	أضف ما تريد
+Airplane mode	وضع الطيران
+All	الكل
+All apps	كل التطبيقات
+All day	طوال اليوم
+Allow it in Windows Settings › Privacy & security › Notifications	اسمح به من إعدادات Windows ‹ الخصوصية والأمان › الإشعارات
+Alt+Space	Alt+Space
+Alt+`	Alt+`
+Always	دائمًا
+Always show clock in fullscreen	أظهر الساعة دائمًا في وضع ملء الشاشة
+Animation speed	سرعة الحركة
+Anime	أنمي
+App	تطبيق
+Appearance	المظهر
+Apps listed in the Task Manager tab	التطبيقات المعروضة في تبويب مدير المهام
+Apps not kept	تطبيقات غير محفوظة
+Apps on each screen	تطبيقات كل شاشة
+Apps show up here once they play something.	تظهر التطبيقات هنا بمجرد أن تشغّل شيئًا.
+Apps, Windows settings and your files, by name	التطبيقات وإعدادات Windows وملفاتك، بالاسم
+Area	منطقة
+Assistants	المساعدون
+Auto	تلقائي
+Auto-hide	إخفاء تلقائي
+Automatic	تلقائي
+Background	الخلفية
+Backup	نسخة احتياطية
+Battery opens	البطارية تفتح
+Behaviour	السلوك
+Black	أسود
+Bluetooth	بلوتوث
+Bluetooth and devices	بلوتوث والأجهزة
+Bluetooth devices	أجهزة بلوتوث
+Bluetooth devices disconnecting	انقطاع أجهزة بلوتوث
+Bluetooth is off	البلوتوث متوقف
+Bottom	أسفل
+Brightness	السطوع
+Brightness can't be changed on this screen	لا يمكن تغيير سطوع هذه الشاشة
+Built-in screen	الشاشة المدمجة
+Busy	مشغول
+CPU	المعالج
+Calendar	التقويم
+Calm	هادئ
+Camera	الكاميرا
+Can't be read	تعذّرت القراءة
+Cancel	إلغاء
+Caps Lock	Caps Lock
+Cast	بث
+Centred	في الوسط
+Change	تغيير
+Changing…	جارٍ التغيير…
+Check for updates	التحقق من التحديثات
+Checking the link…	جارٍ فحص الرابط…
+Choose files	اختر ملفات
+City	المدينة
+Clear	مسح
+Clear all	مسح الكل
+Clear all?	مسح الكل؟
+Clear sky	سماء صافية
+Clear unpinned?	مسح غير المثبّت؟
+Clear?	مسح؟
+Click	نقرة
+Click one to show or hide it in the AI tab	انقر على أحدها لإظهاره أو إخفائه في تبويب الذكاء الاصطناعي
+Click to add	انقر للإضافة
+Clicking an item also pastes it where you were typing	النقر على عنصر يلصقه أيضًا حيث كنت تكتب
+Clipboard	الحافظة
+Clipboard history	سجل الحافظة
+Clipboard history, screenshots and wallpapers	سجل الحافظة ولقطات الشاشة والخلفيات
+Clipboard settings	إعدادات الحافظة
+Clock	الساعة
+Clock on the dock	الساعة على الدوك
+Clock size	حجم الساعة
+Clock while music plays	الساعة أثناء تشغيل الموسيقى
+Close	إغلاق
+Close after leaving	الإغلاق بعد المغادرة
+Close all windows	إغلاق كل النوافذ
+Close window	إغلاق النافذة
+Closed corners	زوايا الجزيرة المغلقة
+Closed height	ارتفاعها وهي مغلقة
+Closed width	عرضها وهي مغلقة
+Closing…	جارٍ الإغلاق…
+Cloudy	غائم
+Color filters	مرشحات الألوان
+Colors	الألوان
+Colours of the island	ألوان الجزيرة
+Connect	اتصال
+Connected	متصل
+Connected, secured	متصل، مؤمَّن
+Convert	تحويل
+Convert files	تحويل الملفات
+Converted	تم التحويل
+Copied, and kept in the Tools tab	تم النسخ، ومحفوظة في تبويب الأدوات
+Copy	نسخ
+Copy screenshots	نسخ لقطات الشاشة
+Copy text, links, pictures or files and they show up here	انسخ نصًا أو روابط أو صورًا أو ملفات وستظهر هنا
+Copy the ICS link, then press Paste link.	انسخ رابط ICS ثم اضغط «لصق الرابط».
+Copy the link, then press Paste link.	انسخ الرابط ثم اضغط «لصق الرابط».
+Copy “Secret address in iCal format”, then press Paste link.	انسخ «Secret address in iCal format» ثم اضغط «لصق الرابط».
+Couldn't be opened	تعذّر الفتح
+Couldn't keep a copy of your own wallpaper, so nothing was changed	تعذّر حفظ نسخة من خلفيتك، فلم يتغير شيء
+Couldn't save the picture	تعذّر حفظ الصورة
+Couldn't save the picture: {}	تعذّر حفظ الصورة: {}
+Counts an app's new notifications on its icon	يعدّ إشعارات التطبيق الجديدة على أيقونته
+Ctrl+Print Screen	Ctrl+Print Screen
+Ctrl+Shift+S	Ctrl+Shift+S
+Ctrl+Shift+Space	Ctrl+Shift+Space
+Ctrl+Space	Ctrl+Space
+DISK	القرص
+Daily	يوميًا
+Data & about	البيانات وحول البرنامج
+Data folder	مجلد البيانات
+Data usage	استخدام البيانات
+Date and time	التاريخ والوقت
+Date on the island's clock	التاريخ على ساعة الجزيرة
+Day and month	اليوم والشهر
+Default apps	التطبيقات الافتراضية
+Delete it?	حذفه؟
+Delete settings and history too	احذف الإعدادات والسجل أيضًا
+Desktop PCs only	أجهزة سطح المكتب فقط
+Device Manager	إدارة الأجهزة
+Disconnect	قطع الاتصال
+Disconnected	غير متصل
+Disk Management	إدارة الأقراص
+Display	العرض
+Down and up beside the icon, every second	التنزيل والرفع بجوار الأيقونة، كل ثانية
+Drag all	اسحب الكل
+Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	اسحب فوق منطقة، أو انقر على نافذة  ·  Enter يأخذ الشاشة كلها  ·  Esc
+Drive {}	القرص {}
+Drives	الأقراص
+Drizzle	رذاذ
+Drop files here	أفلت الملفات هنا
+Drop pictures, videos or documents here	أفلت صورًا أو فيديوهات أو مستندات هنا
+Duplicate	تكرار
+Dynamic Island and dock	الجزيرة الديناميكية والدوك
+Empty pill	كبسولة فارغة
+End	إنهاء
+End task	إنهاء المهمة
+Energy saver	توفير الطاقة
+Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter للفتح  ·  Ctrl+Enter لعرض المجلد  ·  Esc للإغلاق
+Environment variables	متغيرات البيئة
+Events from the calendars you use	أحداث التقاويم التي تستخدمها
+Every screen	كل الشاشات
+Export	تصدير
+Extend	توسيع
+Fetched from LRCLIB using only the song title and artist	تُجلب من LRCLIB باسم الأغنية والفنان فقط
+File shelf	رف الملفات
+Files	الملفات
+Find an app	ابحث عن تطبيق
+Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	ابحث عن «Calendar Subscription URL» (أو «Project calendar feed» للمشروع).
+Fit	ملاءمة
+Fitted to its apps, or along the whole edge like Windows' taskbar	بحجم تطبيقاته، أو بطول الحافة كلها
+Floating	عائم
+Floating shape only	للشكل العائم فقط
+Fog	ضباب
+Folder	مجلد
+Folder with 1 item	مجلد به عنصر واحد
+Folder with 10,000 items or more	مجلد به ١٠٬٠٠٠ عنصر أو أكثر
+Folder with {} items	مجلد به {} من العناصر
+Follow mouse	تتبع الماوس
+Fonts	الخطوط
+For the weather in the Widgets tab	للطقس في تبويب الأدوات المصغّرة
+Force end	إنهاء إجباري
+Forest	غابة
+Found 1 event in {} ✓	وُجد حدث واحد في {} ✓
+Found {} events in {} ✓	وُجد {} من الأحداث في {} ✓
+Frequent	الأكثر استخدامًا
+From the section you switch "Daily" on for in the Wallpapers tab	من القسم الذي تفعّل فيه «يوميًا» في تبويب الخلفيات
+From the top	من الأعلى
+Full over maximised windows	كامل فوق النوافذ المكبّرة
+Full width	بالعرض الكامل
+GPU	معالج الرسومات
+Game Mode	وضع الألعاب
+Games and videos get the whole screen	الألعاب والفيديوهات تأخذ الشاشة كاملة
+Gap from edge	المسافة من الحافة
+Gap from top	المسافة من الأعلى
+General	عام
+Get LibreOffice	احصل على LibreOffice
+Getting today's pictures…	جارٍ جلب صور اليوم…
+Ghibli	جيبلي
+GitHub couldn't be asked	تعذّر الاتصال بـ GitHub
+Glass	زجاجي
+Google Calendar, Outlook or Todoist, by their secret link	Google Calendar أو Outlook أو Todoist، برابطها السري
+Graphite	جرافيت
+Group Policy	سياسة المجموعة
+Hang from the edge like the notch, or float above it	معلّقة من الحافة كالنوتش، أو عائمة فوقها
+Hanging	معلّق
+Hanging joins the top edge like a laptop notch	المعلّق يلتصق بالحافة العليا كنوتش اللابتوب
+Heavy rain	مطر غزير
+Hidden	مخفي
+Hidden (password). Click to copy it again.	مخفي (كلمة سر). انقر لنسخه مرة أخرى.
+Hidden on screen and encrypted for your Windows account	مخفي على الشاشة ومشفّر لحسابك في Windows
+Hide in fullscreen	إخفاء في وضع ملء الشاشة
+Hide the dock	إخفاء الدوك
+Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	يخفي شريط مهام Windows أثناء تشغيله. انقر يمينًا على الدوك لإظهار شريط مهام Windows.
+Hold it down and drag	اضغط مطولًا واسحب
+Hover	عند المرور
+How fast the dock moves	سرعة حركة الدوك
+How large the app icons are	حجم أيقونات التطبيقات
+How long the pointer rests before it opens	مدة بقاء المؤشر قبل الفتح
+How long volume, caps lock… popups stay	مدة بقاء نوافذ الصوت وCaps Lock المنبثقة…
+How quickly the island opens and closes	سرعة فتح الجزيرة وإغلاقها
+How thick the dock is	سُمك الدوك
+How thick the line is over maximised windows	سُمك الخط فوق النوافذ المكبّرة
+IME mode	وضع IME
+Icon size	حجم الأيقونات
+Icon zoom	تكبير الأيقونات
+Icons grow under the pointer	تكبر الأيقونات تحت المؤشر
+Icons on a side dock	أيقونات الدوك الجانبي
+Images	الصور
+In Explorer and on the desktop; arrow keys go on, Space or Esc closes	في المستكشف وعلى سطح المكتب؛ الأسهم للتنقل، وSpace أو Esc للإغلاق
+In {} days	خلال {} من الأيام
+Install	تثبيت
+Install and restart	تثبيت وإعادة تشغيل
+Install update	تثبيت التحديث
+Installed apps	التطبيقات المثبّتة
+Installing. Windows asks for your permission for notifications…	جارٍ التثبيت. يطلب Windows إذنك للإشعارات…
+Installing…	جارٍ التثبيت…
+Into Word it needs Office or LibreOffice	التحويل إلى Word يحتاج Office أو LibreOffice
+Into another format	إلى صيغة أخرى
+Island	الجزيرة
+Island in the music's colour	الجزيرة بلون الموسيقى
+It couldn't be put in that folder: {}	تعذّر وضعه في ذلك المجلد: {}
+It couldn't be saved	تعذّر الحفظ
+It couldn't be started: {}	تعذّر التشغيل: {}
+It is in the AI tab already.	موجود بالفعل في تبويب الذكاء الاصطناعي.
+It is in {}	موجود في {}
+It starts with Windows, for this account only.	يبدأ مع Windows، لهذا الحساب فقط.
+It stays on your PC. Off in Settings, Tabs.	يبقى على جهازك. يُوقف من الإعدادات، التبويبات.
+Items to keep	عدد العناصر المحفوظة
+Its level; a click opens the volume, the wheel over it turns it	مستواه؛ النقر يفتح الصوت، وعجلة الماوس تغيّره
+Its settings and history are gone too.	تم حذف إعداداته وسجله أيضًا.
+Its settings are kept for the next time.	تُحفظ إعداداته للمرة القادمة.
+Keep on the shelf	احتفظ به على الرف
+Keep password copies	احتفظ بنسخ كلمات السر
+Keep pill	أبقِ الكبسولة
+Keep room for the island	اترك مكانًا للجزيرة
+Keep what you copy	احتفظ بما تنسخه
+Keeps the clock pill visible even when a fullscreen app is open	يُبقي كبسولة الساعة ظاهرة حتى مع تطبيق بملء الشاشة
+Kept in the Tools tab	محفوظة في تبويب الأدوات
+Keyboard language	لغة لوحة المفاتيح
+Language	اللغة
+Language and region	اللغة والمنطقة
+Last: {}	الأخير: {}
+Last: {} · {}	الأخير: {} · {}
+Left	يسار
+Length	الطول
+LibreOffice couldn't convert that file	تعذّر على LibreOffice تحويل الملف
+LibreOffice isn't there any more	لم يعد LibreOffice موجودًا
+LibreOffice took too long	استغرق LibreOffice وقتًا طويلًا
+Light	فاتح
+Line on Show desktop	خط عند «إظهار سطح المكتب»
+Links	الروابط
+Live captions	تسميات مباشرة
+Loading controls…	جارٍ تحميل عناصر التحكم…
+Local Security Policy	نهج الأمان المحلي
+Location	الموقع
+Lock screen	شاشة القفل
+Look for updates	البحث عن تحديثات
+Looking for apps on this PC…	جارٍ البحث عن التطبيقات على الجهاز…
+Looking outside…	جارٍ النظر للخارج…
+Looking…	جارٍ البحث…
+Looking… Windows may ask for your location first	جارٍ البحث… قد يطلب Windows موقعك أولًا
+Lower shows more of what is behind the island and the dock	القيمة الأقل تُظهر أكثر مما خلف الجزيرة والدوك
+Lyrics and colours while something plays	كلمات وألوان أثناء التشغيل
+Lyrics on closed island	كلمات الأغنية على الجزيرة المغلقة
+Magnifier	المكبّر
+Main screen	الشاشة الرئيسية
+Make it…	حوّله…
+Make them… (one PDF for all)	حوّلها… (ملف PDF واحد للكل)
+Maximised and snapped windows stop below it	تقف النوافذ المكبّرة والمرصوصة تحته
+Measuring…	جارٍ القياس…
+Memory	الذاكرة
+Microphone	الميكروفون
+Microphone in use	الميكروفون قيد الاستخدام
+Microphone is muted	الميكروفون مكتوم
+Microphone mute	كتم الميكروفون
+Microphone on the dock	الميكروفون على الدوك
+Minimal	بسيط
+Mirror Windows notifications in the island	اعرض إشعارات Windows في الجزيرة
+Mobile hotspot	نقطة اتصال الهاتف
+Mobile hotspot isn't available on this connection	نقطة الاتصال غير متاحة على هذا الاتصال
+Mono	أحادي
+Mono audio	صوت أحادي
+More Bluetooth settings	المزيد من إعدادات بلوتوث
+More Wi-Fi settings	المزيد من إعدادات Wi-Fi
+More accessibility settings	المزيد من إعدادات الوصول
+More apps	تطبيقات أكثر
+More display settings	المزيد من إعدادات العرض
+More files	ملفات أخرى
+Mostly clear	صافٍ غالبًا
+Mouse	الماوس
+Move	نقل
+Multitasking	تعدد المهام
+Music	الموسيقى
+Muted	مكتوم
+Muted apps	التطبيقات المكتومة
+NET	الشبكة
+NPU	NPU
+Narrator	الراوي
+Nature	طبيعة
+Nearby sharing	المشاركة القريبة
+Needs Office or LibreOffice (free)	يحتاج Office أو LibreOffice (مجاني)
+Needs a password: opening Windows' Wi-Fi list	يحتاج كلمة سر: جارٍ فتح قائمة Wi-Fi في Windows
+Network and internet	الشبكة والإنترنت
+Network connections	اتصالات الشبكة
+Network on the dock	الشبكة على الدوك
+Network speed always shown	سرعة الشبكة ظاهرة دائمًا
+Never	أبدًا
+New note	ملاحظة جديدة
+New notifications drop down from the island	الإشعارات الجديدة تنزل من الجزيرة
+New notifications from your apps show up here	تظهر هنا إشعارات تطبيقاتك الجديدة
+New wallpaper every day	خلفية جديدة كل يوم
+Next to the original, which is unchanged	بجوار الأصل، وهو لم يتغير
+Next: {}	التالي: {}
+Night light	الإضاءة الليلية
+Night light can't be changed on this Windows build	لا يمكن تغيير الإضاءة الليلية في إصدار Windows هذا
+No AI apps found on this PC.	لا توجد تطبيقات ذكاء اصطناعي على هذا الجهاز.
+No Wi-Fi adapter	لا يوجد محوّل Wi-Fi
+No app is playing sound	لا يوجد تطبيق يشغّل صوتًا
+No app matches	لا يوجد تطبيق مطابق
+No lyrics for this track	لا توجد كلمات لهذا المقطع
+No matches	لا توجد نتائج
+No more fit	لا مكان للمزيد
+No networks found	لم يُعثر على شبكات
+No output device	لا يوجد جهاز إخراج
+No paired devices	لا توجد أجهزة مقترنة
+No place by that name	لا يوجد مكان بهذا الاسم
+No screenshot	لا توجد لقطة شاشة
+No sound device	لا يوجد جهاز صوت
+No wireless displays found	لم يُعثر على شاشات لاسلكية
+None. Use the bell-off button on a notification to mute its app.	لا شيء. استخدم زر الجرس على أي إشعار لكتم تطبيقه.
+None. Use the button on a clipboard item to skip its app.	لا شيء. استخدم الزر على عنصر في الحافظة لتخطي تطبيقه.
+Normal	عادي
+Not all converted	لم يتم تحويل الكل
+Not available	غير متاح
+Not connected	غير متصل
+Not converted	لم يتم التحويل
+Not converted: {}	لم يتم التحويل: {}
+Not converted: {} and {} more	لم يتم التحويل: {} و{} غيرها
+Not read yet	لم يُقرأ بعد
+Not saved. Rafiqi can't write to its folder: {}	لم يُحفظ. لا يستطيع رفيقي الكتابة في مجلده: {}
+Not saved. There is a mistake in config.toml.	لم يُحفظ. يوجد خطأ في config.toml.
+Not set up	لم يُضبط بعد
+Not supported on this Windows build	غير مدعوم في إصدار Windows هذا
+Not there now	غير موجود الآن
+Notch	النوتش
+Notes	الملاحظات
+Nothing came out of that file	لم ينتج شيء من هذا الملف
+Nothing copied yet	لم تنسخ شيئًا بعد
+Nothing counted here yet	لم يُحسب شيء هنا بعد
+Nothing on this day	لا شيء في هذا اليوم
+Nothing playing	لا شيء قيد التشغيل
+Nothing to do	لا شيء لفعله
+Notification access is off	الوصول للإشعارات متوقف
+Notifications	الإشعارات
+Notifications aren't set up: {}. You can do it later in the Notifications tab.	لم تُضبط الإشعارات: {}. يمكنك ضبطها لاحقًا من تبويب الإشعارات.
+Notifications couldn't be set up: {}	تعذّر ضبط الإشعارات: {}
+Notifications in the island	الإشعارات في الجزيرة
+Notifications need your permission	الإشعارات تحتاج إذنك
+Notifications: not set up yet: see the Notifications tab	الإشعارات: لم تُضبط بعد: راجع تبويب الإشعارات
+Notifications: set up	الإشعارات: مضبوطة
+Ocean	محيط
+Of the words in the island, the dock and Settings	للنصوص في الجزيرة والدوك والإعدادات
+Off	متوقف
+Off: nothing is counted. It never leaves your PC.	متوقف: لا يُحسب شيء. لا يغادر جهازك أبدًا.
+Off: the Windows key still opens Start	متوقف: مفتاح Windows ما زال يفتح ابدأ
+Office couldn't be started	تعذّر تشغيل Office
+Office couldn't convert that file	تعذّر على Office تحويل الملف
+Office took too long	استغرق Office وقتًا طويلًا
+On	يعمل
+On GitHub, every hour; they are installed when you say so	من GitHub كل ساعة؛ ولا تُثبَّت إلا بموافقتك
+On the closed island, between the cover and the bars	على الجزيرة المغلقة، بين الغلاف والأعمدة
+On the island, 10 minutes before each one starts	على الجزيرة، قبل بدء كل حدث بـ١٠ دقائق
+On the left, under “Settings for my calendars”, pick a calendar.	على اليسار، تحت «Settings for my calendars»، اختر تقويمًا.
+One moment	لحظة واحدة
+Only icons on the buttons	أيقونات فقط على الأزرار
+Only open apps	التطبيقات المفتوحة فقط
+Only read: Rafiqi never changes your calendar.	للقراءة فقط: رفيقي لا يغيّر تقويمك أبدًا.
+Only that screen's	الخاصة بتلك الشاشة فقط
+Opacity	العتامة
+Open	فتح
+Open Google Calendar's settings with the button below.	افتح إعدادات Google Calendar بالزر أدناه.
+Open Outlook's shared calendar settings with the button below.	افتح إعدادات التقويم المشترك في Outlook بالزر أدناه.
+Open Rafiqi when you sign in	افتح رفيقي عند تسجيل الدخول
+Open Todoist's integration settings with the button below.	افتح إعدادات التكامل في Todoist بالزر أدناه.
+Open after hovering	الفتح بعد مرور المؤشر
+Open config file	فتح ملف الإعدادات
+Open corners	زوايا الجزيرة المفتوحة
+Open data folder	فتح مجلد البيانات
+Open height	ارتفاعها وهي مفتوحة
+Open island	فتح الجزيرة
+Open island key	مفتاح فتح الجزيرة
+Open network	فتح الشبكة
+Open width	عرضها وهي مفتوحة
+Open {}	فتح {}
+Opens Windows' search	يفتح بحث Windows
+Opens or closes the island from any app	يفتح الجزيرة أو يغلقها من أي تطبيق
+Opens the Search tab from any app	يفتح تبويب البحث من أي تطبيق
+Or copy a website's link or a program's path, then press Paste link.	أو انسخ رابط موقع أو مسار برنامج ثم اضغط «لصق الرابط».
+Other screen	الشاشة الأخرى
+Over maximised windows	فوق النوافذ المكبّرة
+PC screen only	شاشة الكمبيوتر فقط
+Paired	مقترن
+Partly cloudy	غائم جزئيًا
+Paste link	لصق الرابط
+Paste on click	اللصق عند النقر
+Pause notch	إيقاف النوتش مؤقتًا
+Paused	متوقف مؤقتًا
+Permission wasn't given	لم يُمنح الإذن
+Photos	الصور
+Pick an area or a window, from any app	اختر منطقة أو نافذة، من أي تطبيق
+Pin to taskbar	تثبيت على شريط المهام
+Pinned	مثبّت
+Pinned items are always kept	العناصر المثبّتة تُحفظ دائمًا
+Rafiqi Settings	إعدادات رفيقي
+Rafiqi Setup	تثبيت رفيقي
+Rafiqi is removed	تمت إزالة رفيقي
+Rafiqi is running	رفيقي يعمل
+Rafiqi is still in use: {}	ما زال رفيقي قيد الاستخدام: {}
+Rafiqi is still running and couldn't be closed: {}	ما زال رفيقي يعمل وتعذّر إغلاقه: {}
+Rafiqi isn't in that folder any more	لم يعد رفيقي في ذلك المجلد
+Rafiqi needs Windows 11, or Windows 10 version 2004 or later.	يحتاج رفيقي إلى Windows 11، أو Windows 10 إصدار 2004 أو أحدث.
+Rafiqi's controls on the island, or Windows' quick settings	أزرار تحكم رفيقي على الجزيرة، أو الإعدادات السريعة في Windows
+Rafiqi's own dock	دوك رفيقي الخاص
+Player doesn't report progress	المشغّل لا يبلّغ عن التقدم
+Player to follow	المشغّل المتابَع
+Point at the closed island, or click it	مرّر على الجزيرة المغلقة، أو انقر عليها
+Pop up when Windows' banners are off	تظهر عندما تكون إشعارات Windows المنبثقة متوقفة
+Popup time	مدة النافذة المنبثقة
+Popups	النوافذ المنبثقة
+Power and battery	الطاقة والبطارية
+Power plans	خطط الطاقة
+Press Enter to save	اضغط Enter للحفظ
+Preview files with Space	معاينة الملفات بمفتاح Space
+Printers and scanners	الطابعات والماسحات
+Privacy and security	الخصوصية والأمان
+Programs and Features	البرامج والميزات
+Project	عرض
+Project page	صفحة المشروع
+Push the pointer against the edge to bring the dock back	ادفع المؤشر نحو الحافة لإرجاع الدوك
+Quick	سريع
+Quick Controls	التحكم السريع
+Quick settings	الإعدادات السريعة
+Quick settings button	زر الإعدادات السريعة
+Quit	خروج
+RAM	RAM
+Rain	مطر
+Ready to paste; each one is saved in your Screenshots folder too	جاهزة للصق؛ وتُحفظ كل واحدة في مجلد لقطات الشاشة أيضًا
+Recent	الأخيرة
+Recovery	الاسترداد
+Reminder	تذكير
+Remote Desktop	سطح المكتب البعيد
+Remove	إزالة
+Remove Rafiqi	إزالة رفيقي
+Remove Rafiqi from this PC?	إزالة رفيقي من هذا الكمبيوتر؟
+Removing. Windows may ask for your permission…	جارٍ الإزالة. قد يطلب Windows إذنك…
+Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	ضع المؤشر على الجزيرة أعلى الشاشة لفتحها. يبدأ مع Windows؛ وهذا وكل شيء آخر في إعداداته.
+Restart	إعادة التشغيل
+Restore	استعادة
+Restore and restart	استعادة وإعادة تشغيل
+Right	يمين
+Rose	وردي
+Same as Windows	مثل Windows
+Saved as {}	حُفظ باسم {}
+Saved just now	حُفظ للتو
+Saved {} ago	حُفظ منذ {}
+Saved. Anyone who has the file can read the notes in it.	تم الحفظ. أي شخص لديه الملف يمكنه قراءة الملاحظات فيه.
+Say Yes when Windows asks	قل «نعم» عندما يسألك Windows
+Screen	الشاشة
+Screen time	وقت الشاشة
+Screen {}	الشاشة {}
+Screens	الشاشات
+Screenshot	لقطة شاشة
+Screenshot key	مفتاح لقطة الشاشة
+Screenshot taken	تم أخذ لقطة الشاشة
+Scroll over the dock to turn the volume	مرّر العجلة فوق الدوك لتغيير الصوت
+Search	بحث
+Search key	مفتاح البحث
+Search on the dock	البحث على الدوك
+Search the web for “{}”	ابحث في الويب عن «{}»
+Second screen only	الشاشة الثانية فقط
+Secured	مؤمَّن
+Set up	إعداد
+Setting up	جارٍ الإعداد
+Settings	الإعدادات
+Settings and clipboard history live here	الإعدادات وسجل الحافظة هنا
+Settings error	خطأ في الإعدادات
+Settings, notes, tasks and reminders in one file	الإعدادات والملاحظات والمهام والتذكيرات في ملف واحد
+Shape	الشكل
+Show Windows taskbar	إظهار شريط مهام Windows
+Show Windows' taskbar	أظهر شريط مهام Windows
+Show desktop	إظهار سطح المكتب
+Show hidden icons	إظهار الأيقونات المخفية
+Show it	إظهاره
+Show notch	إظهار النوتش
+Show notifications	إظهار الإشعارات
+Show the current line on the closed island while playing	إظهار السطر الحالي على الجزيرة المغلقة أثناء التشغيل
+Show tray icon	إظهار أيقونة العلبة
+Showers	زخات مطر
+Shown beside the time; Windows means your short date	يظهر بجوار الوقت؛ «Windows» يعني تاريخك المختصر
+Shown when you have more than one; a click switches	تظهر عند وجود أكثر من واحد؛ النقر للتبديل
+Shows when it's muted or in use; a click opens its settings	يظهر عند الكتم أو الاستخدام؛ النقر يفتح إعداداته
+Shrink to a thin line so it never covers tabs	تصغر لخط رفيع حتى لا تغطي التبويبات
+Side	الجانب
+Sign-in options	خيارات تسجيل الدخول
+Size	الحجم
+Snow	ثلج
+Solid when closed	صلبة وهي مغلقة
+Some files are still in use: {}	بعض الملفات ما زالت قيد الاستخدام: {}
+Song title on the closed island	عنوان الأغنية على الجزيرة المغلقة
+Sound	الصوت
+Sound devices	أجهزة الصوت
+Sound on the dock	الصوت على الدوك
+Sound output	إخراج الصوت
+Space	الفضاء
+Space between an island dock and the screen edge	المسافة بين دوك الجزيرة وحافة الشاشة
+Speakers	السماعات
+Start	ابدأ
+Start at the top and add below, or centred along the side	ابدأ من الأعلى وأضف تحته، أو وسّطه بطول الجانب
+Start button	زر ابدأ
+Start on the dock	«ابدأ» على الدوك
+Start settings	إعدادات ابدأ
+Start with Windows	البدء مع Windows
+Startup apps	تطبيقات بدء التشغيل
+Startup, updates and where the island shows	بدء التشغيل والتحديثات ومكان ظهور الجزيرة
+Sticky keys	المفاتيح الثابتة
+Sticky keys aren't available	المفاتيح الثابتة غير متاحة
+Stopped; the rest wasn't converted	توقف؛ ولم يُحوَّل الباقي
+Storage	التخزين
+Sunset	غروب
+Based on PixelPerch	مبني على PixelPerch
+Synced lyrics	كلمات متزامنة
+System properties	خصائص النظام
+Tabs	التبويبات
+Task Manager	مدير المهام
+Task Manager order	ترتيب مدير المهام
+Task Manager rows	صفوف مدير المهام
+Taskbar	شريط المهام
+Taskbar settings	إعدادات شريط المهام
+Tasks	المهام
+Temperature	الحرارة
+Text	النص
+Text size	حجم النص
+That PDF can't be read	تعذّرت قراءة ملف PDF
+That calendar is here already.	هذا التقويم موجود بالفعل.
+That device can only be connected from Windows' Bluetooth settings	لا يمكن توصيل هذا الجهاز إلا من إعدادات بلوتوث في Windows
+That didn't work	لم ينجح ذلك
+That file can't be read	تعذّرت قراءة الملف
+That file has a password	الملف محمي بكلمة سر
+That file has no name	الملف بلا اسم
+That folder can't be written to	لا يمكن الكتابة في هذا المجلد
+That isn't a calendar link: copy the link first, then press Paste link.	هذا ليس رابط تقويم: انسخ الرابط أولًا ثم اضغط «لصق الرابط».
+That kind of file can't be converted	لا يمكن تحويل هذا النوع من الملفات
+That link gives a web page, not a calendar: copy the secret (iCal) address.	الرابط يعطي صفحة ويب لا تقويمًا: انسخ العنوان السري (iCal).
+That picture couldn't be written	تعذّرت كتابة الصورة
+That time is over	انتهى ذلك الوقت
+The AI tab is full: hide one to add another.	تبويب الذكاء الاصطناعي ممتلئ: أخفِ واحدًا لإضافة آخر.
+The Windows logo in your accent colour, or in Windows' blue	شعار Windows بلون التمييز، أو بأزرق Windows
+The backup couldn't be restored. Nothing was changed.	تعذّرت استعادة النسخة الاحتياطية. لم يتغير شيء.
+The backup couldn't be saved.	تعذّر حفظ النسخة الاحتياطية.
+The clipboard has no link or program path.	لا يوجد في الحافظة رابط أو مسار برنامج.
+The closed island stays a thin line; hover it to see the music	الجزيرة المغلقة تبقى خطًا رفيعًا؛ مرّر عليها لرؤية الموسيقى
+The dock sits in the middle of this edge	يقع الدوك في منتصف هذه الحافة
+The last ones show here	تظهر آخر العناصر هنا
+The link didn't answer: check the internet connection, or copy it again.	لم يستجب الرابط: تأكد من الإنترنت أو انسخه مرة أخرى.
+The notch already shows the time when nothing is playing	النوتش يعرض الوقت بالفعل عندما لا يعمل شيء
+The one playing	الذي يعمل الآن
+The picture service didn't answer	لم تستجب خدمة الصور
+The shelf is full	الرف ممتلئ
+The update couldn't be put in place. Nothing has changed.	تعذّر وضع التحديث. لم يتغير شيء.
+The update is being fetched again	جارٍ جلب التحديث مرة أخرى
+The weather service didn't answer	لم تستجب خدمة الطقس
+The window couldn't be opened.	تعذّر فتح النافذة.
+Their copies stay out of the history	نسخها لا تدخل السجل
+Theme	السمة
+Theme, shape and size of the island	سمة الجزيرة وشكلها وحجمها
+Themes	السمات
+Themes without an accent of their own use it, and follow when it changes	السمات التي بلا لون خاص تستخدمه، وتتبعه عند تغيّره
+Then go to another folder or app and drag them out again	ثم اذهب لمجلد أو تطبيق آخر واسحبها منه
+There is no room for the pictures	لا توجد مساحة للصور
+There is no room to work in	لا توجد مساحة للعمل
+There is no update	لا يوجد تحديث
+There is no wallpaper of your own to go back to	لا توجد خلفية خاصة بك للرجوع إليها
+These never pop up	هذه لا تظهر أبدًا
+Thin line	خط رفيع
+Thin line thickness	سُمك الخط الرفيع
+Thin line while music plays	خط رفيع أثناء تشغيل الموسيقى
+This file can't be made into that format	لا يمكن تحويل الملف إلى هذه الصيغة
+This file can't be read: {}	تعذّرت قراءة الملف: {}
+This file couldn't be converted	تعذّر تحويل الملف
+This file isn't whole ({} names)	هذا الملف غير مكتمل (أسماء {})
+This is Rafiqi {}	هذا رفيقي {}
+This is no Rafiqi backup, or it is damaged.	هذه ليست نسخة احتياطية لرفيقي، أو أنها تالفة.
+This is the newest	هذا أحدث إصدار
+This needs Microsoft Office or LibreOffice	هذا يحتاج Microsoft Office أو LibreOffice
+This replaces your settings, notes, tasks and reminders.	سيستبدل هذا إعداداتك وملاحظاتك ومهامك وتذكيراتك.
+Thunderstorm	عاصفة رعدية
+Time's up	انتهى الوقت
+Timer	المؤقّت
+To drag out again anywhere	لسحبه مرة أخرى في أي مكان
+To {}  ·  {}%	إلى {}  ·  {}%
+Today	اليوم
+Today {} to {}	اليوم من {} إلى {}
+Today's	خلفيات اليوم
+Todo	قائمة المهام
+Tomorrow	غدًا
+Tools	الأدوات
+Top	أعلى
+Touchpad	لوحة اللمس
+Town or city	المدينة أو البلدة
+Tray icons	أيقونات العلبة
+Troubleshoot	استكشاف الأخطاء
+Try again	حاول مرة أخرى
+Try another word, or another tab	جرّب كلمة أخرى أو تبويبًا آخر
+Turn auto-hide off	إيقاف الإخفاء التلقائي
+Turn auto-hide on	تشغيل الإخفاء التلقائي
+Turn off an app's banners in Windows to see it only here	أوقف إشعارات التطبيق المنبثقة في Windows لتراها هنا فقط
+Turn on location for desktop apps to see networks	فعّل الموقع لتطبيقات سطح المكتب لرؤية الشبكات
+Turn on the color filter shortcut in Settings once	فعّل اختصار مرشح الألوان من الإعدادات مرة واحدة
+Type your town to see it here	اكتب مدينتك لتظهر هنا
+Typing	الكتابة
+Under the record: the apps' icons, without their names	تحت التسجيل: أيقونات التطبيقات بدون أسمائها
+Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	تحت «Publish a calendar» اختر تقويمًا و«Can view all details» ثم Publish.
+Unknown title	عنوان غير معروف
+Unpin from taskbar	إلغاء التثبيت من شريط المهام
+Unread badges	شارات غير المقروء
+Until {}	حتى {}
+Untitled window	نافذة بلا عنوان
+Up to 8 calendars can be followed.	يمكن متابعة ٨ تقاويم كحد أقصى.
+Update	تحديث
+Update ready	التحديث جاهز
+Updated	تم التحديث
+Updates	التحديثات
+Updates come from the Microsoft Store	التحديثات تأتي من Microsoft Store
+Use Rafiqi's taskbar	استخدم شريط مهام رفيقي
+VPN	VPN
+Version {}	الإصدار {}
+Violet	بنفسجي
+Voice access	الوصول الصوتي
+Volume	مستوى الصوت
+Volume mixer	خالط الصوت
+Volume per app	صوت كل تطبيق
+Volume with the wheel	الصوت بعجلة الماوس
+Volume, Wi-Fi and more in one click	الصوت وWi-Fi وغيرها بنقرة واحدة
+Wait for this one first	انتظر هذا أولًا
+Wallpaper	الخلفية
+Wallpapers	الخلفيات
+Weather	الطقس
+Website	موقع ويب
+Weekday	يوم الأسبوع
+What drops down from the island	ما ينزل من الجزيرة
+What the closed island shows	ما تعرضه الجزيرة المغلقة
+What you copy, kept for later	ما تنسخه، محفوظ لوقت لاحق
+Whatever you start shows up here	كل ما تشغّله يظهر هنا
+When a network connects or disconnects	عند اتصال شبكة أو انقطاعها
+When nothing is playing	عندما لا يعمل شيء
+When several apps have music, the island shows this one	عند تشغيل عدة تطبيقات للموسيقى، تعرض الجزيرة هذا
+Where Rafiqi goes	أين يوضع رفيقي
+Where things are kept, and the version	أماكن الحفظ، والإصدار
+Whether a Chinese, Japanese or Korean keyboard types its own letters or English	هل تكتب لوحة المفاتيح الصينية أو اليابانية أو الكورية بحروفها أم بالإنجليزية
+Which assistants the AI tab shows	المساعدون الظاهرون في تبويب الذكاء الاصطناعي
+Which monitor shows the island	الشاشة التي تظهر عليها الجزيرة
+Which one?	أيهما تقصد؟
+Which tabs the open island has, and their keys	تبويبات الجزيرة المفتوحة ومفاتيحها
+While something plays	أثناء تشغيل شيء
+Wi-Fi	Wi-Fi
+Wi-Fi is off	شبكة Wi-Fi متوقفة
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi أو كابل؛ النقر يعرض السرعة
+Wider while music plays, with the title and artist beside the cover	أعرض أثناء الموسيقى، مع العنوان والفنان بجوار الغلاف
+Widgets	الأدوات المصغّرة
+Windows	Windows
+Windows Security	أمن Windows
+Windows Update	Windows Update
+Windows accent colour	لون التمييز في Windows
+Windows asks for your permission once	يطلب Windows إذنك مرة واحدة
+Windows asks once; Rafiqi then restarts	يسألك Windows مرة واحدة؛ ثم يعيد رفيقي التشغيل
+Windows behind don't show through; music colours still do	لا تظهر النوافذ من خلفها؛ وتبقى ألوان الموسيقى
+Windows blue	أزرق Windows
+Windows can't read that picture	لا يستطيع Windows قراءة الصورة
+Windows couldn't join {}	تعذّر على Windows الانضمام إلى {}
+Windows couldn't list Wi-Fi networks	تعذّر على Windows عرض شبكات Wi-Fi
+Windows couldn't switch the display mode	تعذّر على Windows تغيير وضع العرض
+Windows didn't allow it just now	لم يسمح Windows بذلك الآن
+Windows didn't change the mobile hotspot	لم يغيّر Windows نقطة اتصال الهاتف
+Windows didn't take the certificate	لم يقبل Windows الشهادة
+Windows didn't take the picture	لم يقبل Windows الصورة
+Windows didn't turn {} on	لم يشغّل Windows {}
+Windows features	ميزات Windows
+Windows go under the dock	تمر النوافذ تحت الدوك
+Windows has no support for this file's format	لا يدعم Windows صيغة هذا الملف
+Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	لم يعثر Windows على أجهزة بلوتوث. إذا ظلت صفحة البلوتوث فيه تبحث أيضًا، يمكن لـ Windows استكشاف المشكلة.
+Windows kept {} on	أبقى Windows {} يعمل
+Windows notifications in the island	إشعارات Windows في الجزيرة
+Windows refused the change	رفض Windows التغيير
+Windows refused the change ({})	رفض Windows التغيير ({})
+Windows tool	أداة Windows
+Windows' folder wasn't found	لم يُعثر على مجلد Windows
+Windows' picture support is missing	دعم الصور في Windows مفقود
+Windows' search isn't running, so files are left out	بحث Windows لا يعمل، فلن تظهر الملفات
+Wired	سلكي
+With Auto-hide off: maximised windows fill the screen	مع إيقاف الإخفاء التلقائي: النوافذ المكبّرة تملأ الشاشة
+With Auto-hide on	مع تشغيل الإخفاء التلقائي
+With more than one screen	مع أكثر من شاشة
+Without it, right-click the island for Settings and Quit	بدونها، انقر يمينًا على الجزيرة للإعدادات والخروج
+Without it, the strip lights up only under the pointer	بدونه، يضيء الشريط تحت المؤشر فقط
+Working on it…	جارٍ العمل…
+Write something down…	اكتب شيئًا…
+W{}	أسبوع {}
+Yesterday	أمس
+You're all caught up	اطّلعت على كل شيء
+Your calendars	تقاويمك
+Your info	معلوماتك
+Your {} minute timer	مؤقّت الـ{} دقيقة
+Yours	خاصتك
+admin	مسؤول
+min	دقيقة
+not on this PC yet	ليس على هذا الجهاز بعد
+now	الآن
+permission wasn't given	لم يُمنح الإذن
+there is no app to update	لا يوجد تطبيق لتحديثه
+under 1 min	أقل من دقيقة
+{} PDFs	{} ملفات PDF
+{} a day	{} يوميًا
+{} bytes	{} بايت
+{} days ago	منذ {} أيام
+{} documents	{} مستندات
+{} done	{} مكتملة
+{} events	{} أحداث
+{} files saved	حُفظ {} من الملفات
+{} free	{} متاح
+{} h	{} س
+{} h {} min	{} س {} د
+{} is out of range	{} خارج النطاق
+{} is ready	{} جاهز
+{} is taken by another app. Pick other keys in Settings.	{} يستخدمه تطبيق آخر. اختر مفاتيح أخرى من الإعدادات.
+{} min	{} د
+{} more, scroll here	{} أخرى، مرّر هنا
+{} on the shelf	{} على الرف
+{} pictures	{} صور
+{} presentations	{} عروض تقديمية
+{} sound files	{} ملفات صوت
+{} spreadsheets	{} جداول بيانات
+{} videos	{} فيديوهات
+{} — {} windows	{} — {} نوافذ
+{}, feels like {}	{}، الإحساس {}
+{}: open the island and click Update	{}: افتح الجزيرة وانقر «تحديث»
+{}d	{}ي
+{}h	{}س
+{}m	{}د
+Prayer times and azkar	مواقيت الصلاة والأذكار
+Set your city and country in config.toml	اكتب مدينتك ودولتك في config.toml
+Rafiqi	رفيقي
+He comes down under the island with prayers and reminders	ينزل تحت الجزيرة مع الصلاة والتذكيرات
+Azkar and Quran	الأذكار والقرآن
+Verses and azkar	آيات وأذكار
+One comes down every few minutes	تنزل واحدة كل بضع دقائق
+Prayer	الصلاة
+Midnight	منتصف الليل
+Neon	نيون
+Emerald	زمردي
+Gold	ذهبي
+Crimson	قرمزي
+Coffee	قهوة
+Sakura	ساكورا
+Sky	سماوي
+Sand	رملي
+CPU on the dock	المعالج على الدوك
+Processor and memory in use, every two seconds	استخدام المعالج والذاكرة، كل ثانيتين
+Next prayer on the dock	الصلاة القادمة على الدوك
+Its name and how long is left	اسمها والوقت المتبقي
+Timer on the dock	المؤقّت على الدوك
+What is left of the Widgets tab's timer	ما تبقّى من مؤقّت تبويب الأدوات المصغّرة
+Convert with Ctrl+drag	التحويل بـ Ctrl+السحب
+Drop files on a format; Tab shows tools: ZIP, smaller pictures, GIF	أفلت الملفات على صيغة؛ وTab يعرض الأدوات: ZIP وصور أصغر وGIF
+Half size	نصف الأبعاد
+Smaller file	ملف أصغر
+Black and white	أبيض وأسود
+No photo details	بلا بيانات الصورة
+That picture can't be made smaller	تعذّر تصغير هذه الصورة
+That file holds several pictures	هذا الملف يحتوي على عدة صور
+{} files	{} ملفات
+{}  ·  {}%	{}  ·  {}%
+That film is too long for a GIF (one minute at most)	هذا الفيديو أطول من أن يصير GIF (دقيقة واحدة على الأكثر)
+Tab	Tab
+Crop and size	قص ومقاس
+One PDF	ملف PDF واحد
+Page by page	كل صفحة وحدها
+Choose pages	اختيار صفحات
+That PDF is protected against changes	هذا الـ PDF محمي من التعديل
+That PDF can't be taken apart	تعذّر تقسيم هذا الـ PDF
+That PDF has only one page	هذا الـ PDF صفحة واحدة فقط
+That file doesn't have those pages	هذه الصفحات غير موجودة في الملف
+Save a copy	حفظ نسخة
+Which pages go into the new file?	أي صفحات تدخل في الملف الجديد؟
+{} of {} pages	الصفحات: {} من {}
+It has {} pages. For example: 1-3, 5	عدد الصفحات: {}. مثال: 1-3, 5
+The same for all of them	نفس الإعداد لها كلها
+Quality	الجودة
+Rafiqi on the desktop	رفيقي على سطح المكتب
+He walks along the bottom of the screen; right-click him for more	يمشي أسفل الشاشة؛ انقر عليه بالزر الأيمن للمزيد
+Rafiqi's house	بيت رفيقي
+A small house on the desktop; drag it where you like	بيت صغير على سطح المكتب؛ اسحبه حيث تشاء
+Rafiqi's size	حجم رفيقي
+Rafiqi's walking speed	سرعة مشي رفيقي
+End the focus session	إنهاء جلسة التركيز
+Walk around	تجوّل
+Stay here	ابقَ هنا
+Come out	اخرج
+Go home	اذهب إلى البيت
+Leave the desktop	اترك سطح المكتب
+Size of the house	حجم البيت
+How much he walks	مقدار مشيه
+Walk on all screens	المشي على كل الشاشات
+In front of other windows	أمام النوافذ الأخرى
+Go home by himself	يذهب إلى البيت وحده
+Now and then, and to bed at night	من حين لآخر، وللنوم ليلًا
+Say hello at the start	التحية عند التشغيل
+Your name goes into config.toml	اكتب اسمك في config.toml
+Focus session	جلسة التركيز
+Minutes	بالدقائق
+Break after it	الاستراحة بعدها
+Remind me to drink	ذكّرني بشرب الماء
+Every so many minutes; 0 is off	كل كم دقيقة؛ 0 يعني إيقاف
+Remind me to rest my eyes	ذكّرني بإراحة عينيّ
+Start a focus session	ابدأ جلسة تركيز
+Remind me of the prayer in 5 minutes	ذكّرني بالصلاة بعد 5 دقائق
+Wave	سلّم
+Cheer	احتفل
+Reminders on again	أعد التذكيرات
+No reminders for 30 minutes	بلا تذكيرات لمدة 30 دقيقة
+No reminders for an hour	بلا تذكيرات لمدة ساعة
+No reminders for 3 hours	بلا تذكيرات لمدة 3 ساعات

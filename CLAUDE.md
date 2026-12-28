@@ -1,8 +1,17 @@
-# PixelPerch: notes for coding agents and contributors
+# Rafiqi: notes for coding agents and contributors
 
 A Dynamic-Island-style notch and a taskbar replacement ("the dock") for
 Windows 11, and since 1.4.0 for Windows 10 (version 2004 on) and ARM64. One Rust
-program of about 3 MB, no framework, no web view. The
+program of about 3 MB, no framework, no web view. 
+
+**Rafiqi is built on PixelPerch** (https://github.com/Rover1218/PixelPerch, MIT):
+its history up to 1.4.0 is in this repository, and `LICENSE` keeps its copyright
+line, always. Issue numbers (#...), release dates, the Store and the wiki below are
+PixelPerch's. Rafiqi has its own name, identity package, update key and releases
+(https://github.com/Thesnak/Rafiqi), and is not in the Store. "The owner" is the
+owner of this repository. Settings links to the original ("Based on PixelPerch").
+
+The
 [README](README.md) says what it does for people; this file says how it works
 and what to watch out for. Keep it true: when you change something described
 here, change it here too.
@@ -14,7 +23,7 @@ cargo test --quiet                      # all tests; about half a minute
 cargo build --release                   # 1 to 4 minutes (LTO)
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1    # build, then install to .\app and start
 python scripts\pictures.py              # draws docs\pictures again (needs Pillow)
-python scripts\film.py                  # the README's film, link.png and dist\film.mp4 (needs ffmpeg too)
+python scripts\film.py                  # PixelPerch's film; Rafiqi's film.webp and link.png were made by hand, don't write over them
 powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.2.3 -Notes "..." -Arm64 -Publish
 powershell -ExecutionPolicy Bypass -File scripts\store.ps1      # the Microsoft Store's package, into dist
 ```
@@ -95,9 +104,12 @@ comments and order stay.
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
 | `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
+| `voice/` | spoken commands: a key, the microphone, Whisper on this PC (fetched only from its Settings page), `data\voice.json` |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
+| `wheel/` | the drag wheel: Ctrl-drag files, a ring at the pointer with a face of formats and one of tools, turned with Tab (`faces` in `window.rs`, drawn in `look.rs`; `[tools] drag_wheel`, off at first) |
 | `taskbar/` | the dock |
+| `rafiqi/` | the character: under the island with popups (`mod.rs`, `window.rs`), on the desktop with his house and focus sessions (`walk.rs` decides, `desktop.rs` shows), his pictures (`art.rs`, or the user's own, `custom.rs` and `sheet.rs`), his tab |
 | `settings/` | the Settings window |
 | `i18n/` | the words in every language |
 | `setup/`, `update/` | installing, package identity, removing; updates |
@@ -120,10 +132,12 @@ an identity; the setup refuses older ones. What differs on Windows 10:
   Fluent ones. Some glyphs aren't in MDL2: `old_glyph` in `ui/painter.rs` gives
   each another. A new icon needs a look there.
 - **Windows' own volume popup** has another window (`CLASS_10` in `popups/osd.rs`).
-- **The identity package** is `pixelperch-win10.msix` (see "Setup").
+- **The identity package** is `rafiqi-win10.msix` (see "Setup").
 - `NP_AS_10=1` makes tests draw as Windows 10 does.
 
-ARM64 is the same source built for `aarch64-pc-windows-msvc`, with files of its
+**Rafiqi has no ARM64 release yet** (the owner's PC has no ARM64 build tools), so its
+releases are made without `-Arm64` and have three files; the README must not link to more.
+The rest is how it was for PixelPerch. ARM64 is the same source built for `aarch64-pc-windows-msvc`, with files of its
 own that end in `-arm64`. **From 1.4.0 on, every release needs `-Arm64`**: ARM
 copies ask the newest release for `update-arm64.json`.
 
@@ -165,10 +179,13 @@ copies ask the newest release for `update-arm64.json`.
   two seconds after such a click the app is brought forward once more, and only
   if a real fullscreen window (not a maximised one) took the front without a
   click or key of the user's.
-- **PixelPerch's own windows** are known by process id, not by path, and their
+- **Rafiqi's own windows** are known by process id, not by path, and their
   button falls back to the window's own icon (`icon_sources`, #261).
 - **A tucked dock comes out when an app flashes** (`Hiding::flash` in `hide.rs`,
   `show_flash` in `tuck.rs`, #293), never over a game.
+- **Widgets** (`widgets.rs`): processor and memory, the next prayer and the
+  Widgets tab's timer, off at first. `TIMER_WIDGETS` runs only while one is on,
+  every 2 s (1 s with the timer), and redraws only when their words change.
 - **Items beside the clock** (`[taskbar] status_order`, #254) have an order of
   their own; what the list leaves out follows in the usual order. **IME mode**
   (`[taskbar] ime`, `lang.rs`, #274) is off at first.
@@ -218,6 +235,12 @@ copies ask the newest release for `update-arm64.json`.
   Messages that come then are queued (`Deferred`). Keep to that pattern, or it
   panics, and a panic ends the app (`panic = "abort"`).
 - **Pins** are imported from Windows once, then kept in the config.
+- **The shell is slow** (about 100 ms an icon, seconds for all pins right after a
+  start), so the dock reads Windows' pins (`pins::look`) and its icons
+  (`IconCache::get_later`, `zoom_later`) on threads, and at the start also what the
+  open programs look like (`read_programs`). The answers come as
+  `AppEvent::DockPins`, `DockIcons` and `DockPrograms`. Until then a button shows the plain app
+  icon. Only a single new app's icon is read at once, so its button never blinks.
 - **Grouping** (`matches_pin`): when a pin and a window both name an app id, the
   id alone decides, as on Windows; else the program does. A browser's profiles
   each name their own, so each gets a button, with the icon, name and command
@@ -233,6 +256,32 @@ The island and dock must survive "minimise all" and "show desktop": while that
 happens, the desktop briefly looks like a fullscreen window, so both look again
 once the windows have settled (`window/foreground.rs`, `TIMER_SETTLE` in
 `app.rs`, `taskbar/tuck.rs`).
+
+## Rafiqi on the desktop
+
+`src/rafiqi/desktop.rs`: two layered windows, him (topmost) and the house (at the
+bottom), and one timer whose wait follows what he does (`Walker::pace`: 33 ms while
+he walks, up to a second while he is at home). It stops while the island is hidden for
+a fullscreen app. He is one person: while he is under the island (`window::is_here`) or at
+home, his window is a single clear pixel. A menu pumps messages, so nothing is
+borrowed while one is open.
+
+His pictures were made with Google Flow; `scripts/make-rafiqi.py` cuts them out of the
+sheets, and `scripts/make-icon.py` makes the app icon from `res/art/logo.png`.
+**The logo is a drawing of the owner, by their wish; the character is nobody.**
+
+**The user's own look** (`custom.rs`, `sheet.rs`): pictures in `data\rafiqi\` named after
+`POSES`. One with a row of at least three figures on plain magenta or green is a sheet and
+is cut by the same rules as the script's; what came out is kept in `data\rafiqi\cut\`
+until the sheet changes. Cutting takes seconds, so it runs on a thread
+(`prepare_later`, then `AppEvent::RafiqiCut`); till then he stands. Coming back to the
+Settings window looks for new pictures. The prompts are also in `docs/own-look.md` and
+`docs/own-look.ar.md`, and a test compares them. The owner's own look is only there, never in the repository.
+
+**Where he goes**: `Walker::crossed` says he walked off his screen, and `beside` which one
+goes on there; a house on another screen is reached only that way. **Small reminders**
+(water, rest, verses) wait for `App::may_remind`: not while paused, asked to be quiet
+(`rafiqi::be_quiet`), in a focus session or while he sleeps. The adhan always comes.
 
 ## Setup, identity, updates
 
@@ -252,19 +301,19 @@ Installing is per user: no administrator, an entry in `HKCU\...\Uninstall`, a
 Start menu shortcut, and the Run entry the app itself writes at its start.
 
 **Package identity** (`setup/identity.rs`). Reading notifications needs one. A
-small signed package (`package\pixelperch.msix`) with an "external location"
+small signed package (`package\rafiqi.msix`) with an "external location"
 gives it to the exe in its folder.
 
 - Windows ends every process of a package when the package is removed. So the
   setup must not belong to it: as built, the manifest names a package that
-  doesn't exist (`PixelPerch.SetupApp`), and installing writes the same bytes
-  with `PixelPerch.Personal`. Both names have the same length on purpose.
+  doesn't exist (`Rafiqi.SetupApp`), and installing writes the same bytes
+  with `Rafiqi.Personal`. Both names have the same length on purpose.
 - **The portable copy** never goes through the installer, so `release.ps1` writes
   that name into it. Copies up to 1.3.0 still had the setup's name, and "Set up"
   in the Notifications tab did nothing (#253): `identity::set_up` now renames
   such an exe first (`install::become_app`), then registers and starts again.
-- Windows 10 and ARM64 have packages of their own (`pixelperch-win10.msix`,
-  `pixelperch-arm64.msix`) with a second certificate, made by
+- Windows 10 and ARM64 have packages of their own (`rafiqi-win10.msix`,
+  `rafiqi-arm64.msix`) with a second certificate, made by
   `make-package.ps1 -Others`, so nobody on Windows 11 x64 is asked again.
 - The certificate's key was destroyed after signing (`make-package.ps1`), so
   trusting it can't be abused. A new package therefore means a new certificate
@@ -281,14 +330,14 @@ is installed only on a click.
 
 - `signed_text` in `update/offer.rs` and the text in `scripts\sign-update.ps1`
   must stay the same.
-- To try updates without GitHub, build with `PIXELPERCH_FEED` set to an address
+- To try updates without GitHub, build with `RAFIQI_FEED` set to an address
   such as `http://127.0.0.1:8765/` and serve the two files there. `release.ps1`
   clears that variable.
 
 ## Making a release
 
 1. Everything committed, tests green, on the branch that is pushed.
-2. The update key is in `..\PixelPerch-Keys\update-key.txt`, next to the
+2. The update key is in `..\Rafiqi-Keys\update-key.txt`, next to the
    repository, never inside it. **Never print, commit or upload it.** If it is
    lost, installed copies can't be updated any more. Don't run `make-keys.ps1`
    on a PC without it: that would make a different key.
@@ -300,8 +349,8 @@ is installed only on a click.
    and never install a trial that carries the coming version, as it wouldn't
    update to the real one.
 4. A release always has these six files, under exactly these names:
-   `PixelPerch-Setup.exe`, `PixelPerch-portable-x64.zip`, `update.json`, and
-   `PixelPerch-Setup-arm64.exe`, `PixelPerch-portable-arm64.zip`,
+   `Rafiqi-Setup.exe`, `Rafiqi-portable-x64.zip`, `update.json`, and
+   `Rafiqi-Setup-arm64.exe`, `Rafiqi-portable-arm64.zip`,
    `update-arm64.json`. If the script stops after the tag was pushed, create the
    release by hand with all six (`gh release create vX.Y.Z <files> --latest`).
 5. **Only the owner says when.** Nothing is pushed or published before that: not
@@ -315,7 +364,7 @@ version is a GitHub release and one upload there (Partner Center, **Start
 update**, Packages), which only the owner can do.
 
 `cargo --features store`, built and packed by `scripts\store.ps1` into
-`dist\PixelPerch-Store-<version>.msix`. It is unsigned: the Store signs it. What
+`dist\Rafiqi-Store-<version>.msix`. It is unsigned: the Store signs it. What
 to fill in there is in `package\store\listing.md`; its pictures come from
 `python scripts\pictures.py store`. `src/store.rs` is the only new module;
 everywhere else, look for `STORE`. `MinVersion` in its manifest is 10.0.19041.0
@@ -351,8 +400,15 @@ it.
 - **Light above all.** No background polling beyond the cursor check of the
   closed island and, while screen time is on, one look every five seconds at
   which window is in front, with one in six also at what runs; no web view, few
-  dependencies. `scripts\measure.ps1` measures; results go into
-  `docs\footprint.md`.
+  dependencies. The drag wheel adds a keyboard hook only while switched on, and
+  a 30 ms timer only while Ctrl is held (no mouse hook). The hook only listens,
+  but for Tab, which it keeps from the program below only while a ring is shown,
+  and one it has kept until that is let go (`tab` in `wheel/mod.rs`); Alt+Tab and Win+Tab always work.
+  `miniz_oxide` is there for the ZIP (`tools/zip.rs`): it only squeezes bytes, the
+  rest is ours. Windows' own ways don't do: Explorer shows a ZIP of `tar.exe` as
+  empty when names start with `./`, and its "compressed folder" opens windows of its
+  own and doesn't say when it is done.
+  `scripts\measure.ps1` measures; results go into `docs\footprint.md`.
 - **All data next to the exe**, in `data\`, with limits on its size. Private
   clipboard text is sealed with DPAPI.
 - **Nothing goes online unasked** except the look for updates, which has a
@@ -367,6 +423,15 @@ it.
   Background time counts only apps that were in front in the kept days (most of
   what runs is no app), never Windows' own, and only while someone is there.
 - **Updates are never silent** and always signed.
+- **PDFs are taken apart by our own code** (`tools/pdfdoc.rs`): the objects a page
+  needs are copied as they are, with no crate for it. Windows' reader counts the pages of
+  each new file before it gets its name. What a tool asks first (`To::asks`: pages, or a
+  crop) is `tools/ask.rs`.
+- **The app ends with `leave`** (`main.rs`), never by returning from `main`: once
+  Windows' PDF reader has drawn a page (`pages::draw`), the usual end crashes inside
+  it, and takes 14 seconds. So what must happen at the end belongs in `Drop for App`,
+  not in a library's or a thread's farewell. The test program ends the usual way:
+  tests only count and measure pages, or draw in a program of their own.
 - **Files are never overwritten** by the converter, and originals only read.
   Office is used in its own hidden process with macros off; an Office the user
   works in is left alone.
@@ -471,7 +536,7 @@ When trying things in the running app on somebody's PC:
   the first zero (`first_string` in `taskmgr/sys.rs`).
 - `WM_CLOSE` to the app's windows is not "quit". `WM_APP_QUIT` is.
 - A running exe can be renamed but not deleted. Updating relies on that;
-  `pixelperch.old` is removed at the next start.
+  `rafiqi.old` is removed at the next start.
 - The text painter centres vertically in its rectangle. Give text only the
   height of the lines it needs.
 - Text on a composition surface must sit at whole pixels, or it shakes from one
@@ -603,7 +668,7 @@ The setup and the portable copy on GitHub stay free. The Microsoft Store's copy
 costs a one-time 1.99 USD (since 2026-12-17): the same app with the same features, so
 never build anything for only one of them.
 
-The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
+The wiki is a git repository of its own (`Rafiqi.wiki.git`, branch
 `master`); when the README or a decision changes, so does it.
 
 ## Not proven yet
