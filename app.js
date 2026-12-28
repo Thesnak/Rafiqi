@@ -27,7 +27,7 @@ const EN = {
   w1: 'Pictures, sound, video, PDF, Word, Excel and PowerPoint, all on your PC. Office files need Microsoft Office or LibreOffice. Switch the wheel on in Settings, Tabs.',
   h10: 'Say it, and it’s done',
   p10: 'Press Ctrl+Alt+Space and speak Arabic or English. Your voice is understood on your PC and sent to nobody. Pick a sentence and look up:',
-  v1: 'You can make commands in your own words: one sentence that opens a site, an app or several things. They start switched off, and the speech file is downloaded once from their page in Settings, where you also choose English. Rafiqi’s answers and that page are in Arabic for now.',
+  v1: 'You can make commands in your own words: one sentence that opens a site, an app or several things. They start switched off, and the speech file is downloaded once from their page in Settings, where you also choose English. Rafiqi answers in the language you use him in.',
   city: 'In Settings, open “Prayer times” and press your city. Today’s times are shown right there.',
   p3b: 'Press one and look up:', b1: 'The adhan', b2: 'A dhikr', b3: 'A verse', b4: 'Drink water',
   h4: 'A companion who really moves',
@@ -149,7 +149,7 @@ const MORE = {
     ring: { half: 'Half size', small: 'Smaller file', gray: 'Black & white', clean: 'No details', crop: 'Crop & size', zip: 'ZIP', text: 'Text', pages: 'Choose pages', split: 'Page by page', gif: 'GIF' },
     made: n => `${n} was made next to the original, which stays as it is.`, crop: 'In the app the picture opens in the island, to crop it and choose its size.', pagesask: 'The app asks which pages, for example 1-3, 5.', split: 'Each page is now a PDF of its own. The original stays as it is.',
     listen: 'Listening...', sub: 'Speak',
-    says: [['Volume up', 'الصوت 60%'], ['Next prayer', 'المغرب بعد 40 دقيقة'], ['Remind me in 10 minutes', 'هفكّرك بعد 10 دقيقة'], ['Stop the adhan', 'وقّفت الأذان'], ['Open YouTube', 'بفتح'], ['Lock screen', 'قفل الشاشة']],
+    says: [['Volume up', 'Volume 60%'], ['Next prayer', 'Maghrib at 17:00, 40 min left'], ['Remind me in 10 minutes', 'I’ll remind you in 10 min'], ['Stop the adhan', 'The adhan is stopped'], ['Open YouTube', 'Opening…'], ['Lock screen', 'Lock the screen']],
   },
 };
 const AR = { title: document.title };
