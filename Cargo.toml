@@ -1,6 +1,6 @@
 [package]
 name = "rafiqi"
-version = "1.6.0"
+version = "1.6.1"
 authors = ["Rover1218", "Thesnak"]
 description = "A light Dynamic-Island-style notch and dock for Windows 11"
 license = "MIT"
