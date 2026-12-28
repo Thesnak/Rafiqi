@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رفيقي: صاحبك على شاشة ويندوز</title>
+<meta name="description" content="برنامج مجاني لويندوز: جزيرة فوق الشاشة فيها كل اللي بتحتاجه، ورفيق يفكّرك بالصلاة والأذكار.">
+<meta property="og:title" content="رفيقي: صاحبك على شاشة ويندوز">
+<meta property="og:description" content="برنامج مجاني لويندوز 10 و 11. حمّله من هنا.">
+<meta property="og:image" content="https://thesnak.github.io/Rafiqi/img/share.jpg">
+<meta property="og:url" content="https://thesnak.github.io/Rafiqi/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141a3d">
+<link rel="canonical" href="https://thesnak.github.io/Rafiqi/">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300..800&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body data-sky="fajr">
+<a class="skip" href="#download" data-t="skip">روح للتحميل على طول</a>
+
+<div class="sky" aria-hidden="true">
+  <i class="fajr"></i><i class="dhuhr"></i><i class="asr"></i><i class="maghrib"></i><i class="isha"></i>
+  <b class="stars"></b><b class="sun"></b>
+  <svg class="hills" viewBox="0 0 1600 420" preserveAspectRatio="none">
+    <path class="h1" d="M0 190C180 90 330 120 520 170S880 60 1090 110s330 90 510 10V420H0Z"/>
+    <path class="h2" d="M0 260c200-70 380-60 600 0s420 40 610-30 280-30 390 0V420H0Z"/>
+    <path class="h3" d="M0 350c260-40 520-34 800-14s560 10 800-16V420H0Z"/>
+  </svg>
+</div>
+
+<header class="island" id="island">
+  <button class="pill" id="pill" aria-expanded="false" aria-controls="menu">
+    <span class="dot"></span><time id="clock">--:--</time><span id="skyname">الفجر</span>
+    <span class="sr" data-t="menu">افتح القائمة</span>
+  </button>
+  <div class="open" id="menu" hidden>
+    <nav>
+      <a href="#hello" data-t="n1">البداية</a>
+      <a href="#show" data-t="n2">الجزيرة</a>
+      <a href="#prayer" data-t="n3">الصلاة والأذكار</a>
+      <a href="#friend" data-t="n4">رفيقي</a>
+      <a href="#download" data-t="n5">التحميل</a>
+      <a href="#first" data-t="n6">أول تشغيل</a>
+    </nav>
+    <div class="row"><button id="lang" lang="en">English</button><a href="https://github.com/Thesnak/Rafiqi">GitHub</a></div>
+  </div>
+  <div class="popup" id="popup" role="status" hidden><p id="poptext"></p><small id="popsub"></small></div>
+</header>
+
+<main>
+<section id="hello" data-sky="fajr" data-side="end">
+  <div class="body">
+    <h1 data-t="h1">رفيقي، صاحبك على شاشة ويندوز</h1>
+    <p class="lead" data-t="lead">جزيرة صغيرة فوق الشاشة فيها كل اللي بتحتاجه في يومك، ورفيق يمشي تحت ويفكّرك بالصلاة والأذكار.</p>
+    <div class="acts">
+      <a class="get" href="https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-Setup.exe" data-get><span data-t="get">حمّل رفيقي لويندوز</span></a>
+      <button class="soft" data-next data-t="tour">خدني في جولة</button>
+    </div>
+    <p class="fine" data-t="fine">مجاني، من غير حساب ومن غير تتبّع. ويندوز 10 و 11.</p>
+  </div>
+</section>
+
+<section id="show" data-sky="dhuhr" data-side="start">
+  <div class="body wide">
+    <h2 data-t="h2">قرّب من فوق، تتفتح لك الجزيرة</h2>
+    <p data-t="p2">وهي مقفولة، ساعة صغيرة وبس. حط الماوس عليها تلاقي الموسيقى والبحث والحافظة وغيرهم. جرّبها هنا.</p>
+    <div class="desk" id="desk">
+      <div class="notch" id="notch"><span id="notchclock">--:--</span></div>
+      <img id="shot" src="img/music.webp" width="960" height="450" alt="">
+      <span class="hint" data-t="hint">حط الماوس على الساعة أو اضغطها</span>
+    </div>
+    <div class="tabs" id="tabs" role="group"></div>
+    <p class="cap" id="cap" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="prayer" data-sky="asr" data-side="end">
+  <div class="body">
+    <h2 data-t="h3">الصلاة ما تفوتكش وإنت مركّز</h2>
+    <p data-t="p3">تنبيه قبل الأذان بعشر دقايق، وتنبيه وقت الأذان، وأذكار بعد كل صلاة. وفي الصباح والمساء وقبل النوم كمان. شغّلها من الإعدادات.</p>
+    <p data-t="p3b">اضغط واحدة وبص فوق:</p>
+    <div class="acts" id="pops">
+      <button data-pop="adhan" data-t="b1">وقت الأذان</button>
+      <button data-pop="dhikr" data-t="b2">ذكر</button>
+      <button data-pop="verse" data-t="b3">آية</button>
+      <button data-pop="water" data-t="b4">اشرب مية</button>
+    </div>
+  </div>
+</section>
+
+<section id="friend" data-sky="maghrib" data-side="start">
+  <div class="body">
+    <h2 data-t="h4">رفيق بيتحرك بجد</h2>
+    <p data-t="p4">بيمشي على سطح المكتب، ويقعد يقرا، ويروح بيته. امسكه بالماوس وسيبه في أي حتة، أو قوله يعمل إيه:</p>
+    <div class="acts" id="moves">
+      <button data-move="wave" data-t="m1">سلّم</button>
+      <button data-move="read" data-t="m2">اقرا</button>
+      <button data-move="desk" data-t="m3">ركّز معايا</button>
+      <button data-move="celebrate" data-t="m4">احتفل</button>
+    </div>
+    <p class="fine"><span data-t="own">اللي قدامك ده شكلي أنا. في البرنامج هتلاقي شخصية جاهزة، وتقدر تعمل واحد شبهك من صورتك.</span>
+      <a id="ownlink" href="https://github.com/Thesnak/Rafiqi/blob/main/docs/own-look.ar.md" data-t="ownlink">شوف الخطوات بالصور</a></p>
+  </div>
+</section>
+
+<section id="download" data-sky="isha" data-side="end">
+  <div class="body wide">
+    <h2 data-t="h5">حمّله وركّبه في دقيقتين</h2>
+    <div class="acts">
+      <a class="get" href="https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-Setup.exe" data-get><span data-t="get">حمّل رفيقي لويندوز</span></a>
+      <button class="soft" id="share" data-t="share">انسخ لينك الصفحة</button>
+    </div>
+    <p class="fine" id="notpc" hidden data-t="notpc">رفيقي بيشتغل على ويندوز بس. ابعت اللينك لنفسك وافتحه من الكمبيوتر.</p>
+    <ol class="steps" id="steps"></ol>
+    <div class="play" id="play"></div>
+    <details><summary data-t="q1">ليه ويندوز بيحذّر منه؟</summary><p data-t="a1">لأن الملف مش موقّع بشهادة مدفوعة. الكود كله مفتوح على GitHub وتقدر تراجعه. حمّله من هنا أو من صفحة GitHub بس، ولو ويندوز قال إنه لقى فيروس، ما تكمّلش.</p></details>
+    <details><summary data-t="q2">عايزه من غير تسطيب؟</summary><p><span data-t="a2">حمّل النسخة المحمولة، فك الضغط في أي فولدر، وافتح rafiqi.exe.</span> <a href="https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-portable-x64.zip" data-t="zip">حمّل النسخة المحمولة</a></p></details>
+    <details><summary data-t="q3">بياناتي بتروح فين؟</summary><p><span data-t="a3">بتفضل في فولدر واحد على جهازك. مفيش حساب ولا تتبّع.</span> <a href="https://github.com/Thesnak/Rafiqi#what-goes-online" data-t="online">شوف كل اللي بيتصل بالإنترنت</a></p></details>
+  </div>
+</section>
+
+<section id="first" data-sky="fajr" data-side="start">
+  <div class="body">
+    <h2 data-t="h6">أول ما يشتغل</h2>
+    <dl>
+      <dt data-t="f1">افتح الجزيرة</dt><dd data-t="g1">حط الماوس على الساعة في نص الشاشة من فوق.</dd>
+      <dt data-t="f2">افتح الإعدادات</dt><dd data-t="g2">كليك يمين على أيقونة رفيقي جنب الساعة. منها تغيّر اللغة، وتشغّل مواقيت الصلاة ورفيقي على سطح المكتب.</dd>
+      <dt data-t="f3">ابدأ جلسة تركيز</dt><dd data-t="g3">كليك يمين على رفيقي نفسه: 25 دقيقة شغل، وبعدها راحة.</dd>
+    </dl>
+    <div class="acts">
+      <a class="get" href="https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-Setup.exe" data-get><span data-t="get">حمّل رفيقي لويندوز</span></a>
+    </div>
+    <footer><span data-t="based">رفيقي مبني على</span> <a href="https://github.com/Rover1218/PixelPerch">PixelPerch</a> <span data-t="lic">برخصة MIT.</span>
+      <a href="https://github.com/Thesnak/Rafiqi" data-t="code">الكود على GitHub</a> <a href="https://github.com/Thesnak/Rafiqi/issues" data-t="bug">بلّغ عن مشكلة</a></footer>
+  </div>
+</section>
+</main>
+
+<aside class="guide" id="guide">
+  <div class="say" id="say">
+    <p id="line" aria-live="polite"></p>
+    <div class="row"><button id="next" data-next data-t="next">كمّل</button><button id="hide" data-t="hide">اخفيني</button></div>
+  </div>
+  <button class="him" id="him" data-ta="him" aria-label="رفيقي: اضغط يسلّم عليك"><span id="figure"></span></button>
+</aside>
+<button class="call" id="call" hidden data-t="call">نادي رفيقي</button>
+<script src="app.js?v=2"></script>
+</body>
+</html>
