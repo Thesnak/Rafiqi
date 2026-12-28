@@ -8,7 +8,7 @@ const windows = /Windows NT/.test(navigator.userAgent);
 const EN = {
   title: 'Rafiqi: a companion on your Windows screen',
   skip: 'Go straight to the download', menu: 'Open the menu',
-  n1: 'Start', n2: 'The island', n3: 'Prayer and azkar', n4: 'Rafiqi', n5: 'Download', n6: 'First start',
+  n1: 'Start', n2: 'The island', n3: 'Prayer and azkar', n4: 'Rafiqi', n5: 'Download', n6: 'First start', n7: 'About me',
   h1: 'Rafiqi, a companion on your Windows screen',
   lead: 'A small island at the top of the screen with what you need through the day, and a companion who walks below and reminds you of prayers and azkar.',
   get: 'Download Rafiqi for Windows', tour: 'Show me around',
@@ -17,7 +17,8 @@ const EN = {
   p2: 'Closed, it is just a small clock. Point at it for music, search, clipboard and more. Try it here.',
   hint: 'Point at the clock, or press it',
   h3: 'Prayers don’t slip by while you work',
-  p3: 'A reminder ten minutes before the adhan, one at the adhan, and azkar after each prayer. Morning, evening and bedtime too. Switch them on in Settings.',
+  p3: 'A reminder ten minutes before the adhan, one at the adhan, and azkar after each prayer. Morning, evening and bedtime too.',
+  city: 'In Settings, open “Prayer times” and press your city. Today’s times are shown right there.',
   p3b: 'Press one and look up:', b1: 'The adhan', b2: 'A dhikr', b3: 'A verse', b4: 'Drink water',
   h4: 'A companion who really moves',
   p4: 'He walks on the desktop, sits down to read and goes home. Pick him up and drop him anywhere, or tell him what to do:',
@@ -32,8 +33,12 @@ const EN = {
   q3: 'Where does my data go?', a3: 'It stays in one folder on your PC. No account, no tracking.', online: 'See everything that goes online',
   h6: 'Once it is running',
   f1: 'Open the island', g1: 'Point at the clock at the top middle of the screen.',
-  f2: 'Open Settings', g2: 'Right-click Rafiqi’s icon near the clock. Change the language there, and switch on prayer times and Rafiqi on the desktop.',
+  f2: 'Open Settings', g2: 'Right-click Rafiqi’s icon near the clock. Everything has its own page: Rafiqi, prayer times, verses and azkar, reminders.',
   f3: 'Start a focus session', g3: 'Right-click Rafiqi himself: 25 minutes of work, then a break.',
+  h7: 'I’m Mohamed Mahmoud, Abu Obaida',
+  p7: 'Big Data Engineer at Fingerprint Consultancy, instructor in AI and data analysis, and MSc student in AI and big data.',
+  p7b: 'Rafiqi is free and open source. He reminds you of prayers and helps you focus on your work.',
+  l1: 'My website', l2: 'Facebook',
   based: 'Rafiqi is built on', lic: 'under the MIT licence.', code: 'Code on GitHub', bug: 'Report a problem',
   next: 'Go on', hide: 'Hide me', call: 'Call Rafiqi', him: 'Rafiqi: press and he waves',
 };
@@ -46,7 +51,8 @@ const MORE = {
       prayer: 'جرّب «وقت الأذان» وبص على الجزيرة اللي فوق الصفحة.',
       friend: 'دوري أنا! امسكني وارميني، أو اختار حاجة أعملها.',
       download: 'اضغط الزرار الأصفر، وبعدين امشي معايا على الأربع خطوات. الشباك اللي تحت للتجربة بس.',
-      first: 'كده خلاص. عجبك؟ ابعت الصفحة لحد من صحابك.',
+      first: 'كده خلاص، بقيت جاهز. فاضل أعرّفك بنفسي.',
+      about: 'ده أنا في الحقيقة. عجبك رفيقي؟ ابعت الصفحة لحد من صحابك.',
     },
     got: 'التحميل بدأ. هتلاقي الملف في فولدر Downloads باسم Rafiqi-Setup.exe. افتحه وكمّل معايا.',
     notpc: 'إنت مش على ويندوز دلوقتي. ابعت اللينك لنفسك وافتحه من الكمبيوتر.',
@@ -85,7 +91,8 @@ const MORE = {
       prayer: 'Try “The adhan” and watch the island at the top of the page.',
       friend: 'My turn! Pick me up and drop me, or choose something for me to do.',
       download: 'Press the yellow button, then follow the four steps with me. The window below is only for practice.',
-      first: 'That’s all. Like it? Send this page to a friend.',
+      first: 'You’re all set. Now let me introduce myself.',
+      about: 'This is me in real life. Like Rafiqi? Send this page to a friend.',
     },
     got: 'The download has started. The file is Rafiqi-Setup.exe in your Downloads folder. Open it and go on with me.',
     notpc: 'You’re not on Windows right now. Send yourself the link and open it on your PC.',
@@ -135,6 +142,7 @@ function speak(to) {
   $('lang').textContent = to === 'en' ? 'العربية' : 'English';
   $('lang').lang = to === 'en' ? 'ar' : 'en';
   $('ownlink').href = 'https://github.com/Thesnak/Rafiqi/blob/main/docs/own-look' + (to === 'en' ? '' : '.ar') + '.md';
+  $('city').src = `img/city-${to}.webp`;
   store.set('lang', to);
   drawTabs(); drawSteps(); drawPlay();
   if (here) arrive(here, true);

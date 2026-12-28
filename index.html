@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300..800&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-sky="fajr">
 <a class="skip" href="#download" data-t="skip">روح للتحميل على طول</a>
@@ -45,6 +45,7 @@
       <a href="#friend" data-t="n4">رفيقي</a>
       <a href="#download" data-t="n5">التحميل</a>
       <a href="#first" data-t="n6">أول تشغيل</a>
+      <a href="#about" data-t="n7">عني</a>
     </nav>
     <div class="row"><button id="lang" lang="en">English</button><a href="https://github.com/Thesnak/Rafiqi">GitHub</a></div>
   </div>
@@ -81,7 +82,7 @@
 <section id="prayer" data-sky="asr" data-side="end">
   <div class="body">
     <h2 data-t="h3">الصلاة ما تفوتكش وإنت مركّز</h2>
-    <p data-t="p3">تنبيه قبل الأذان بعشر دقايق، وتنبيه وقت الأذان، وأذكار بعد كل صلاة. وفي الصباح والمساء وقبل النوم كمان. شغّلها من الإعدادات.</p>
+    <p data-t="p3">تنبيه قبل الأذان بعشر دقايق، وتنبيه وقت الأذان، وأذكار بعد كل صلاة. وفي الصباح والمساء وقبل النوم كمان.</p>
     <p data-t="p3b">اضغط واحدة وبص فوق:</p>
     <div class="acts" id="pops">
       <button data-pop="adhan" data-t="b1">وقت الأذان</button>
@@ -89,6 +90,10 @@
       <button data-pop="verse" data-t="b3">آية</button>
       <button data-pop="water" data-t="b4">اشرب مية</button>
     </div>
+    <figure>
+      <img id="city" src="img/city-ar.webp" width="1100" height="648" loading="lazy" alt="">
+      <figcaption data-t="city">في الإعدادات: افتح «مواقيت الصلاة» واضغط مدينتك. مواقيت النهارده بتظهر قدامك.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -128,11 +133,25 @@
     <h2 data-t="h6">أول ما يشتغل</h2>
     <dl>
       <dt data-t="f1">افتح الجزيرة</dt><dd data-t="g1">حط الماوس على الساعة في نص الشاشة من فوق.</dd>
-      <dt data-t="f2">افتح الإعدادات</dt><dd data-t="g2">كليك يمين على أيقونة رفيقي جنب الساعة. منها تغيّر اللغة، وتشغّل مواقيت الصلاة ورفيقي على سطح المكتب.</dd>
+      <dt data-t="f2">افتح الإعدادات</dt><dd data-t="g2">كليك يمين على أيقونة رفيقي جنب الساعة. لكل حاجة صفحة: رفيقي، ومواقيت الصلاة، والآيات والأذكار، والتذكيرات.</dd>
       <dt data-t="f3">ابدأ جلسة تركيز</dt><dd data-t="g3">كليك يمين على رفيقي نفسه: 25 دقيقة شغل، وبعدها راحة.</dd>
     </dl>
     <div class="acts">
       <a class="get" href="https://github.com/Thesnak/Rafiqi/releases/latest/download/Rafiqi-Setup.exe" data-get><span data-t="get">حمّل رفيقي لويندوز</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="about" data-sky="dhuhr" data-side="end">
+  <div class="body">
+    <h2 data-t="h7">أنا محمد محمود، أبو عبيدة</h2>
+    <p class="lead" data-t="p7">مهندس بيانات ضخمة في Fingerprint Consultancy، ومدرّس ذكاء اصطناعي وتحليل بيانات، وطالب ماجستير في الذكاء الاصطناعي والبيانات الضخمة.</p>
+    <p data-t="p7b">رفيقي برنامج مجاني ومفتوح المصدر، بيفكّرك بالصلاة ويساعدك تركّز في شغلك.</p>
+    <div class="acts">
+      <a class="soft" href="https://mohamed-abu-obaida.vercel.app/" data-t="l1">موقعي الشخصي</a>
+      <a class="soft" href="https://linkedin.com/in/mohamed-thesnak">LinkedIn</a>
+      <a class="soft" href="https://github.com/Thesnak">GitHub</a>
+      <a class="soft" href="https://fb.com/mohamed.thesnak.official1" data-t="l2">فيسبوك</a>
     </div>
     <footer><span data-t="based">رفيقي مبني على</span> <a href="https://github.com/Rover1218/PixelPerch">PixelPerch</a> <span data-t="lic">برخصة MIT.</span>
       <a href="https://github.com/Thesnak/Rafiqi" data-t="code">الكود على GitHub</a> <a href="https://github.com/Thesnak/Rafiqi/issues" data-t="bug">بلّغ عن مشكلة</a></footer>
@@ -148,6 +167,6 @@
   <button class="him" id="him" data-ta="him" aria-label="رفيقي: اضغط يسلّم عليك"><span id="figure"></span></button>
 </aside>
 <button class="call" id="call" hidden data-t="call">نادي رفيقي</button>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

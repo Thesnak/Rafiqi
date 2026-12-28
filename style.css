@@ -32,6 +32,7 @@ section h1,section h2,section .body>p{text-shadow:0 1px 14px #0008}
 [data-sky=maghrib]{--h1:#85416a;--h2:#572f5c;--h3:#2a1a3f;--sx:9%;--sy:52%;--sun:#ffc27d}
 [data-sky=isha]{--h1:#222b57;--h2:#171e43;--h3:#0b0f27;--sx:82%;--sy:14%;--sun:#e8ecff}
 [data-part=first]{--sx:10%;--sy:58%}
+[data-part=about]{--sx:84%}
 
 /* The site's own island. */
 .island{position:fixed;z-index:10;top:0;left:50%;transform:translateX(-50%);background:#000;border-radius:0 0 24px 24px;text-align:center;min-width:190px;max-width:calc(100vw - 24px)}
@@ -61,6 +62,8 @@ p{margin:0 0 1em;max-width:62ch}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin:1.3em 0 0}
 .get{background:var(--lamp);color:var(--night);font-weight:700;padding:.75em 1.5em;border-radius:16px;text-decoration:none;box-shadow:0 0 44px #ffd27a66}
 .get:hover{background:#ffe0a1}
+a.soft{text-decoration:none}
+figure{margin:1.6em 0 0}figure img{display:block;width:100%;height:auto;border-radius:16px}figcaption{margin-top:.6em;font-size:.96rem;text-shadow:0 1px 14px #0008}
 .soft,.acts>button{background:#0b0e2699;border:1.5px solid #ffffff70;padding:.7em 1.25em;border-radius:16px}
 .soft:hover,.acts>button:hover{background:#0b0e26;border-color:#fff}
 
