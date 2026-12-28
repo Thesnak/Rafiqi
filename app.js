@@ -8,7 +8,7 @@ const windows = /Windows NT/.test(navigator.userAgent);
 const EN = {
   title: 'Rafiqi: a companion on your Windows screen',
   skip: 'Go straight to the download', menu: 'Open the menu',
-  n1: 'Start', n2: 'The island', n3: 'Prayer and azkar', n4: 'Rafiqi', n5: 'Download', n6: 'First start', n7: 'About me',
+  n1: 'Start', n2: 'The island', n3: 'Prayer and azkar', n4: 'Rafiqi', n5: 'Download', n6: 'First start', n7: 'About me', n8: 'The dock', n9: 'Converting files', n10: 'Voice commands',
   h1: 'Rafiqi, a companion on your Windows screen',
   lead: 'A small island at the top of the screen with what you need through the day, and a companion who walks below and reminds you of prayers and azkar.',
   get: 'Download Rafiqi for Windows', tour: 'Show me around',
@@ -18,6 +18,16 @@ const EN = {
   hint: 'Point at the clock, or press it',
   h3: 'Prayers don’t slip by while you work',
   p3: 'A reminder ten minutes before the adhan, one at the adhan, and azkar after each prayer. Morning, evening and bedtime too.',
+  h8: 'A dock instead of the taskbar',
+  p8: 'Your open and pinned apps, unread counts on each, battery and clock. Put it at the bottom, top or side. Choose what it shows:',
+  d1: 'Next prayer', d2: 'Processor and memory', d3: 'Timer', d4: 'Put it on top',
+  d5: 'It starts switched off. Turn it on in Settings, Taskbar, and go back to Windows’ taskbar any time with a right-click.',
+  h9: 'Drag a file and convert it right there',
+  p9: 'Hold Ctrl and drag any file: a wheel opens at the pointer. Drop the file on the format you want. Try it here: drag a file, or press it.',
+  w1: 'Pictures, sound, video, PDF, Word, Excel and PowerPoint, all on your PC. Office files need Microsoft Office or LibreOffice. Switch the wheel on in Settings, Tabs.',
+  h10: 'Say it, and it’s done',
+  p10: 'Press Ctrl+Alt+Space and speak Arabic or English. Your voice is understood on your PC and sent to nobody. Pick a sentence and look up:',
+  v1: 'You can make commands in your own words: one sentence that opens a site, an app or several things. They start switched off, and the speech file is downloaded once from their page in Settings, where you also choose English. Rafiqi’s answers and that page are in Arabic for now.',
   city: 'In Settings, open “Prayer times” and press your city. Today’s times are shown right there.',
   p3b: 'Press one and look up:', b1: 'The adhan', b2: 'A dhikr', b3: 'A verse', b4: 'Drink water',
   h4: 'A companion who really moves',
@@ -48,6 +58,9 @@ const MORE = {
     say: {
       hello: 'أهلًا! أنا رفيقي. تعالى أوريك البرنامج بيعمل إيه، وبعدها أحمّله معاك خطوة بخطوة.',
       show: 'دي الجزيرة. اضغط على أي اسم تحت الصورة وشوف جواها إيه.',
+      dock: 'مرّر الماوس على البرامج وشوفها بتكبر. وضيف عليه اللي يهمك.',
+      files: 'أهم حاجة عندي: امسك photo.png واسحبه. ولو عايز الأدوات، دوس Tab.',
+      voice: 'اضغط «علّي الصوت» وبص على الجزيرة فوق.',
       prayer: 'جرّب «وقت الأذان» وبص على الجزيرة اللي فوق الصفحة.',
       friend: 'دوري أنا! امسكني وارميني، أو اختار حاجة أعملها.',
       download: 'اضغط الزرار الأصفر، وبعدين امشي معايا على الأربع خطوات. الشباك اللي تحت للتجربة بس.',
@@ -82,12 +95,21 @@ const MORE = {
     ask: 'تسمح للتطبيق ده يعمل تغييرات؟', setup: 'تسطيب رفيقي',
     done: 'خلصنا! رفيقي هيشتغل لوحده، وهيفتح مع الجهاز كل مرة.', again: 'عيد الخطوات',
     copied: 'اللينك اتنسخ',
+    apps: ['ابدأ', 'البحث', 'الملفات', 'المتصفح', 'البريد', 'الموسيقى', 'الصور', 'الملاحظات', 'الطرفية', 'الألعاب'],
+    maghrib: 'المغرب', turn: 'اقلبها للأدوات', back: 'ارجع للصيغ', shut: 'اقفل العجلة',
+    ring: { half: 'نصف الأبعاد', small: 'ملف أصغر', gray: 'أبيض وأسود', clean: 'بلا بيانات', crop: 'قص ومقاس', zip: 'ZIP', text: 'النص', pages: 'اختر صفحات', split: 'كل صفحة لوحدها', gif: 'GIF' },
+    made: n => `اتعمل ${n} جنب الأصلي، والأصلي زي ما هو.`, crop: 'في البرنامج الصورة بتتفتح في الجزيرة، وتقص وتختار المقاس.', pagesask: 'في البرنامج بيسألك: صفحات إيه؟ مثلًا 1-3 و 5.', split: 'كل صفحة بقت ملف PDF لوحدها، والأصلي زي ما هو.',
+    listen: 'سامعك...', sub: 'اتكلم',
+    says: [['علّي الصوت', 'الصوت 60%'], ['الصلاة الجاية امتى؟', 'المغرب بعد 40 دقيقة'], ['فكّرني بعد ربع ساعة', 'هفكّرك بعد 15 دقيقة'], ['وقّف الأذان', 'وقّفت الأذان'], ['افتح يوتيوب', 'بفتح'], ['اقفل الشاشة', 'قفل الشاشة']],
   },
   en: {
     sky: { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
     say: {
       hello: 'Hello! I’m Rafiqi. Let me show you what the app does, then we’ll download it together.',
       show: 'This is the island. Press any name below the picture to see inside.',
+      dock: 'Move over the apps and watch them grow. Add what matters to you.',
+      files: 'My favourite: grab photo.png and drag it. For the tools, press Tab.',
+      voice: 'Press “Volume up” and watch the island at the top.',
       prayer: 'Try “The adhan” and watch the island at the top of the page.',
       friend: 'My turn! Pick me up and drop me, or choose something for me to do.',
       download: 'Press the yellow button, then follow the four steps with me. The window below is only for practice.',
@@ -122,6 +144,12 @@ const MORE = {
     ask: 'Do you want to allow this app to make changes?', setup: 'Rafiqi setup',
     done: 'Done! Rafiqi starts by himself, and again each time you sign in.', again: 'Go through it again',
     copied: 'Link copied',
+    apps: ['Start', 'Search', 'Files', 'Browser', 'Mail', 'Music', 'Photos', 'Notes', 'Terminal', 'Games'],
+    maghrib: 'Maghrib', turn: 'Turn it to the tools', back: 'Back to the formats', shut: 'Close the wheel',
+    ring: { half: 'Half size', small: 'Smaller file', gray: 'Black & white', clean: 'No details', crop: 'Crop & size', zip: 'ZIP', text: 'Text', pages: 'Choose pages', split: 'Page by page', gif: 'GIF' },
+    made: n => `${n} was made next to the original, which stays as it is.`, crop: 'In the app the picture opens in the island, to crop it and choose its size.', pagesask: 'The app asks which pages, for example 1-3, 5.', split: 'Each page is now a PDF of its own. The original stays as it is.',
+    listen: 'Listening...', sub: 'Speak',
+    says: [['Volume up', 'الصوت 60%'], ['Next prayer', 'المغرب بعد 40 دقيقة'], ['Remind me in 10 minutes', 'هفكّرك بعد 10 دقيقة'], ['Stop the adhan', 'وقّفت الأذان'], ['Open YouTube', 'بفتح'], ['Lock screen', 'قفل الشاشة']],
   },
 };
 const AR = { title: document.title };
@@ -144,7 +172,7 @@ function speak(to) {
   $('ownlink').href = 'https://github.com/Thesnak/Rafiqi/blob/main/docs/own-look' + (to === 'en' ? '' : '.ar') + '.md';
   $('city').src = `img/city-${to}.webp`;
   store.set('lang', to);
-  drawTabs(); drawSteps(); drawPlay();
+  drawTabs(); drawSteps(); drawPlay(); drawDock(); drawSays(); shut(); drawChips();
   if (here) arrive(here, true);
 }
 
@@ -221,7 +249,7 @@ function arrive(part, again) {
   if (part !== here) openMenu(false);
   here = part;
   document.body.dataset.sky = part.dataset.sky;
-  document.body.dataset.part = part.id;
+  document.body.dataset.side = part.dataset.side;
   $('skyname').textContent = w.sky[part.dataset.sky];
   tell(part.id === 'download' && !windows ? w.notpc : w.say[part.id]);
   $('next').hidden = part === parts.at(-1);
@@ -269,11 +297,14 @@ menu.addEventListener('click', e => { if (e.target.closest('a')) openMenu(false)
 document.addEventListener('pointerdown', e => { if (!island.contains(e.target)) openMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { openMenu(false); pill.focus(); } });
 $('lang').addEventListener('click', () => { speak(lang === 'ar' ? 'en' : 'ar'); openMenu(false); });
+function pop(words) {
+  openMenu(false); popup.hidden = true; void popup.offsetWidth;
+  [$('poptext').textContent, $('popsub').textContent] = words;
+  popup.hidden = false; clearTimeout(popTimer); popTimer = setTimeout(() => { popup.hidden = true; }, 6000);
+}
 all('[data-pop]').forEach(b => b.addEventListener('click', () => {
   const kind = b.dataset.pop;
-  openMenu(false); popup.hidden = true; void popup.offsetWidth;
-  [$('poptext').textContent, $('popsub').textContent] = w.pop[kind];
-  popup.hidden = false; clearTimeout(popTimer); popTimer = setTimeout(() => { popup.hidden = true; }, 6000);
+  clearTimeout(answer); pop(w.pop[kind]);
   if (!me.hidden) look({ adhan: 'wave', dhikr: 'read', verse: 'read', water: 'talk' }[kind], 5000);
 }));
 function clock() {
@@ -296,6 +327,145 @@ function drawTabs() {
 $('notch').addEventListener('pointerenter', () => desk.classList.add('on'));
 desk.addEventListener('click', () => desk.classList.toggle('on', !desk.classList.contains('on')));
 desk.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') desk.classList.remove('on'); });
+
+/* ---------- The dock ---------- */
+const bar = $('dockbar'), extras = new Set(['prayer']);
+let front = 3;
+const opened = new Set([2, 3, 4, 5, 8]);
+function drawDock() {
+  const line = (a, b, cls) => { const s = document.createElement('span'); if (cls) s.className = cls; s.append(a, document.createElement('br'), b); return s; };
+  const items = w.apps.map((name, i) => {
+    const b = document.createElement('button'), pic = document.createElement('i');
+    b.title = name; b.setAttribute('aria-label', name); pic.style.backgroundPosition = `${i / 9 * 100}% 0`; b.append(pic);
+    if (i > 5) b.classList.add('more');
+    if (opened.has(i)) b.classList.add('open');
+    if (i === front) b.classList.add('now');
+    b.addEventListener('click', () => { if (i < 2) return; opened.add(i); front = i; drawDock(); bar.children[i].focus({ preventScroll: true }); });
+    return b;
+  });
+  items.push(document.createElement('hr'));
+  if (extras.has('timer')) items.push(line('⏱', '25:00'));
+  if (extras.has('prayer')) items.push(line(w.maghrib, '0:40'));
+  if (extras.has('cpu')) items.push(line('CPU 12%', 'RAM 48%'));
+  items.push(line('84%', '🔋', 'more'), line($('clock').textContent, new Date().toLocaleDateString('en-GB')));
+  bar.replaceChildren(...items);
+}
+const swell = x => all('#dockbar button').forEach(b => {
+  const r = b.getBoundingClientRect(), far = x === null ? 1 : Math.min(1, Math.abs(x - r.left - r.width / 2) / 95);
+  b.firstChild.style.transform = `scale(${1 + .6 * (1 - far) ** 1.4})`;
+});
+bar.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !calm) swell(e.clientX); });
+bar.addEventListener('pointerleave', () => swell(null));
+all('[data-extra]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.extra; if (!extras.delete(k)) extras.add(k);
+  b.setAttribute('aria-pressed', extras.has(k)); drawDock();
+}));
+$('ontop').addEventListener('click', () => $('ontop').setAttribute('aria-pressed', bar.classList.toggle('top')));
+
+/* ---------- The wheel ---------- */
+// What the app's own ring offers for each kind: formats, then tools.
+const FILES = {
+  'photo.png': [['JPG', 'PDF', 'TIFF', 'BMP'], ['half', 'small', 'gray', 'clean', 'crop', 'zip']],
+  'report.pdf': [['Word', 'text', 'JPG', 'PNG'], ['split', 'pages', 'zip']],
+  'film.mp4': [['MP4 720p', 'MP3', 'WAV'], ['gif', 'zip']],
+};
+const ENDING = { Word: 'docx', text: 'txt', gif: 'gif', zip: 'zip', JPG: 'jpg', PNG: 'png', PDF: 'pdf', TIFF: 'tiff', BMP: 'bmp', MP3: 'mp3', WAV: 'wav' };
+const box = $('wheelbox'), ring = $('ring'), chips = $('chips');
+const R = 132;
+let file = null, face = 0, made = '', pull = null;
+function drawChips() {
+  chips.replaceChildren(...Object.keys(FILES).map(name => {
+    const b = document.createElement('button'); b.textContent = name; b.dataset.file = name;
+    b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); pull = { b, x: e.clientX, y: e.clientY, moved: false }; });
+    b.addEventListener('pointermove', e => {
+      if (pull?.b !== b) return;
+      const dx = e.clientX - pull.x, dy = e.clientY - pull.y;
+      if (!pull.moved && Math.hypot(dx, dy) < 8) return;
+      if (!pull.moved) { pull.moved = true; b.classList.add('up'); ring.classList.add('pulled'); open(name, e.clientX, e.clientY); }
+      b.style.transform = `translate(${dx}px,${dy + 30}px) scale(.8)`; aim(e.clientX, e.clientY);
+    });
+    const end = e => {
+      if (pull?.b !== b) return;
+      const moved = pull.moved, on = ring.querySelector('.on'); pull = null; ring.classList.remove('pulled');
+      if (!moved) return;
+      b.dataset.moved = '1'; setTimeout(() => delete b.dataset.moved);
+      b.classList.remove('up'); b.style.transform = '';
+      if (on && e.type === 'pointerup') choose(on.dataset.to); else shut();
+    };
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+    b.addEventListener('click', () => { if (b.dataset.moved) return; open(name); ring.querySelector('g').focus({ preventScroll: true }); });
+    return b;
+  }));
+  if (made) { const s = document.createElement('span'); s.textContent = made; chips.append(s); }
+}
+function open(name, x, y) {
+  file = name; face = 0; made = ''; $('made').textContent = '';
+  chips.querySelector('span')?.remove();
+  const r = box.getBoundingClientRect(), wide = box.clientWidth, high = box.clientHeight;
+  const cx = x === undefined ? wide / 2 : x - r.left, cy = y === undefined ? R + 6 : y - r.top;
+  ring.style.left = `${Math.max(R + 4, Math.min(wide - R - 4, cx)) - R}px`;
+  ring.style.top = `${Math.max(R + 4, Math.min(high - R - 62, cy)) - R}px`;
+  ring.hidden = false; drawRing();
+}
+function shut() { ring.hidden = true; file = null; }
+const SVG = (tag, at) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+function drawRing() {
+  const list = FILES[file][face], n = list.length, svg = SVG('svg', { viewBox: '-132 -132 264 264' });
+  svg.append(SVG('circle', { r: 131, fill: '#17171aeb', stroke: '#ffffff40' }));
+  const at = (a, d) => `${(Math.sin(a) * d).toFixed(1)} ${(-Math.cos(a) * d).toFixed(1)}`;
+  list.forEach((to, i) => {
+    const mid = i / n * 2 * Math.PI, half = Math.PI / n, a = mid - half + .03, b = mid + half - .03, a2 = mid - half + .07, b2 = mid + half - .07, big = 2 * half > Math.PI ? 1 : 0;
+    const g = SVG('g', { role: 'button', tabindex: 0, 'data-to': to, 'aria-label': w.ring[to] || to });
+    g.append(SVG('path', { d: `M${at(a, 125)}A125 125 0 ${big} 1 ${at(b, 125)}L${at(b2, 46)}A46 46 0 ${big} 0 ${at(a2, 46)}Z` }));
+    const words = (w.ring[to] || to).split(n > 4 ? ' ' : '\n');
+    words.forEach((word, j) => { const t = SVG('text', { x: Math.sin(mid) * 87, y: -Math.cos(mid) * 87 + 5 + (j - (words.length - 1) / 2) * 17 }); t.textContent = word; g.append(t); });
+    g.addEventListener('click', () => choose(to));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(to); } });
+    svg.append(g);
+  });
+  const hub = SVG('g', { role: 'button', tabindex: 0, 'aria-label': face ? w.back : w.turn });
+  hub.append(SVG('path', { d: 'M0-37A37 37 0 1 1-.1-37Z' }));
+  const tab = SVG('text', { y: 1 }); tab.textContent = 'Tab';
+  hub.append(tab, SVG('circle', { cx: -5, cy: 15, r: 2.5, fill: face ? '#888' : '#fff' }), SVG('circle', { cx: 5, cy: 15, r: 2.5, fill: face ? '#fff' : '#888' }));
+  hub.addEventListener('click', turn);
+  hub.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); ring.querySelector('g').focus({ preventScroll: true }); } });
+  svg.append(hub); ring.replaceChildren(svg);
+}
+function turn() { face = 1 - face; drawRing(); if (pull?.moved) aim(pull.lx, pull.ly); }
+function aim(x, y) {
+  pull.lx = x; pull.ly = y;
+  const r = ring.getBoundingClientRect(), dx = x - r.left - R, dy = y - r.top - R, far = Math.hypot(dx, dy), list = [...ring.querySelectorAll('[data-to]')];
+  const i = Math.round(Math.atan2(dx, -dy) / (2 * Math.PI) * list.length + list.length) % list.length;
+  list.forEach((g, j) => g.classList.toggle('on', j === i && far > 42 && far < R));
+}
+function choose(to) {
+  const stem = file.split('.')[0], from = file.split('.')[1];
+  let words;
+  if (to === 'crop') words = w.crop;
+  else if (to === 'pages') words = w.pagesask;
+  else if (to === 'split') words = w.split;
+  else { const end = ENDING[to] || from; made = `${stem}${end === from ? ' (2)' : ''}.${end}`; words = w.made(`\u2066${made}\u2069`); }
+  const name = file; shut(); drawChips(); $('made').textContent = words;
+  chips.querySelector(`[data-file="${name}"]`).focus({ preventScroll: true });
+  if (!me.hidden) look('celebrate', 1780);
+}
+document.addEventListener('keydown', e => {
+  if (ring.hidden) return;
+  if (e.key === 'Tab' && pull?.moved) { e.preventDefault(); turn(); }
+  if (e.key === 'Escape') { const name = file; shut(); if (!pull) chips.querySelector(`[data-file="${name}"]`).focus({ preventScroll: true }); }
+});
+box.addEventListener('pointerdown', e => { if (e.target === box || e.target === chips) shut(); });
+
+/* ---------- Spoken commands ---------- */
+let answer = 0;
+function drawSays() {
+  $('says').replaceChildren(...w.says.map(([heard, said]) => {
+    const b = document.createElement('button'); b.textContent = `«${heard}»`;
+    if (lang === 'en') b.textContent = `“${heard}”`;
+    b.addEventListener('click', () => { clearTimeout(answer); pop([w.listen, w.sub]); if (!me.hidden) look('talk', 3000); answer = setTimeout(() => pop([heard, said]), 1100); });
+    return b;
+  }));
+}
 
 /* ---------- Installing, step by step ---------- */
 let at = 0, info = false;
@@ -343,6 +513,6 @@ measure();
 addEventListener('resize', () => { measure(); if (here && !me.held) { me.x = spot(here.dataset.side); me.goal = null; } wake(); });
 if (me.hidden) { $('guide').hidden = true; $('call').hidden = false; }
 const wanted = new URLSearchParams(location.search).get('lang') || store.get('lang');
-if (wanted === 'en') speak('en'); else { drawTabs(); drawSteps(); drawPlay(); }
+if (wanted === 'en') speak('en'); else { drawTabs(); drawSteps(); drawPlay(); drawDock(); drawSays(); drawChips(); }
 parts.forEach(p => middle.observe(p));
 document.fonts?.ready.then(wake);

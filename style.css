@@ -31,8 +31,9 @@ section h1,section h2,section .body>p{text-shadow:0 1px 14px #0008}
 [data-sky=asr]{--h1:#77704f;--h2:#4f5444;--h3:#26332f;--sx:78%;--sy:24%;--sun:#ffe19a}
 [data-sky=maghrib]{--h1:#85416a;--h2:#572f5c;--h3:#2a1a3f;--sx:9%;--sy:52%;--sun:#ffc27d}
 [data-sky=isha]{--h1:#222b57;--h2:#171e43;--h3:#0b0f27;--sx:82%;--sy:14%;--sun:#e8ecff}
-[data-part=first]{--sx:10%;--sy:58%}
-[data-part=about]{--sx:84%}
+/* The sun stands across from the words. */
+body[data-side=end]{--sx:82%}
+body[data-side=start]{--sx:9%}
 
 /* The site's own island. */
 .island{position:fixed;z-index:10;top:0;left:50%;transform:translateX(-50%);background:#000;border-radius:0 0 24px 24px;text-align:center;min-width:190px;max-width:calc(100vw - 24px)}
@@ -76,7 +77,31 @@ figure{margin:1.6em 0 0}figure img{display:block;width:100%;height:auto;border-r
 .tabs button{border:0;border-radius:12px;padding:.35em 1em;background:#06182880}
 .tabs button:hover{background:#061828c0}
 .tabs [aria-pressed=true],.steps [aria-pressed=true]{background:#fff;color:var(--night);font-weight:600}
-.cap{margin:.8em 0 0;min-height:3.6em}
+.cap{margin:.8em 0 0;min-height:3.6em}#made{min-height:1.9em}
+
+.pick [aria-pressed=true]{background:#fff;color:var(--night);border-color:#fff}
+.dockdesk{aspect-ratio:auto;height:230px}
+.dock{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;max-width:100%;background:#000;border-radius:14px 14px 0 0;padding:6px 12px 5px;white-space:nowrap}
+.dock.top{bottom:auto;top:0;border-radius:0 0 14px 14px}
+.dock button{position:relative;border:0;background:none;padding:0;width:36px;height:42px;flex:none}
+.dock button i{position:absolute;left:0;bottom:5px;width:36px;height:36px;background:url(img/dock.webp) 0 0/auto 36px;transform-origin:50% 100%;transition:transform .16s}
+.dock.top button i{transform-origin:50% 0}
+.dock button.open::after{content:"";position:absolute;bottom:0;left:50%;width:8px;height:3px;margin-left:-4px;border-radius:2px;background:#fff}
+.dock button.now::after{width:20px;margin-left:-10px;background:#2de2e6}
+.dock span{font-size:.72rem;line-height:1.35;text-align:center;padding:0 7px;font-variant-numeric:tabular-nums}
+.dock hr{width:1px;height:28px;border:0;background:#ffffff80;margin:0 6px}
+
+.wheelbox{position:relative;height:350px;border-radius:18px;border:6px solid #0a0c1c;background:linear-gradient(#1d3f5a,#4f6f6a 60%,#c79c62);margin-top:1.2em;overflow:hidden;user-select:none}
+.chips{position:absolute;inset:auto 0 14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chips button,.chips span{border:0;border-radius:12px;background:#fff;color:var(--night);padding:.45em 1em;font-size:.95rem;font-weight:600;direction:ltr;touch-action:none;cursor:grab;box-shadow:0 4px 14px #0004}
+.chips button.up{position:relative;z-index:3;pointer-events:none;opacity:.8}
+.chips span{background:#bff3d6;cursor:default;animation:drop .35s}
+.ring{position:absolute;z-index:2;width:264px;height:264px;direction:ltr}
+.ring svg{display:block;width:100%;height:100%;overflow:visible}
+.ring g{cursor:pointer;outline:none}.ring path{fill:#303034;transition:fill .12s}
+.ring text{fill:#fff;font:600 13px Alexandria,"Segoe UI",sans-serif;text-anchor:middle;pointer-events:none}
+.ring:not(.pulled) g:hover path,.ring g.on path,.ring g:focus-visible path{fill:#2de2e6}
+.ring:not(.pulled) g:hover text,.ring g.on text,.ring g:focus-visible text{fill:#06181a}
 
 .steps{scroll-margin-top:60px;list-style:none;padding:0;margin:1.6em 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .steps button{width:100%;height:100%;border:0;border-radius:14px;background:#ffffff1f;padding:.7em .8em;text-align:start;line-height:1.5}
@@ -109,11 +134,13 @@ footer{margin-top:2.4em;font-size:.94rem;display:flex;flex-wrap:wrap;gap:.2em .8
 
 @media(max-width:760px){
   .sun{width:50px;height:50px;opacity:.8}
-  [data-sky=dhuhr],[data-sky=asr],[data-sky=isha]{--sx:5%;--sy:12px}[data-sky=asr],[data-sky=isha]{--sx:81%}
-  [data-sky=fajr],[data-sky=maghrib]{--sx:78%;--sy:71%}
+  body[data-side=start],body[data-side=end]{--sx:81%}[data-sky=dhuhr],[data-sky=asr],[data-sky=isha]{--sy:12px}
+  [data-sky=fajr],[data-sky=maghrib]{--sy:71%}
   :root{--him:112px;--ground:26px}
   section{padding-top:76px;padding-bottom:calc(var(--ground) + var(--him) + 60px)}
   .steps{grid-template-columns:1fr 1fr}
+  .dock{padding:6px 6px 5px;overflow-x:auto;scrollbar-width:none}.chips{gap:7px}.chips button,.chips span{font-size:.8rem;padding:.5em .65em}.dock button{width:29px}.dock button i{width:30px;height:30px;background-size:auto 30px}.dock .more{display:none}
+  .dock span{padding:0 4px;font-size:.66rem}
   .say{font-size:.92rem;padding:.65em .9em;line-height:1.5}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

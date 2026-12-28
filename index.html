@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>رفيقي: صاحبك على شاشة ويندوز</title>
-<meta name="description" content="برنامج مجاني لويندوز: جزيرة فوق الشاشة فيها كل اللي بتحتاجه، ورفيق يفكّرك بالصلاة والأذكار.">
+<meta name="description" content="برنامج مجاني لويندوز: جزيرة ودوك، وتحويل ملفات بالسحب، وأوامر بصوتك، ورفيق يفكّرك بالصلاة والأذكار.">
 <meta property="og:title" content="رفيقي: صاحبك على شاشة ويندوز">
 <meta property="og:description" content="برنامج مجاني لويندوز 10 و 11. حمّله من هنا.">
 <meta property="og:image" content="https://thesnak.github.io/Rafiqi/img/share.jpg">
@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300..800&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
-<body data-sky="fajr">
+<body data-sky="fajr" data-side="end">
 <a class="skip" href="#download" data-t="skip">روح للتحميل على طول</a>
 
 <div class="sky" aria-hidden="true">
@@ -41,6 +41,9 @@
     <nav>
       <a href="#hello" data-t="n1">البداية</a>
       <a href="#show" data-t="n2">الجزيرة</a>
+      <a href="#dock" data-t="n8">الدوك</a>
+      <a href="#files" data-t="n9">تحويل الملفات</a>
+      <a href="#voice" data-t="n10">الأوامر الصوتية</a>
       <a href="#prayer" data-t="n3">الصلاة والأذكار</a>
       <a href="#friend" data-t="n4">رفيقي</a>
       <a href="#download" data-t="n5">التحميل</a>
@@ -79,7 +82,44 @@
   </div>
 </section>
 
-<section id="prayer" data-sky="asr" data-side="end">
+<section id="dock" data-sky="dhuhr" data-side="end">
+  <div class="body wide">
+    <h2 data-t="h8">دوك بدل شريط المهام</h2>
+    <p data-t="p8">برامجك المفتوحة والمثبتة، والإشعارات فوق كل برنامج، والبطارية والساعة. حطه تحت أو فوق أو على الجنب. اختار اللي يظهر عليه:</p>
+    <div class="acts pick" id="extras">
+      <button data-extra="prayer" aria-pressed="true" data-t="d1">الصلاة الجاية</button>
+      <button data-extra="cpu" aria-pressed="false" data-t="d2">المعالج والذاكرة</button>
+      <button data-extra="timer" aria-pressed="false" data-t="d3">المؤقت</button>
+      <button id="ontop" aria-pressed="false" data-t="d4">خليه فوق</button>
+    </div>
+    <div class="desk dockdesk" id="dockdesk"><div class="dock" id="dockbar" dir="ltr"></div></div>
+    <p class="fine" data-t="d5">بيبدأ مقفول. شغّله من الإعدادات، صفحة «شريط المهام»، وترجع لشريط ويندوز في أي وقت بكليك يمين.</p>
+  </div>
+</section>
+
+<section id="files" data-sky="asr" data-side="start">
+  <div class="body wide">
+    <h2 data-t="h9">اسحب الملف، وحوّله في مكانه</h2>
+    <p data-t="p9">امسك Ctrl واسحب أي ملف، تتفتح عجلة عند الماوس. سيبه على الصيغة اللي عايزها. جرّبها هنا: اسحب ملف، أو اضغط عليه.</p>
+    <div class="wheelbox" id="wheelbox">
+      <div class="ring" id="ring" hidden></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <p class="cap" id="made" aria-live="polite"></p>
+    <p class="fine" data-t="w1">بتحوّل الصور والصوت والفيديو وPDF وWord وExcel وPowerPoint، وكله على جهازك. ملفات Office محتاجة Microsoft Office أو LibreOffice. شغّل العجلة من الإعدادات، صفحة «التبويبات».</p>
+  </div>
+</section>
+
+<section id="voice" data-sky="asr" data-side="end">
+  <div class="body">
+    <h2 data-t="h10">قولها بالمصري، وهو ينفّذ</h2>
+    <p data-t="p10">دوس Ctrl+Alt+Space واتكلم. صوتك بيتفهم على جهازك وما بيتبعتش لحد. اختار جملة وبص فوق:</p>
+    <div class="acts" id="says"></div>
+    <p class="fine" data-t="v1">وتقدر تعمل أوامر بكلامك إنت: جملة تفتح موقع أو برنامج أو كذا حاجة مرة واحدة. الأوامر بتبدأ مقفولة، وأول مرة بتحمّل ملف فهم الصوت من صفحتها في الإعدادات.</p>
+  </div>
+</section>
+
+<section id="prayer" data-sky="maghrib" data-side="start">
   <div class="body">
     <h2 data-t="h3">الصلاة ما تفوتكش وإنت مركّز</h2>
     <p data-t="p3">تنبيه قبل الأذان بعشر دقايق، وتنبيه وقت الأذان، وأذكار بعد كل صلاة. وفي الصباح والمساء وقبل النوم كمان.</p>
@@ -97,7 +137,7 @@
   </div>
 </section>
 
-<section id="friend" data-sky="maghrib" data-side="start">
+<section id="friend" data-sky="isha" data-side="end">
   <div class="body">
     <h2 data-t="h4">رفيق بيتحرك بجد</h2>
     <p data-t="p4">بيمشي على سطح المكتب، ويقعد يقرا، ويروح بيته. امسكه بالماوس وسيبه في أي حتة، أو قوله يعمل إيه:</p>
@@ -112,7 +152,7 @@
   </div>
 </section>
 
-<section id="download" data-sky="isha" data-side="end">
+<section id="download" data-sky="isha" data-side="start">
   <div class="body wide">
     <h2 data-t="h5">حمّله وركّبه في دقيقتين</h2>
     <div class="acts">
@@ -128,7 +168,7 @@
   </div>
 </section>
 
-<section id="first" data-sky="fajr" data-side="start">
+<section id="first" data-sky="fajr" data-side="end">
   <div class="body">
     <h2 data-t="h6">أول ما يشتغل</h2>
     <dl>
@@ -142,7 +182,7 @@
   </div>
 </section>
 
-<section id="about" data-sky="dhuhr" data-side="end">
+<section id="about" data-sky="dhuhr" data-side="start">
   <div class="body">
     <h2 data-t="h7">أنا محمد محمود، أبو عبيدة</h2>
     <p class="lead" data-t="p7">مهندس بيانات ضخمة في Fingerprint Consultancy، ومدرّس ذكاء اصطناعي وتحليل بيانات، وطالب ماجستير في الذكاء الاصطناعي والبيانات الضخمة.</p>
@@ -167,6 +207,6 @@
   <button class="him" id="him" data-ta="him" aria-label="رفيقي: اضغط يسلّم عليك"><span id="figure"></span></button>
 </aside>
 <button class="call" id="call" hidden data-t="call">نادي رفيقي</button>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
