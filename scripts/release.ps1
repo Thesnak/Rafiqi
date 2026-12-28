@@ -102,8 +102,9 @@ try {
     }
     Step 'Tag' { git tag "v$Version" }
     Step 'Push' { git push origin HEAD "v$Version" }
+    # The repository by name: with PixelPerch's as a second remote, gh can't choose.
     # All files at once: "latest" must never have one without the others.
     $text = Join-Path $dist 'notes.md'
     [IO.File]::WriteAllText($text, $(if ($Notes) { $Notes } else { "Rafiqi $Version" }))
-    Step 'Release' { & $Gh release create "v$Version" @files --title "Rafiqi $Version" --notes-file $text --latest }
+    Step 'Release' { & $Gh release create "v$Version" @files --repo Thesnak/Rafiqi --title "Rafiqi $Version" --notes-file $text --latest }
 } finally { Pop-Location }
