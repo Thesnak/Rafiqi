@@ -93,7 +93,7 @@ impl Tray {
             let mut nid = self.data();
             nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
             nid.uCallbackMessage = WM_APP_TRAY;
-            // Icon resource 1 from res/app.rc.
+            // Icon resource 1 from build.rs.
             if let Ok(inst) = GetModuleHandleW(None) {
                 nid.hIcon = LoadIconW(Some(inst.into()), PCWSTR(1 as _)).unwrap_or_default();
             }

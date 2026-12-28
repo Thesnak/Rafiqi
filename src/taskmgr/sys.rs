@@ -416,6 +416,12 @@ mod tests {
     /// What opening each source again and again leaves behind:
     /// cargo test live_memory_of_the_sources -- --ignored --nocapture
     #[test]
+    fn the_program_says_what_it_is() {
+        let me = std::env::current_exe().unwrap();
+        assert_eq!(file_description(&me.display().to_string()).as_deref(), Some("Rafiqi"), "see details() in build.rs");
+    }
+
+    #[test]
     #[ignore]
     fn live_memory_of_the_sources() {
         use crate::render::device::tests::memory;

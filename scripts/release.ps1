@@ -68,6 +68,9 @@ try {
         $setup = Join-Path $dist "Rafiqi-Setup$($kind.End).exe"
         $offer = Join-Path $dist "update$($kind.End).json"
         Copy-Item $kind.Exe $setup -Force
+        # A nameless program is what scanners guess to be a trojan.
+        $says = (Get-Item $setup).VersionInfo
+        if ($says.FileVersion -ne $Version -or -not $says.CompanyName -or -not $says.ProductName) { throw 'The program does not say its name, maker and version' }
         & (Join-Path $PSScriptRoot 'sign-update.ps1') -File $setup -Version $Version -Out $offer -Keys $Keys | Out-Null
         # The portable copy (#31): the app in a folder of its own. Its settings
         # stay in a data folder beside it, and updates replace it where it is.
@@ -93,6 +96,11 @@ try {
         Compress-Archive -Path "$box\Rafiqi" -DestinationPath $zip -Force
         Remove-Item -Recurse -Force $box
         $setup, $zip, $offer
+    }
+    # Defender's opinion here; its cloud may still think otherwise on another PC.
+    $scanner = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+    if (Test-Path $scanner) {
+        foreach ($file in $files | Where-Object { $_ -notlike '*.json' }) { Step "Scan $(Split-Path $file -Leaf)" { & $scanner -Scan -ScanType 3 -File $file -DisableRemediation } }
     }
     Write-Host "Ready: $($files -join ', ')"
 

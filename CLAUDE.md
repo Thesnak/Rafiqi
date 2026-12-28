@@ -330,6 +330,11 @@ gives it to the exe in its folder.
   trusting it can't be abused. A new package therefore means a new certificate
   and one more administrator question for everybody. Avoid changing
   `package\content`.
+- **The exe says its name, maker and version** (`details` in `build.rs`). Up to 1.6.1 it
+  didn't, and Defender's guesswork called the setup `Trojan:Win32/Bearfoos.A!ml` on
+  another PC. It is still unsigned, so a new release can be suspected again: the way out is
+  https://www.microsoft.com/wdsi/filesubmission (the owner signs in), never telling
+  people to switch Defender off or to allow it.
 - The setup runs in the downloads folder and asks for an administrator, so it
   loads DLLs only from System32 (`build.rs`, `setup::run`). Keep that.
 

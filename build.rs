@@ -1,8 +1,7 @@
-// Embeds res/app.rc (Windows manifest: per-monitor DPI v2, long paths; the
-// app icon).
+// Embeds the Windows manifest (res/app.manifest: per-monitor DPI v2, long
+// paths), the app icon, and what Windows shows as the program's details.
 fn main() {
     pack_languages();
-    println!("cargo:rerun-if-changed=res/app.rc");
     println!("cargo:rerun-if-changed=res/app.manifest");
     println!("cargo:rerun-if-changed=res/rafiqi.ico");
     // Its DLLs come from System32 only: the setup runs in the downloads
@@ -10,15 +9,14 @@ fn main() {
     println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
     let store = std::env::var_os("CARGO_FEATURE_STORE").is_some();
     let arm = std::env::var("CARGO_CFG_TARGET_ARCH").is_ok_and(|a| a == "aarch64");
-    let rc = if store || arm { other_resources(store, arm) } else { "res/app.rc".into() };
-    embed_resource::compile(rc, embed_resource::NONE)
+    embed_resource::compile(resources(store, arm), embed_resource::NONE)
         .manifest_required()
-        .expect("failed to compile res/app.rc");
+        .expect("failed to compile the resources");
 }
 
-/// The resources with another manifest. The Store's package gives the app its
-/// identity, so its manifest names no other package; ARM's names its processor.
-fn other_resources(store: bool, arm: bool) -> std::path::PathBuf {
+/// The resources. The Store's package gives the app its identity, so its
+/// manifest names no other package; ARM's names its processor.
+fn resources(store: bool, arm: bool) -> std::path::PathBuf {
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
     let here = std::env::current_dir().expect("the project's folder");
     let manifest = std::fs::read_to_string("res/app.manifest").expect("app.manifest");
@@ -28,11 +26,34 @@ fn other_resources(store: bool, arm: bool) -> std::path::PathBuf {
     let text = kept.join("\n");
     assert_eq!(text.matches(x64).count(), 1, "one processor");
     let text = if arm { text.replace(x64, arm64) } else { text };
-    std::fs::write(out.join("other.manifest"), text).expect("other.manifest");
+    std::fs::write(out.join("app.manifest"), text).expect("app.manifest");
     let path = |p: std::path::PathBuf| p.display().to_string().replace('\\', "/");
-    let rc = format!("1 24 \"{}\"\n1 ICON \"{}\"\n", path(out.join("other.manifest")), path(here.join("res/rafiqi.ico")));
-    std::fs::write(out.join("other.rc"), rc).expect("other.rc");
-    out.join("other.rc")
+    let rc = format!("1 24 \"{}\"\n1 ICON \"{}\"\n{}", path(out.join("app.manifest")), path(here.join("res/rafiqi.ico")), details());
+    std::fs::write(out.join("app.rc"), rc).expect("app.rc");
+    out.join("app.rc")
+}
+
+/// Name, maker and version, as Properties shows them. A program without them
+/// looks nameless to people, and suspicious to virus scanners.
+fn details() -> String {
+    let version = std::env::var("CARGO_PKG_VERSION").expect("the version");
+    let number = format!("{},0", version.replace('.', ","));
+    let lines: String = [
+        ("CompanyName", "Thesnak"),
+        ("FileDescription", "Rafiqi"),
+        ("FileVersion", version.as_str()),
+        ("LegalCopyright", "Copyright (c) 2026 Rover1218, Thesnak. MIT License."),
+        ("ProductName", "Rafiqi"),
+        ("ProductVersion", version.as_str()),
+        ("Comments", "https://github.com/Thesnak/Rafiqi"),
+    ]
+    .iter()
+    .map(|(name, value)| format!("VALUE \"{name}\", \"{value}\"\n"))
+    .collect();
+    // 0x40004: Windows, 1: a program. 0409 and 1200: English, in Unicode.
+    format!(
+        "1 VERSIONINFO\nFILEVERSION {number}\nPRODUCTVERSION {number}\nFILEOS 0x40004\nFILETYPE 1\nBEGIN\nBLOCK \"StringFileInfo\"\nBEGIN\nBLOCK \"040904b0\"\nBEGIN\n{lines}END\nEND\nBLOCK \"VarFileInfo\"\nBEGIN\nVALUE \"Translation\", 0x409, 1200\nEND\nEND\n"
+    )
 }
 
 /// Packs the translations with Windows' own compression; src/i18n/pack.rs
