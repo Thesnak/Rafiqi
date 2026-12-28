@@ -770,7 +770,6 @@ The backup couldn't be saved.	Không thể lưu bản sao lưu.
 This is no Rafiqi backup, or it is damaged.	Đây không phải bản sao lưu của Rafiqi, hoặc tệp đã hỏng.
 The backup couldn't be restored. Nothing was changed.	Không thể khôi phục bản sao lưu. Chưa có gì thay đổi.
 Prayer times and azkar	Giờ cầu nguyện và azkar
-Set your city and country in config.toml	Đặt thành phố và quốc gia trong config.toml
 Rafiqi	Rafiqi
 He comes down under the island with prayers and reminders	Xuất hiện dưới đảo khi có giờ cầu nguyện và lời nhắc
 Azkar and Quran	Azkar và Kinh Koran
@@ -837,12 +836,9 @@ In front of other windows	Phía trước các cửa sổ khác
 Go home by himself	Tự về nhà
 Now and then, and to bed at night	Thỉnh thoảng, và đi ngủ vào ban đêm
 Say hello at the start	Chào khi khởi động
-Your name goes into config.toml	Tên của bạn ghi trong config.toml
 Focus session	Phiên tập trung
-Minutes	Phút
 Break after it	Giờ nghỉ sau đó
 Remind me to drink	Nhắc tôi uống nước
-Every so many minutes; 0 is off	Cứ mỗi bấy nhiêu phút; 0 là tắt
 Remind me to rest my eyes	Nhắc tôi cho mắt nghỉ ngơi
 Start a focus session	Bắt đầu phiên tập trung
 Remind me of the prayer in 5 minutes	Nhắc tôi cầu nguyện sau 5 phút
@@ -852,3 +848,71 @@ Reminders on again	Bật lại lời nhắc
 No reminders for 30 minutes	Không nhắc trong 30 phút
 No reminders for an hour	Không nhắc trong một giờ
 No reminders for 3 hours	Không nhắc trong 3 giờ
+A sound file from your PC, played at each adhan	Tệp âm thanh trên PC của bạn, phát vào mỗi giờ adhan
+A verse or a dhikr now and then, through the day	Thỉnh thoảng một câu kinh hoặc dhikr trong ngày
+Another city	Thành phố khác
+Apps and data	Ứng dụng và dữ liệu
+At the desk	Bên bàn làm việc
+Azkar with the prayers	Azkar theo giờ cầu nguyện
+Back to the first Rafiqi	Quay lại Rafiqi ban đầu
+Change his look	Đổi diện mạo
+Cheering	Ăn mừng
+Choose a file	Chọn tệp
+Choose your city below.	Chọn thành phố của bạn bên dưới.
+Companion	Bạn đồng hành
+Copied	Đã sao chép
+Copy each prompt, make the picture, and save it in the folder under its name	Sao chép từng prompt, tạo ảnh rồi lưu vào thư mục theo đúng tên
+Copy prompt	Sao chép prompt
+Country	Quốc gia
+Dhikr	Dhikr
+Each time he comes to the desktop	Mỗi khi cậu ấy ra màn hình nền
+Focus sessions	Các phiên tập trung
+Greeting	Lời chào
+He stands where you put him	Cậu ấy đứng nơi bạn đặt
+He walks on your desktop and comes down with your prayers and reminders.	Cậu ấy đi trên màn hình nền và xuống cùng giờ cầu nguyện và lời nhắc.
+His house	Nhà của cậu ấy
+His look	Diện mạo
+How often	Tần suất
+In English too	Cũng bằng tiếng Anh
+In English, as on a map	Bằng tiếng Anh, như trên bản đồ
+Island and dock	Đảo và dock
+Make the standing one first and attach it with the others. He cuts out the movements himself.	Tạo ảnh đứng trước rồi đính kèm với các ảnh khác. Cậu ấy tự cắt các chuyển động.
+Morning, evening, before sleep and after each prayer; on with the prayer times	Sáng, tối, trước khi ngủ và sau mỗi lần cầu nguyện; bật cùng giờ cầu nguyện
+No file chosen	Chưa chọn tệp
+On the desktop	Trên màn hình nền
+Open pictures folder	Mở thư mục ảnh
+Play	Phát
+Prayer times	Giờ cầu nguyện
+Press yours; its country and way of calculating come with it	Nhấn thành phố của bạn; quốc gia và cách tính đi kèm
+Reading	Đọc sách
+Reminders and focus	Lời nhắc và tập trung
+Rest	Nghỉ ngơi
+Right-click Rafiqi on the desktop to start one	Nhấp chuột phải vào Rafiqi trên màn hình nền để bắt đầu
+Say hello	Chào hỏi
+See one now	Xem thử ngay
+Small reminders	Lời nhắc nhỏ
+Sound of the adhan	Âm thanh adhan
+Standing (first, with your photo)	Đứng (làm trước, kèm ảnh của bạn)
+Stay in one place	Đứng yên một chỗ
+Stop	Dừng
+Switch prayer times on to see them here.	Bật giờ cầu nguyện để xem tại đây.
+Talking	Nói chuyện
+The adhan	Adhan
+The adhan, ten minutes before it, and azkar after each prayer	Adhan, trước đó mười phút, và azkar sau mỗi lần cầu nguyện
+The one your country follows	Cách mà quốc gia bạn dùng
+Today's prayers, your city and the adhan	Giờ cầu nguyện hôm nay, thành phố và adhan
+Verse	Câu kinh
+Waiting for the times. If they don't come, check the city's name and the internet connection.	Đang chờ giờ. Nếu không có, hãy kiểm tra tên thành phố và kết nối internet.
+Walking	Đi bộ
+Water	Nước
+Water, rest and focus sessions	Uống nước, nghỉ ngơi và phiên tập trung
+Waving	Vẫy tay
+Way of calculating	Cách tính
+What he calls you; it stays on this PC	Tên cậu ấy gọi bạn; chỉ lưu trên PC này
+Where he walks, how he looks and what he calls you	Nơi cậu ấy đi, diện mạo và cách gọi bạn
+Where you are	Nơi bạn ở
+With prayers and reminders	Cùng giờ cầu nguyện và lời nhắc
+Write your name	Nhập tên của bạn
+Your city	Thành phố của bạn
+Your name	Tên của bạn
+Your own pictures	Ảnh của riêng bạn

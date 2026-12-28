@@ -11,6 +11,12 @@ pub fn saved_times() -> Option<Times> {
     watch::saved().map(|s| s.times)
 }
 
+/// Today's times and Hijri date for the place in the settings; `None` until
+/// they have come.
+pub fn today(cfg: &crate::config::PrayerCfg) -> Option<(Times, String)> {
+    watch::saved().filter(|s| s.place == watch::place(cfg)).map(|s| (s.times, s.hijri))
+}
+
 pub use sound::{play, playing, stop};
 
 pub use watch::watch;

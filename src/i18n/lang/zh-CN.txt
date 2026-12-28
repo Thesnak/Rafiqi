@@ -770,7 +770,6 @@ The backup couldn't be saved.	无法保存备份。
 This is no Rafiqi backup, or it is damaged.	这不是 Rafiqi 备份，或者文件已损坏。
 The backup couldn't be restored. Nothing was changed.	无法恢复备份。没有任何更改。
 Prayer times and azkar	礼拜时间与记主词
-Set your city and country in config.toml	在 config.toml 中设置城市和国家
 Rafiqi	Rafiqi
 He comes down under the island with prayers and reminders	礼拜和提醒时，他会从灵动岛下方出现
 Azkar and Quran	记主词与古兰经
@@ -837,12 +836,9 @@ In front of other windows	显示在其他窗口前面
 Go home by himself	自己回家
 Now and then, and to bed at night	不时回家，晚上回去睡觉
 Say hello at the start	启动时打招呼
-Your name goes into config.toml	你的名字写在 config.toml 中
 Focus session	专注时段
-Minutes	分钟
 Break after it	之后的休息
 Remind me to drink	提醒我喝水
-Every so many minutes; 0 is off	每隔多少分钟；0 为关闭
 Remind me to rest my eyes	提醒我让眼睛休息
 Start a focus session	开始专注
 Remind me of the prayer in 5 minutes	5 分钟后提醒我礼拜
@@ -852,3 +848,71 @@ Reminders on again	重新开启提醒
 No reminders for 30 minutes	30 分钟内不提醒
 No reminders for an hour	一小时内不提醒
 No reminders for 3 hours	3 小时内不提醒
+A sound file from your PC, played at each adhan	您电脑上的声音文件，每次宣礼时播放
+A verse or a dhikr now and then, through the day	一天中不时出现一节经文或赞念
+Another city	其他城市
+Apps and data	应用和数据
+At the desk	在书桌前
+Azkar with the prayers	随礼拜的赞念
+Back to the first Rafiqi	恢复最初的 Rafiqi
+Change his look	更换形象
+Cheering	欢呼
+Choose a file	选择文件
+Choose your city below.	请在下方选择您的城市。
+Companion	伙伴
+Copied	已复制
+Copy each prompt, make the picture, and save it in the folder under its name	复制每个提示词，制作图片，并以对应名称保存到文件夹
+Copy prompt	复制提示词
+Country	国家
+Dhikr	赞念
+Each time he comes to the desktop	每次来到桌面时
+Focus sessions	专注时段
+Greeting	问候
+He stands where you put him	站在您放置他的地方
+He walks on your desktop and comes down with your prayers and reminders.	他在您的桌面上走动，并带着礼拜和提醒下来。
+His house	他的房子
+His look	他的形象
+How often	频率
+In English too	也用英文
+In English, as on a map	用英文，与地图上一致
+Island and dock	灵动岛和程序坞
+Make the standing one first and attach it with the others. He cuts out the movements himself.	先做站立图，并附在其他图的提示中。动作由他自己裁切。
+Morning, evening, before sleep and after each prayer; on with the prayer times	早晚、睡前及每次礼拜后；随礼拜时间一起开启
+No file chosen	未选择文件
+On the desktop	在桌面上
+Open pictures folder	打开图片文件夹
+Play	播放
+Prayer times	礼拜时间
+Press yours; its country and way of calculating come with it	点击您的城市，国家和计算方法会一并设置
+Reading	阅读
+Reminders and focus	提醒与专注
+Rest	休息
+Right-click Rafiqi on the desktop to start one	右键点击桌面上的 Rafiqi 开始
+Say hello	打招呼
+See one now	立即查看
+Small reminders	小提醒
+Sound of the adhan	宣礼声音
+Standing (first, with your photo)	站立（先做，附上您的照片）
+Stay in one place	待在原地
+Stop	停止
+Switch prayer times on to see them here.	开启礼拜时间即可在此查看。
+Talking	说话
+The adhan	宣礼
+The adhan, ten minutes before it, and azkar after each prayer	宣礼、提前十分钟，以及每次礼拜后的赞念
+The one your country follows	您所在国家采用的方法
+Today's prayers, your city and the adhan	今日礼拜、您的城市和宣礼
+Verse	经文
+Waiting for the times. If they don't come, check the city's name and the internet connection.	正在等待时间。如果没有出现，请检查城市名称和网络连接。
+Walking	行走
+Water	喝水
+Water, rest and focus sessions	喝水、休息和专注时段
+Waving	挥手
+Way of calculating	计算方法
+What he calls you; it stays on this PC	他对您的称呼；仅保存在这台电脑上
+Where he walks, how he looks and what he calls you	他在哪里走动、长什么样、怎么称呼您
+Where you are	您的位置
+With prayers and reminders	随礼拜和提醒出现
+Write your name	输入您的名字
+Your city	您的城市
+Your name	您的名字
+Your own pictures	您自己的图片

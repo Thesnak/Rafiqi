@@ -14,6 +14,7 @@ use windows::Foundation::Numerics::Vector2;
 use windows::UI::Composition::Desktop::DesktopWindowTarget;
 use windows::UI::Composition::{CompositionDrawingSurface, CompositionStretch, SpriteVisual};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
 use windows::Win32::Graphics::Dwm::{
     DWMSBT_MAINWINDOW, DWMWA_CAPTION_COLOR, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE,
     DwmExtendFrameIntoClientArea,
@@ -41,21 +42,24 @@ use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{SaveError, toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
 use crate::rafiqi::custom;
-use super::model::{Control, Page, Row, cards, chosen_language, languages, needs, pages, slider_toml, slider_value, toggle_panel};
+use super::model::{CITIES, City, Control, GROUPS, METHODS, MINUTES, Page, Row, cards, named, chosen_language, languages, needs, pages, slider_toml, slider_value, toggle_panel};
 use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
 use crate::backup;
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
 use crate::layout::RectF;
 use crate::log;
+use crate::events::{AppEvent, EventSender};
+use crate::monitors;
+use crate::prayer::{Kind, Times};
 use crate::render::device::RenderDevice;
 use crate::update::Status;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::touch;
 
 const CLASS: PCWSTR = w!("RafiqiSettings");
-const START_W: f32 = 940.0;
-const START_H: f32 = 660.0;
+const START_W: f32 = 1000.0;
+const START_H: f32 = 800.0;
 const MIN_W: f32 = 780.0;
 const MIN_H: f32 = 520.0;
 const SIDEBAR_W: f32 = 236.0;
@@ -71,21 +75,27 @@ const TOP: f32 = 104.0;
 const CONTENT_MAX_W: f32 = 1400.0;
 /// Between two cards.
 const CARD_GAP: f32 = 18.0;
+/// The words over a card: the room they add above it.
+const HEAD_H: f32 = 32.0;
+/// How strong a setting that does nothing now is drawn.
+const PALE: f32 = 0.38;
 /// Room left under the last card when scrolled to the end.
 const BOTTOM_ROOM: f32 = 28.0;
 const WHEEL_STEP: f32 = 60.0;
 /// The sidebar's pages: where the first is, how far apart, how tall.
 const NAV_TOP: f32 = 82.0;
-const NAV_STEP: f32 = 38.0;
-const NAV_H: f32 = 36.0;
+const NAV_STEP: f32 = 32.0;
+const NAV_H: f32 = 30.0;
+/// A group's caption over its pages.
+const NAV_CAPTION: f32 = 28.0;
 /// From the window's side to a sidebar line.
 const NAV_X: f32 = 8.0;
 /// A sidebar line's icon, and the accent bar of the chosen one.
 const NAV_ICON: f32 = 16.0;
 const NAV_BAR_W: f32 = 3.0;
 const NAV_BAR_H: f32 = 16.0;
-/// The origin link's gap from the sidebar's foot, and its heart's colour.
-const ORIGIN_FOOT: f32 = 16.0;
+/// The origin link's gap from the last page, and its heart's colour.
+const ORIGIN_GAP: f32 = 8.0;
 const ORIGIN_PINK: Rgba = Rgba(0xE0, 0x4F, 0x8A, 0xFF);
 /// The island preview at the top of Appearance.
 const PREVIEW_H: f32 = 122.0;
@@ -121,6 +131,14 @@ enum Hit {
     AdhanTry,
     AdhanStop,
     AdhanRemove,
+    /// Types into this line.
+    Type(&'static str, &'static str),
+    /// Calls him down to do this.
+    Summon(Kind),
+    City(usize),
+    Method(u8),
+    /// Down to the card of his pictures.
+    ToLook,
     VoiceDownload,
     VoiceDelete,
     VoiceAdd,
@@ -171,10 +189,14 @@ const SLIDE_FRAME_MS: u32 = 15;
 const TIMER_ADHAN: usize = 5;
 /// Looks again while Whisper downloads or a command is taught.
 const TIMER_VOICE: usize = 6;
+/// Keeps today's prayers and the adhan's buttons true while their page is open.
+const TIMER_PRAYER: usize = 7;
+const PRAYER_MS: u32 = 1000;
 
 struct Win {
     hwnd: HWND,
     dev: RenderDevice,
+    tx: EventSender,
     _target: DesktopWindowTarget,
     content: SpriteVisual,
     surface: CompositionDrawingSurface,
@@ -198,6 +220,15 @@ struct View {
     page: usize,
     cfg: Config,
     scroll: f32,
+    /// The sidebar's own.
+    nav_scroll: f32,
+    /// What is typed now: its table, its key and the words so far.
+    typing: Option<(&'static str, &'static str, Field)>,
+    /// Him, for the card at the top of his page, and which of his looks it is.
+    figure: Option<custom::Picture>,
+    figure_of: Option<custom::Look>,
+    /// Today's prayers and Hijri date, once they have come.
+    today: Option<(Times, String)>,
     /// Slider being dragged: (row index, track, value shown).
     drag: Option<(usize, RectF, f32)>,
     /// Whose steps "Your calendars" shows.
@@ -217,7 +248,7 @@ struct View {
 }
 
 /// Opens the Settings window, or brings it forward if it is already open.
-pub fn open(dev: &RenderDevice) {
+pub fn open(dev: &RenderDevice, tx: &EventSender) {
     let open = OPEN.with(|o| o.get());
     if open != 0 {
         let h = HWND(open as *mut _);
@@ -229,7 +260,7 @@ pub fn open(dev: &RenderDevice) {
         }
         return;
     }
-    if let Err(e) = create(dev) {
+    if let Err(e) = create(dev, tx) {
         log::debug(&format!("settings window failed: {e}"));
     }
 }
@@ -250,7 +281,21 @@ pub fn reread() {
     }
 }
 
-fn create(dev: &RenderDevice) -> Result<()> {
+/// Where the window opens: `size`, or what the screen has room for, in the
+/// middle of the work area `(left, top, right, bottom)`.
+fn first_place((w, h): (i32, i32), area: (i32, i32, i32, i32)) -> (i32, i32, i32, i32) {
+    let (aw, ah) = (area.2 - area.0, area.3 - area.1);
+    let (w, h) = (w.min(aw), h.min(ah));
+    (area.0 + (aw - w) / 2, area.1 + (ah - h) / 2, w, h)
+}
+
+fn work_area_of(hwnd: HWND) -> (i32, i32, i32, i32) {
+    let all = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
+    let area = monitors::info_for(all).and_then(|m| monitors::work_area(m.rect));
+    area.map_or((0, 0, i32::MAX, i32::MAX), |a| (a.left, a.top, a.right, a.bottom))
+}
+
+fn create(dev: &RenderDevice, tx: &EventSender) -> Result<()> {
     unsafe {
         let instance = GetModuleHandleW(None)?;
         let wc = WNDCLASSEXW {
@@ -283,9 +328,10 @@ fn create(dev: &RenderDevice) -> Result<()> {
             None,
         )?;
         let scale = GetDpiForWindow(hwnd) as f32 / 96.0;
-        let _ = SetWindowPos(hwnd, None, 0, 0, (START_W * scale) as i32, (START_H * scale) as i32, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE);
+        let (x, y, cw, ch) = first_place(((START_W * scale) as i32, (START_H * scale) as i32), work_area_of(hwnd));
+        let _ = SetWindowPos(hwnd, None, x, y, cw, ch, SWP_NOZORDER | SWP_NOACTIVATE);
         glass(hwnd);
-        let win = Win::new(hwnd, dev.clone(), scale)?;
+        let win = Win::new(hwnd, dev.clone(), tx.clone(), scale)?;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, Box::into_raw(Box::new(win)) as isize);
         OPEN.with(|o| o.set(hwnd.0 as isize));
         let _ = ShowWindow(hwnd, SW_SHOWNORMAL);
@@ -365,7 +411,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM)
 }
 
 impl Win {
-    fn new(hwnd: HWND, dev: RenderDevice, scale: f32) -> Result<Win> {
+    fn new(hwnd: HWND, dev: RenderDevice, tx: EventSender, scale: f32) -> Result<Win> {
         // What an earlier window was told is no news; a dialog still up is.
         backup::forget();
         if backup::state() == backup::State::Choosing {
@@ -385,11 +431,12 @@ impl Win {
         Ok(Win {
             hwnd,
             dev,
+            tx,
             _target: target,
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, copied: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, nav_scroll: 0.0, typing: None, figure: None, figure_of: None, today: None, drag: None, provider: 0, apps_said: None, copied: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
             hits: Vec::new(),
             finger: None,
             tracking: false, teaching: false, browsing: false,
@@ -413,8 +460,32 @@ impl Win {
                 self.view.cfg = read_config();
                 // Back from the folder with new pictures of Rafiqi, perhaps.
                 crate::rafiqi::desktop::look_again(false);
+                if wparam.0 & 0xFFFF == 0 {
+                    self.keep_typed();
+                }
+                self.arrive();
                 self.redraw();
                 return None;
+            }
+            WM_CHAR if self.view.typing.is_some() => {
+                match char::from_u32(wparam.0 as u32) {
+                    Some('\r') => self.keep_typed(),
+                    Some('\u{1b}') => self.view.typing = None,
+                    // Ctrl+V.
+                    Some('\u{16}') => {
+                        let text = crate::clipboard::watch::read_text(self.hwnd).unwrap_or_default();
+                        if let Some((.., field)) = self.view.typing.as_mut() {
+                            field.paste(&text);
+                        }
+                    }
+                    Some(ch) => {
+                        if let Some((.., field)) = self.view.typing.as_mut() {
+                            field.type_char(ch);
+                        }
+                    }
+                    None => {}
+                }
+                self.redraw();
             }
             WM_CHAR if editing().is_some() => {
                 let typed = char::from_u32(wparam.0 as u32);
@@ -458,7 +529,7 @@ impl Win {
                     *moved = *moved || touch::is_drag(x - *sx, y - *sy);
                     if *moved {
                         // The page follows the finger, and nothing stays pressed.
-                        self.view.scroll -= y - *last;
+                        if *sx < SIDEBAR_W { self.view.nav_scroll -= y - *last } else { self.view.scroll -= y - *last }
                         *last = y;
                         self.view.ptr = Pointer::default();
                         self.redraw();
@@ -497,7 +568,8 @@ impl Win {
             WM_MOUSELEAVE => self.on_leave(),
             WM_MOUSEWHEEL => {
                 let delta = ((wparam.0 >> 16) & 0xFFFF) as i16 as f32;
-                self.view.scroll -= delta / 120.0 * WHEEL_STEP;
+                let by = delta / 120.0 * WHEEL_STEP;
+                if self.view.ptr.at.is_some_and(|(x, _)| x < SIDEBAR_W) { self.view.nav_scroll -= by } else { self.view.scroll -= by }
                 self.redraw();
             }
             WM_TIMER if wparam.0 == TIMER_APPS => {
@@ -561,6 +633,16 @@ impl Win {
                 }
                 self.redraw();
             }
+            WM_TIMER if wparam.0 == TIMER_PRAYER => {
+                if self.view.shows(|c| matches!(c, Control::PrayerToday)) {
+                    self.view.today = crate::prayer::today(&self.view.cfg.prayer);
+                } else {
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd), TIMER_PRAYER);
+                    }
+                }
+                self.redraw();
+            }
             WM_TIMER if wparam.0 == TIMER_ADHAN => {
                 let (up, chosen) = crate::prayer::sound::chosen();
                 if let Some(path) = chosen {
@@ -582,9 +664,10 @@ impl Win {
     }
 
     fn dip(&self, lparam: LPARAM) -> (f32, f32) {
-        let x = (lparam.0 & 0xFFFF) as i16 as f32;
-        let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as f32;
-        (x / self.scale, y / self.scale)
+        let x = (lparam.0 & 0xFFFF) as i16 as f32 / self.scale;
+        let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as f32 / self.scale;
+        // Drawn as in a mirror in Arabic, and pressed the same way.
+        (self.view.mirror().map_or(x, |w| w - x), y)
     }
 
     /// The mouse moved: redraws only when it is over something else now.
@@ -685,8 +768,41 @@ impl Win {
         }
     }
 
+    /// Writes what was typed into the file, if it is something else now.
+    fn keep_typed(&mut self) {
+        let Some((table, key, field)) = self.view.typing.take() else { return };
+        let was = self.view.typed_text(table, key).unwrap_or_default();
+        if field.text.trim() != was {
+            self.write(table, key, &toml_string(field.text.trim()));
+        }
+    }
+
+    /// Fetches what the page that is shown needs.
+    fn arrive(&mut self) {
+        if self.view.shows(|c| matches!(c, Control::Hero)) {
+            let look = custom::look();
+            if self.view.figure_of != Some(look) {
+                self.view.figure = custom::portrait(FIGURE_PX);
+                self.view.figure_of = Some(look);
+            }
+        }
+        if self.view.shows(|c| matches!(c, Control::PrayerToday)) {
+            self.view.today = crate::prayer::today(&self.view.cfg.prayer);
+            unsafe {
+                SetTimer(Some(self.hwnd), TIMER_PRAYER, PRAYER_MS, None);
+            }
+        }
+    }
+
     fn on_down(&mut self, (x, y): (f32, f32)) {
-        let Some(hit) = self.hit_at((x, y)) else {
+        let hit = self.hit_at((x, y));
+        // Pressing anywhere else is as good as Enter.
+        let same = matches!((&hit, &self.view.typing), (Some(Hit::Type(t, k)), Some((tt, tk, _))) if t == tt && k == tk);
+        if !same && self.view.typing.is_some() {
+            self.keep_typed();
+            self.redraw();
+        }
+        let Some(hit) = hit else {
             return;
         };
         match hit {
@@ -695,6 +811,7 @@ impl Win {
                 self.view.scroll = 0.0;
                 self.view.apps_said = None;
                 self.view.copied = None;
+                self.arrive();
                 if self.view.pages[i].rows.iter().any(|r| matches!(r.control, Control::AiAdd)) {
                     // What was installed since is found too.
                     apps::look_again();
@@ -749,6 +866,33 @@ impl Win {
             Hit::RafiqiOriginal => {
                 custom::put_aside();
                 crate::rafiqi::desktop::look_again(false);
+                self.arrive();
+            }
+            Hit::Type(table, key) => {
+                if !same {
+                    let mut field = Field::typing(self.hwnd, self.view.typed_text(table, key).unwrap_or_default());
+                    // All of it chosen: a new word takes its place.
+                    field.type_char('\u{1}');
+                    self.view.typing = Some((table, key, field));
+                }
+            }
+            Hit::Summon(kind) => {
+                // He comes under the closed island, so it closes first.
+                self.tx.send(AppEvent::CloseIsland);
+                self.tx.send(AppEvent::Summon(kind));
+            }
+            Hit::City(i) => {
+                if let Some(City(city, _, country, method)) = CITIES.get(i) {
+                    self.write_all("prayer", &[("city", &toml_string(city)), ("country", &toml_string(country)), ("method", &method.to_string())]);
+                    self.arrive();
+                }
+            }
+            Hit::Method(n) => {
+                self.write("prayer", "method", &n.to_string());
+                self.arrive();
+            }
+            Hit::ToLook => {
+                self.view.scroll = f32::MAX;
             }
             Hit::VoiceDownload => {
                 crate::voice::engine::download(self.view.cfg.voice.model.clone());
@@ -1001,6 +1145,7 @@ impl View {
     /// The whole window; `backdrop` when Windows paints no glass behind it.
     fn draw(&self, p: &mut Painter, backdrop: bool, hits: &mut Vec<(RectF, Hit)>) {
         let (w, h) = self.size;
+        p.set_mirror(self.mirror());
         if backdrop {
             p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, SOLID);
         }
@@ -1008,17 +1153,48 @@ impl View {
         self.draw_page(p, RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h }, hits);
     }
 
+    /// The width everything is mirrored in, in a language read from the right.
+    fn mirror(&self) -> Option<f32> {
+        crate::i18n::from_the_right().then_some(self.size.0)
+    }
+
+    /// Whether the page that is open has such a control.
+    fn shows(&self, what: fn(&Control) -> bool) -> bool {
+        self.pages[self.page].rows.iter().any(|r| what(&r.control))
+    }
+
+    /// What is set for a line that is typed.
+    fn typed_text(&self, table: &str, key: &str) -> Option<&str> {
+        self.pages.iter().flat_map(|p| &p.rows).find_map(|r| match r.control {
+            Control::Text { table: t, key: k, get, .. } if t == table && k == key => Some(get(&self.cfg)),
+            _ => None,
+        })
+    }
+
     fn draw_sidebar(&self, p: &mut Painter, h: f32, hits: &mut Vec<(RectF, Hit)>) {
         draw_brand(p);
-        for (i, page) in self.pages.iter().enumerate() {
-            let r = RectF { x: NAV_X, y: NAV_TOP + i as f32 * NAV_STEP, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H };
-            self.draw_nav(p, r, page, i == self.page);
-            hits.push((r, Hit::Nav(i)));
+        let spots = nav_spots();
+        let view = RectF { x: 0.0, y: NAV_TOP - 4.0, w: SIDEBAR_W, h: h - NAV_TOP + 4.0 };
+        let shows = |r: &RectF| r.y + r.h > view.y && r.y < h;
+        p.push_clip(view);
+        for (caption, y) in &spots.captions {
+            let st = TextStyle { size: 12.0, weight: 600, color: faint(0x80), ..TextStyle::default() };
+            p.text(tr(caption), RectF { x: NAV_X + 14.0, y: y - self.nav_scroll + 6.0, w: SIDEBAR_W - 40.0, h: 18.0 }, &st);
         }
-        if let Some(r) = origin_spot(h, self.pages.len()) {
+        for (i, (page, y)) in self.pages.iter().zip(&spots.pages).enumerate() {
+            let r = nav_line(y - self.nav_scroll);
+            if shows(&r) {
+                self.draw_nav(p, r, page, i == self.page);
+                hits.push((r, Hit::Nav(i)));
+            }
+        }
+        let r = nav_line(spots.origin - self.nav_scroll);
+        if shows(&r) {
             self.draw_origin(p, r);
             hits.push((r, Hit::Origin));
         }
+        thumb(p, SIDEBAR_W - 5.0, view, self.nav_scroll, spots.end - NAV_TOP);
+        p.pop_clip();
     }
 
     /// The sidebar's link to the project this one is built on, lit on hover.
@@ -1054,11 +1230,16 @@ impl View {
 
     /// Keeps the page's scroll within its content.
     fn clamp_scroll(&mut self) {
-        let page = &self.pages[self.page];
-        let (_, rows) = stack(&self.row_heights(), &cards(&page.rows));
-        let total = Self::preview_room(page) + rows;
         let view_h = self.size.1 - TOP;
-        self.scroll = self.scroll.clamp(0.0, (total - view_h + BOTTOM_ROOM).max(0.0));
+        self.scroll = self.scroll.clamp(0.0, (self.content_h() - view_h).max(0.0));
+        self.nav_scroll = self.nav_scroll.clamp(0.0, (nav_spots().end - self.size.1).max(0.0));
+    }
+
+    /// How tall the page is, with the room under it.
+    fn content_h(&self) -> f32 {
+        let page = &self.pages[self.page];
+        let (_, rows) = stack(&self.row_heights(), &cards(&page.rows), &heads(&page.rows));
+        Self::preview_room(page) + rows + BOTTOM_ROOM
     }
 
     fn draw_page(&self, p: &mut Painter, area: RectF, hits: &mut Vec<(RectF, Hit)>) {
@@ -1078,10 +1259,15 @@ impl View {
         }
         let heights = self.row_heights();
         let groups = cards(&page.rows);
-        let (ys, _) = stack(&heights, &groups);
+        let (ys, _) = stack(&heights, &groups, &heads(&page.rows));
         let shows = |r: RectF| r.y + r.h > view.y && r.y < view.y + view.h;
         for g in groups {
             let last = g.end - 1;
+            let head = page.rows[g.start].head;
+            if !head.is_empty() {
+                let st = TextStyle { size: 14.0, weight: 600, color: WHITE, ..TextStyle::default() };
+                p.text(tr(head), RectF { x: x + 2.0, y: y + ys[g.start] - HEAD_H + 4.0, w, h: 20.0 }, &st);
+            }
             for i in g.clone() {
                 let r = RectF { x, y: y + ys[i], w, h: heights[i] };
                 if !shows(r) {
@@ -1090,14 +1276,23 @@ impl View {
                 // Each setting on a card of its own, a little apart.
                 let c = row_card(r, i == g.start, i == last);
                 widgets::card(p, c);
-                if page.rows[i].control.flips() {
+                let row = &page.rows[i];
+                let works = row.works(&self.cfg);
+                if works && row.control.flips() {
                     widgets::card_lit(p, c, self.ptr.look(r));
                 }
-                self.draw_row(p, r, i, &page.rows[i], hits);
+                let before = hits.len();
+                p.set_strength(if works { 1.0 } else { PALE });
+                self.draw_row(p, r, i, row, if works { self.ptr } else { Pointer::default() }, hits);
+                p.set_strength(1.0);
+                if !works {
+                    hits.truncate(before);
+                }
             }
         }
+        thumb(p, area.x + area.w - 5.0, view, self.scroll, self.content_h());
         p.pop_clip();
-        hits.retain(|(r, h)| matches!(h, Hit::Nav(_)) || shows(*r));
+        hits.retain(|(r, h)| matches!(h, Hit::Nav(_) | Hit::Origin) || shows(*r));
     }
 
     /// The island as it will look: closed and open, in the current theme.
@@ -1128,6 +1323,8 @@ impl View {
             }
             Control::Choice { options, .. } => widgets::segments_width(p, &labels(options)),
             Control::Slider { .. } => SLIDER_W + VALUE_W,
+            Control::Text { .. } => LINE_W,
+            Control::Try(what) => what.iter().map(|(label, _)| widgets::button_width(p, tr(label)) + 10.0).sum::<f32>() - 10.0,
             _ => 0.0,
         }
     }
@@ -1145,10 +1342,12 @@ impl View {
         }
     }
 
-    fn draw_row(&self, p: &mut Painter, r: RectF, i: usize, row: &Row, hits: &mut Vec<(RectF, Hit)>) {
+    fn draw_row(&self, p: &mut Painter, r: RectF, i: usize, row: &Row, ptr: Pointer, hits: &mut Vec<(RectF, Hit)>) {
         // A switch's whole card is pressed to flip it, so the whole card lights up.
-        let look = if row.control.flips() { self.ptr.look(r) } else { Look::Idle };
-        self.draw_label(p, r, row);
+        let look = if row.control.flips() { ptr.look(r) } else { Look::Idle };
+        if !matches!(row.control, Control::Hero) {
+            self.draw_label(p, r, row);
+        }
         let cy = r.y + r.h / 2.0;
         let right = r.x + r.w - INSET;
         match &row.control {
@@ -1169,10 +1368,37 @@ impl View {
                 let cur = get(&self.cfg);
                 let chosen = options.iter().position(|(v, _)| *v == cur);
                 let x = right - widgets::segments_width(p, &names);
-                let segs = widgets::segments(p, &self.ptr, x, cy, &names, chosen);
+                let segs = widgets::segments(p, &ptr, x, cy, &names, chosen);
                 hits.extend(segs.into_iter().zip(options.iter()).map(|(s, (v, _))| (s, Hit::Choice(table, key, v))));
             }
-            Control::Slider { .. } => self.draw_slider(p, right, cy, i, row, hits),
+            Control::Slider { .. } => self.draw_slider(p, right, cy, i, row, ptr, hits),
+            Control::Text { table, key, hint, .. } => self.draw_line(p, right, cy, (table, key, hint), ptr, hits),
+            Control::Try(what) => {
+                let mut x = right - self.control_w(p, row);
+                for (label, kind) in *what {
+                    let b = widgets::button(p, &ptr, x, cy - 15.0, tr(label));
+                    x += b.w + 10.0;
+                    hits.push((b, Hit::Summon(*kind)));
+                }
+            }
+            Control::Hero => self.draw_hero(p, r, row, &ptr, hits),
+            Control::PrayerToday => self.draw_today(p, r),
+            Control::Cities => {
+                let now = &self.cfg.prayer;
+                for (i, City(city, arabic, country, _)) in CITIES.iter().enumerate() {
+                    let on = now.city.trim().eq_ignore_ascii_case(city) && now.country.trim().eq_ignore_ascii_case(country);
+                    let chip = pick_at(r, i);
+                    widgets::chip(p, &ptr, chip, named(city, arabic), None, on);
+                    hits.push((chip, Hit::City(i)));
+                }
+            }
+            Control::Methods => {
+                for (i, (n, whose, arabic)) in METHODS.iter().enumerate() {
+                    let chip = pick_at(r, i);
+                    widgets::chip(p, &ptr, chip, named(whose, arabic), None, self.cfg.prayer.method == *n);
+                    hits.push((chip, Hit::Method(*n)));
+                }
+            }
             Control::Themes => self.draw_themes(p, r, hits),
             Control::Muted => {
                 let hint = tr("None. Use the bell-off button on a notification to mute its app.");
@@ -1182,27 +1408,37 @@ impl View {
                 let hint = tr("None. Use the button on a clipboard item to skip its app.");
                 self.draw_chips(p, r, &self.cfg.clipboard.skip_apps, hint, Hit::Unskip, hits);
             }
-            Control::DataFolder => draw_data(p, &self.ptr, r, hits),
-            Control::VoiceSetup => draw_voice(p, &self.ptr, r, &self.cfg.voice.model, hits),
-            Control::VoiceModels => draw_models(p, &self.ptr, r, &self.cfg.voice.model, hits),
-            Control::VoiceCommands => draw_commands(p, &self.ptr, r, hits),
+            Control::DataFolder => draw_data(p, &ptr, r, hits),
+            Control::VoiceSetup => draw_voice(p, &ptr, r, &self.cfg.voice.model, hits),
+            Control::VoiceModels => draw_models(p, &ptr, r, &self.cfg.voice.model, hits),
+            Control::VoiceCommands => {
+                // Laid out from the right by itself, so it isn't mirrored again.
+                let mirror = p.mirror();
+                let turn = |r: RectF| mirror.map_or(r, |w| r.mirrored(w));
+                let at = ptr.at.map(|(x, y)| (mirror.map_or(x, |w| w - x), y));
+                let mut own = Vec::new();
+                p.set_mirror(None);
+                draw_commands(p, &Pointer { at, ..ptr }, turn(r), &mut own);
+                p.set_mirror(mirror);
+                hits.extend(own.into_iter().map(|(r, h)| (turn(r), h)));
+            }
             Control::VoiceExamples => draw_examples(p, r),
-            Control::AdhanSound => draw_adhan(p, &self.ptr, r, &self.cfg.prayer.adhan_sound, hits),
-            Control::RafiqiLook => draw_rafiqi(p, &self.ptr, r, self.copied, hits),
-            Control::Backup => draw_backup(p, &self.ptr, r, &backup::state(), hits),
-            Control::Updates => draw_updates(p, &self.ptr, r, &crate::update::status(), hits),
+            Control::AdhanSound => draw_adhan(p, &ptr, r, &self.cfg.prayer.adhan_sound, hits),
+            Control::RafiqiLook => draw_rafiqi(p, &ptr, r, self.copied, hits),
+            Control::Backup => draw_backup(p, &ptr, r, &backup::state(), hits),
+            Control::Updates => draw_updates(p, &ptr, r, &crate::update::status(), hits),
             Control::Language => self.draw_languages(p, r, hits),
             Control::Calendars => {
                 let mut cal = Vec::new();
-                calendars::draw(p, &self.ptr, r, self.provider, &mut cal);
+                calendars::draw(p, &ptr, r, self.provider, &mut cal);
                 hits.extend(cal.into_iter().map(|(r, h)| (r, Hit::Cal(h))));
             }
             Control::AiAssistants | Control::AiAdd | Control::Player => {
                 let mut got = Vec::new();
                 match row.control {
-                    Control::AiAssistants => apps::draw_assistants(p, &self.ptr, r, &self.cfg, &mut got),
-                    Control::AiAdd => apps::draw_add(p, &self.ptr, r, &self.cfg, self.apps_said.map(tr), &mut got),
-                    _ => apps::draw_player(p, &self.ptr, r, &self.cfg, &mut got),
+                    Control::AiAssistants => apps::draw_assistants(p, &ptr, r, &self.cfg, &mut got),
+                    Control::AiAdd => apps::draw_add(p, &ptr, r, &self.cfg, self.apps_said.map(tr), &mut got),
+                    _ => apps::draw_player(p, &ptr, r, &self.cfg, &mut got),
                 }
                 hits.extend(got.into_iter().map(|(r, h)| (r, Hit::Apps(h))));
             }
@@ -1223,7 +1459,7 @@ impl View {
         }
     }
 
-    fn draw_slider(&self, p: &mut Painter, right: f32, cy: f32, i: usize, row: &Row, hits: &mut Vec<(RectF, Hit)>) {
+    fn draw_slider(&self, p: &mut Painter, right: f32, cy: f32, i: usize, row: &Row, ptr: Pointer, hits: &mut Vec<(RectF, Hit)>) {
         let Control::Slider { min, max, step, unit, get, .. } = &row.control else { return };
         let dragged = matches!(self.drag, Some((di, _, _)) if di == i);
         let v = match self.drag {
@@ -1232,11 +1468,97 @@ impl View {
         };
         let track = RectF { x: right - SLIDER_W, y: cy - 10.0, w: SLIDER_W, h: 20.0 };
         let hit = RectF { x: track.x - 10.0, y: cy - 14.0, w: track.w + 20.0, h: 28.0 };
-        let look = if dragged { Look::Pressed } else { self.ptr.look(hit) };
+        let look = if dragged { Look::Pressed } else { ptr.look(hit) };
         widgets::slider(p, track, (v - min) / (max - min), look);
-        let st = TextStyle { size: 12.0, color: faint(0xC8), align: Align::Right, mono: true, ..TextStyle::default() };
-        p.text(&format!("{}{unit}", slider_toml(v, *step)), RectF { x: track.x - VALUE_W, y: cy - 9.0, w: VALUE_W - 16.0, h: 18.0 }, &st);
+        // Words in the text's font; numbers all as wide as each other.
+        let st = TextStyle { size: 12.0, color: faint(0xC8), align: Align::Right, mono: *unit != MINUTES, ..TextStyle::default() };
+        p.text(&value_words(v, *step, unit), RectF { x: track.x - VALUE_W, y: cy - 9.0, w: VALUE_W - 16.0, h: 18.0 }, &st);
         hits.push((hit, Hit::Slider(i, track)));
+    }
+
+    /// A line to type into, its right edge at `right`: what is set, or an
+    /// example while nothing is; the words so far and a caret while typing.
+    fn draw_line(&self, p: &mut Painter, right: f32, cy: f32, (table, key, hint): (&'static str, &'static str, &'static str), ptr: Pointer, hits: &mut Vec<(RectF, Hit)>) {
+        let r = RectF { x: right - LINE_W, y: cy - 16.0, w: LINE_W, h: 32.0 };
+        let typing = self.typing.as_ref().filter(|(t, k, _)| *t == table && *k == key);
+        p.round_rect(r, R_CONTROL, if typing.is_some() { Rgba(0, 0, 0, 0x50) } else { lit(0x0B, ptr.look(r)) });
+        p.round_rect_stroke(r, R_CONTROL, 1.0, faint(0x18));
+        // Windows' own fields have a line under them, in the accent while typing.
+        let under = if typing.is_some() { p.theme.accent } else { faint(0x70) };
+        let thick = if typing.is_some() { 2.0 } else { 1.0 };
+        p.round_rect(RectF { x: r.x + 1.0, y: r.y + r.h - thick, w: r.w - 2.0, h: thick }, 1.0, under);
+        let inner = RectF { x: r.x + 12.0, w: r.w - 24.0, ..r };
+        match typing {
+            Some((.., field)) => field.draw(p, inner, "", 13.0),
+            None => {
+                let set = self.typed_text(table, key).unwrap_or_default();
+                let (words, color) = if set.is_empty() { (tr(hint), faint(0x78)) } else { (set, WHITE) };
+                p.text(words, inner, &TextStyle { size: 13.0, color, ..TextStyle::default() });
+            }
+        }
+        hits.push((r, Hit::Type(table, key)));
+    }
+
+    /// His card: him, what he is for, and buttons to see him.
+    fn draw_hero(&self, p: &mut Painter, r: RectF, row: &Row, ptr: &Pointer, hits: &mut Vec<(RectF, Hit)>) {
+        let green = Rgba(0x3F, 0xB9, 0x84, 0xFF);
+        let stage = RectF { x: r.x + 1.0, y: r.y + 1.0, w: STAGE_W, h: r.h - 2.0 };
+        p.round_rect(stage, R_CARD, Rgba(green.0, green.1, green.2, 0x24));
+        if let Some(((w, h), px)) = &self.figure {
+            // From his head down to the waist, larger than all of him would be.
+            let tall = stage.h * 1.62;
+            let wide = tall * *w as f32 / *h as f32;
+            p.push_clip(stage);
+            p.pixels((*w, *h), px, RectF { x: stage.x + (stage.w - wide) / 2.0, y: stage.y + 14.0, w: wide, h: tall });
+            p.pop_clip();
+        }
+        let x = stage.x + stage.w + 22.0;
+        let w = r.x + r.w - INSET - x;
+        p.text(tr(row.label), RectF { x, y: r.y + 22.0, w, h: 28.0 }, &TextStyle { size: 20.0, weight: 600, color: WHITE, ..TextStyle::default() });
+        let st = TextStyle { size: 13.0, color: faint(0xC0), ellipsis: false, ..TextStyle::default() };
+        p.text(tr(row.desc), RectF { x, y: r.y + 54.0, w, h: 40.0 }, &st);
+        let buttons = [(tr("Say hello"), Hit::Summon(Kind::Hello)), (tr("Cheer"), Hit::Summon(Kind::Cheer)), (tr("Change his look"), Hit::ToLook)];
+        draw_buttons(p, ptr, x, r.y + r.h - 48.0, buttons, hits);
+    }
+
+    /// Today's prayers side by side, the next one marked; or what is missing.
+    fn draw_today(&self, p: &mut Painter, r: RectF) {
+        let cfg = &self.cfg.prayer;
+        let line = RectF { x: r.x + INSET, y: r.y + 12.0, w: r.w - 2.0 * INSET, h: 20.0 };
+        let soft = TextStyle { size: 12.5, color: faint(0xB0), align: Align::Right, ..TextStyle::default() };
+        let body = RectF { y: r.y + 44.0, h: r.h - 60.0, ..line };
+        let missing = if !cfg.enabled {
+            Some(tr("Switch prayer times on to see them here."))
+        } else if cfg.city.trim().is_empty() || cfg.country.trim().is_empty() {
+            Some(tr("Choose your city below."))
+        } else if self.today.is_none() {
+            Some(tr("Waiting for the times. If they don't come, check the city's name and the internet connection."))
+        } else {
+            None
+        };
+        if let Some(words) = missing {
+            p.text(words, body, &TextStyle { size: 13.0, align: Align::Center, ellipsis: false, ..soft });
+            return;
+        }
+        let Some((t, hijri)) = &self.today else { return };
+        p.text(hijri, line, &soft);
+        let now = crate::calendar::remind::now().rem_euclid(24 * 60) as u16;
+        let all = day_of(t);
+        let next = next_of(t, now);
+        let gap = 8.0;
+        let w = (body.w - gap * (all.len() - 1) as f32) / all.len() as f32;
+        for (i, (latin, arabic, at)) in all.into_iter().enumerate() {
+            let c = RectF { x: body.x + i as f32 * (w + gap), w, ..body };
+            let on = i == next;
+            let a = p.theme.accent;
+            p.round_rect(c, R_CONTROL, if on { Rgba(a.0, a.1, a.2, 0x2C) } else { faint(0x0A) });
+            if on {
+                p.round_rect_stroke(c, R_CONTROL, 1.5, a);
+            }
+            let st = TextStyle { size: 12.0, color: faint(if on { 0xFF } else { 0xA8 }), align: Align::Center, ..TextStyle::default() };
+            p.text(named(latin, arabic), RectF { y: c.y + 9.0, h: 17.0, ..c }, &st);
+            p.text(&hour(at), RectF { y: c.y + 28.0, h: 22.0, ..c }, &TextStyle { size: 16.0, weight: 600, color: WHITE, ..st });
+        }
     }
 
     fn draw_themes(&self, p: &mut Painter, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
@@ -1314,13 +1636,70 @@ impl View {
     }
 }
 
-/// A tiny island as the logo, the app's name and "Settings".
-/// Where the origin link sits: at the sidebar's foot, when that is
-/// clear of the pages above it; otherwise only the About card has it.
-fn origin_spot(h: f32, pages: usize) -> Option<RectF> {
-    let y = h - ORIGIN_FOOT - NAV_H;
-    let below_pages = NAV_TOP + pages as f32 * NAV_STEP;
-    (y >= below_pages).then_some(RectF { x: NAV_X, y, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H })
+/// Where the sidebar's lines are before it scrolls.
+struct NavSpots {
+    /// The groups' captions, and the top of each.
+    captions: Vec<(&'static str, f32)>,
+    /// The top of each page's line, in the order of `pages`.
+    pages: Vec<f32>,
+    /// The link to the project this one is built on, after them.
+    origin: f32,
+    end: f32,
+}
+
+fn nav_spots() -> NavSpots {
+    let (mut y, mut captions, mut pages) = (NAV_TOP, Vec::new(), Vec::new());
+    for (caption, titles) in GROUPS {
+        if !caption.is_empty() {
+            captions.push((caption, y));
+            y += NAV_CAPTION;
+        }
+        for _ in titles {
+            pages.push(y);
+            y += NAV_STEP;
+        }
+    }
+    let origin = y + ORIGIN_GAP;
+    NavSpots { captions, pages, origin, end: origin + NAV_H + 8.0 }
+}
+
+fn nav_line(y: f32) -> RectF {
+    RectF { x: NAV_X, y, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H }
+}
+
+/// A thin mark beside what scrolls: how much there is, and where this is in it.
+fn thumb(p: &mut Painter, x: f32, view: RectF, scroll: f32, total: f32) {
+    if total <= view.h + 1.0 {
+        return;
+    }
+    let h = (view.h * view.h / total).max(28.0);
+    let y = view.y + (view.h - h) * (scroll / (total - view.h)).clamp(0.0, 1.0);
+    p.round_rect(RectF { x, y, w: 3.0, h }, 1.5, faint(0x38));
+}
+
+/// Today's prayers and the sunrise, in order: the name, in Arabic, the minute.
+fn day_of(t: &Times) -> [(&'static str, &'static str, u16); 6] {
+    [("Fajr", "الفجر", t.fajr), ("Sunrise", "الشروق", t.sunrise), ("Dhuhr", "الظهر", t.dhuhr), ("Asr", "العصر", t.asr), ("Maghrib", "المغرب", t.maghrib), ("Isha", "العشاء", t.isha)]
+}
+
+/// Which of them is the next prayer at `now`; after the last, the first again.
+fn next_of(t: &Times, now: u16) -> usize {
+    day_of(t).iter().enumerate().position(|(i, d)| i != 1 && d.2 > now).unwrap_or(0)
+}
+
+/// "5:17": which half of the day it is, the prayer's name says.
+fn hour(minute: u16) -> String {
+    format!("{}:{:02}", (minute / 60 + 11) % 12 + 1, minute % 60)
+}
+
+/// A slider's value as it is said beside it.
+fn value_words(v: f32, step: f32, unit: &str) -> String {
+    let n = slider_toml(v, step);
+    match unit {
+        MINUTES if v == 0.0 => tr("Off").into(),
+        MINUTES => trf("{} min", &[&n]),
+        _ => format!("{n}{unit}"),
+    }
 }
 
 /// A sidebar line, as Windows' navigation draws it: lit under the pointer;
@@ -1390,6 +1769,36 @@ const ROW_DESC_H: f32 = 64.0;
 const SLIDER_W: f32 = 220.0;
 const VALUE_W: f32 = 80.0;
 
+/// A line to type into.
+const LINE_W: f32 = 240.0;
+
+/// His card, the part of it he stands in, and how large his picture is kept.
+const HERO_H: f32 = 156.0;
+const STAGE_W: f32 = 150.0;
+const FIGURE_PX: u32 = 520;
+const TODAY_H: f32 = 118.0;
+
+/// Chips to pick one of many: the first line's top, and one chip.
+const PICK_TOP: f32 = 62.0;
+const PICK_W: f32 = 140.0;
+const PICK_H: f32 = 34.0;
+const PICK_GAP: f32 = 8.0;
+
+fn picks_in_row(w: f32) -> usize {
+    ((w - 2.0 * INSET + PICK_GAP) / (PICK_W + PICK_GAP)).max(1.0) as usize
+}
+
+/// Where the `i`th chip of a card at `r` is: they share its width.
+fn pick_at(r: RectF, i: usize) -> RectF {
+    let n = picks_in_row(r.w);
+    let w = (r.w - 2.0 * INSET - (n - 1) as f32 * PICK_GAP) / n as f32;
+    RectF { x: r.x + INSET + (i % n) as f32 * (w + PICK_GAP), y: r.y + PICK_TOP + (i / n) as f32 * (PICK_H + PICK_GAP), w, h: PICK_H }
+}
+
+fn picks_height(n: usize, w: f32) -> f32 {
+    PICK_TOP + n.div_ceil(picks_in_row(w)) as f32 * (PICK_H + PICK_GAP) - PICK_GAP + 18.0
+}
+
 /// Theme cards.
 const SWATCH_W: f32 = 104.0;
 const SWATCH_GAP: f32 = 14.0;
@@ -1426,6 +1835,10 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
         Control::AdhanSound => 132.0,
+        Control::Hero => HERO_H,
+        Control::PrayerToday => TODAY_H,
+        Control::Cities => picks_height(CITIES.len(), w),
+        Control::Methods => picks_height(METHODS.len(), w),
         Control::VoiceSetup => 172.0,
         Control::VoiceModels => 134.0 + crate::voice::engine::models().len() as f32 * BUTTON_ROW_H,
         Control::VoiceCommands => commands_height(),
@@ -1480,19 +1893,24 @@ fn draw_rafiqi(p: &mut Painter, ptr: &Pointer, r: RectF, copied: Option<usize>, 
     let st = TextStyle { size: 12.5, color: faint(0xD8), ..TextStyle::default() };
     let mut y = r.y + RAFIQI_TOP;
     for (i, (name, label, _)) in custom::POSES.iter().enumerate() {
-        let label = match custom::file(name) {
-            Some(_) => format!("✓  {label}  ({name}.png)"),
-            None => format!("○  {label}  ({name}.png)"),
+        let (mark, colour) = match custom::file(name) {
+            Some(_) => ('\u{E73E}', p.theme.accent),
+            None => ('\u{EA3A}', faint(0x60)),
         };
-        p.text(&label, RectF { x: r.x + INSET, y, w: r.w - 2.0 * INSET - 150.0, h: 30.0 }, &st);
-        let word = if copied == Some(i) { "اتنسخ ✓" } else { "انسخ البرومبت" };
-        let b = widgets::button(p, ptr, r.x + r.w - INSET - 140.0, y, word);
+        let x = r.x + INSET;
+        p.icon(mark, RectF { x, y, w: 16.0, h: 30.0 }, 14.0, colour);
+        p.text(tr(label), RectF { x: x + 28.0, y, w: r.w * 0.45, h: 30.0 }, &st);
+        let word = if copied == Some(i) { tr("Copied") } else { tr("Copy prompt") };
+        let b = widgets::button(p, ptr, r.x + r.w - INSET - widgets::button_width(p, word), y, word);
+        // The name the picture is saved under, just before its button.
+        let named = TextStyle { size: 12.0, color: faint(0x88), align: Align::Right, mono: true, ..TextStyle::default() };
+        p.text(&format!("{name}.png"), RectF { x: b.x - 140.0, y, w: 126.0, h: 30.0 }, &named);
         hits.push((b, Hit::RafiqiPrompt(i)));
         y += BUTTON_ROW_H;
     }
-    draw_buttons(p, ptr, r.x + INSET, y + 4.0, [("افتح فولدر الصور", Hit::RafiqiFolder), ("ارجع لرفيقي الأصلي", Hit::RafiqiOriginal)], hits);
+    draw_buttons(p, ptr, r.x + INSET, y + 4.0, [(tr("Open pictures folder"), Hit::RafiqiFolder), (tr("Back to the first Rafiqi"), Hit::RafiqiOriginal)], hits);
     let note = TextStyle { size: 11.5, color: faint(0x88), ..TextStyle::default() };
-    let words = "اعمل صورة الوقوف من صورتك الأول، وارفقها مع باقي البرومبتات. البرنامج بيقصّ الحركات ويشيل الخلفية لوحده.";
+    let words = tr("Make the standing one first and attach it with the others. He cuts out the movements himself.");
     p.text(words, RectF { x: r.x + INSET, y: y + 40.0, w: r.w - 2.0 * INSET, h: 18.0 }, &note);
 }
 
@@ -1770,10 +2188,17 @@ fn draw_examples(p: &mut Painter, r: RectF) {
 
 fn draw_adhan(p: &mut Painter, ptr: &Pointer, r: RectF, path: &str, hits: &mut Vec<(RectF, Hit)>) {
     let st = TextStyle { size: 12.0, color: faint(0xD8), ..TextStyle::default() };
-    let shown = if path.is_empty() { "مفيش ملف مختار" } else { path };
-    p.text(shown, RectF { x: r.x + INSET, y: r.y + 58.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
-    let buttons = [("اختار ملف", Hit::AdhanChoose), ("جرّب", Hit::AdhanTry), ("وقّف", Hit::AdhanStop), ("امسح", Hit::AdhanRemove)];
-    draw_buttons(p, ptr, r.x + INSET, r.y + 86.0, buttons, hits);
+    let line = RectF { x: r.x + INSET, y: r.y + 58.0, w: r.w - 2.0 * INSET, h: 18.0 };
+    let y = r.y + 86.0;
+    if path.is_empty() {
+        p.text(tr("No file chosen"), line, &st);
+        draw_buttons(p, ptr, line.x, y, [(tr("Choose a file"), Hit::AdhanChoose)], hits);
+        return;
+    }
+    let name = std::path::Path::new(path).file_name().map_or(path.into(), |n| n.to_string_lossy());
+    p.text(&name, line, &st);
+    let play = if crate::prayer::playing() { (tr("Stop"), Hit::AdhanStop) } else { (tr("Play"), Hit::AdhanTry) };
+    draw_buttons(p, ptr, line.x, y, [play, (tr("Choose a file"), Hit::AdhanChoose), (tr("Remove"), Hit::AdhanRemove)], hits);
 }
 
 fn draw_buttons<const N: usize>(p: &mut Painter, ptr: &Pointer, mut x: f32, y: f32, all: [(&str, Hit); N], hits: &mut Vec<(RectF, Hit)>) {
@@ -1917,12 +2342,15 @@ fn shell_open(path: &str) {
 
 /// Where each row starts below the top of the page's content, and how tall
 /// it all is: the rows of a card touch, and cards stand `CARD_GAP` apart.
-fn stack(heights: &[f32], cards: &[Range<usize>]) -> (Vec<f32>, f32) {
+fn stack(heights: &[f32], cards: &[Range<usize>], heads: &[bool]) -> (Vec<f32>, f32) {
     let mut ys = vec![0.0; heights.len()];
     let mut y = 0.0;
     for (k, card) in cards.iter().enumerate() {
         if k > 0 {
             y += CARD_GAP;
+        }
+        if heads.get(card.start) == Some(&true) {
+            y += HEAD_H;
         }
         for i in card.clone() {
             ys[i] = y;
@@ -1930,6 +2358,11 @@ fn stack(heights: &[f32], cards: &[Range<usize>]) -> (Vec<f32>, f32) {
         }
     }
     (ys, y)
+}
+
+/// Which rows have words over their card.
+fn heads(rows: &[Row]) -> Vec<bool> {
+    rows.iter().map(|r| !r.head.is_empty()).collect()
 }
 
 /// The place of the topmost thing under the pointer, if any.
@@ -1949,7 +2382,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, copied: None, unsaved: None, ptr, size: (W, H), flip: None };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, nav_scroll: 0.0, typing: None, figure: None, figure_of: None, today: None, drag: None, provider: 0, apps_said: None, copied: None, unsaved: None, ptr, size: (W, H), flip: None };
         v.clamp_scroll();
         v
     }
@@ -1961,19 +2394,69 @@ mod tests {
     }
 
     #[test]
-    fn support_sits_at_the_sidebar_foot_only_when_it_fits_under_the_pages() {
-        let n = pages().len();
-        let r = origin_spot(H, n).expect("room at the first size");
-        assert!(r.y >= NAV_TOP + n as f32 * NAV_STEP, "under the last page");
-        assert!(r.y + r.h <= H, "inside the window");
-        assert_eq!(origin_spot(NAV_TOP + n as f32 * NAV_STEP, n), None, "no room, no link");
+    fn the_sidebar_has_a_line_for_every_page_and_ends_with_the_origin() {
+        let spots = nav_spots();
+        assert_eq!(spots.pages.len(), pages().len());
+        assert!(spots.pages.windows(2).all(|w| w[1] >= w[0] + NAV_STEP), "none on another");
+        assert!(spots.captions.iter().all(|(_, y)| !spots.pages.contains(y)));
+        assert!(spots.origin >= spots.pages[pages().len() - 1] + NAV_STEP);
+        // However low the window is, scrolling brings the last line into it.
+        let mut v = view("General", Pointer::default());
+        v.size = (MIN_W, MIN_H - 32.0);
+        v.nav_scroll = f32::MAX;
+        v.clamp_scroll();
+        assert!(spots.origin - v.nav_scroll + NAV_H <= v.size.1);
+        let mut hits = Vec::new();
+        crate::ui::painter::shot::take("settings-low", v.size.0 as u32, v.size.1 as u32, |p| v.draw(p, true, &mut hits));
+        assert!(hits.iter().any(|(_, h)| matches!(h, Hit::Origin)) && !hits.iter().any(|(_, h)| matches!(h, Hit::Nav(0))));
+    }
+
+    #[test]
+    fn the_window_opens_whole_and_in_the_middle_of_the_screen() {
+        assert_eq!(first_place((1000, 800), (0, 0, 1920, 1040)), (460, 120, 1000, 800));
+        assert_eq!(first_place((1500, 1200), (0, 0, 1366, 728)), (0, 0, 1366, 728), "no larger than there is room");
+    }
+
+    #[test]
+    fn what_does_nothing_now_cant_be_pressed() {
+        let mut v = view("Rafiqi", Pointer::default());
+        let still = |v: &View| drawn("settings-any", v).iter().any(|(_, h)| matches!(h, Hit::Toggle("rafiqi", "still", _)));
+        assert!(still(&v));
+        v.cfg.rafiqi.walks = false;
+        assert!(!still(&v), "he isn't on the desktop");
+    }
+
+    #[test]
+    fn pressing_a_city_or_a_line_says_which() {
+        let mut v = view("Prayer times", Pointer::default());
+        v.cfg.prayer.enabled = true;
+        v.scroll = 150.0;
+        let hits = drawn("settings-any", &v);
+        assert!(hits.iter().any(|(_, h)| matches!(h, Hit::City(0))));
+        assert!(hits.iter().any(|(_, h)| matches!(h, Hit::Type("prayer", "city"))));
+        assert_eq!(v.typed_text("prayer", "city"), Some(""));
+        assert_eq!(v.typed_text("prayer", "enabled"), None);
+    }
+
+    #[test]
+    fn the_next_prayer_is_never_the_sunrise() {
+        let t = Times { fajr: 300, sunrise: 390, dhuhr: 720, asr: 900, maghrib: 1020, isha: 1100 };
+        assert_eq!([next_of(&t, 0), next_of(&t, 300), next_of(&t, 1050), next_of(&t, 1200)], [0, 2, 5, 0]);
+        assert_eq!([hour(300), hour(725), hour(1020), hour(5)], ["5:00", "12:05", "5:00", "12:05"]);
+    }
+
+    #[test]
+    fn minutes_are_said_in_words_and_none_is_off() {
+        assert_eq!(value_words(0.0, 10.0, MINUTES), "Off");
+        assert_eq!(value_words(25.0, 5.0, MINUTES), "25 min");
+        assert_eq!(value_words(0.0, 5.0, "%"), "0%");
     }
 
     #[test]
     fn every_page_draws_inside_the_window() {
         for page in pages() {
             let hits = drawn("settings-any", &view(page.title, Pointer::default()));
-            assert!(hits.iter().any(|(_, h)| !matches!(h, Hit::Nav(_))), "{}", page.title);
+            assert!(hits.iter().any(|(_, h)| !matches!(h, Hit::Nav(_) | Hit::Origin)), "{}", page.title);
             for (r, h) in &hits {
                 assert!(r.x >= 0.0 && r.x + r.w <= W && r.y + r.h > 0.0, "{}: {h:?} at {r:?}", page.title);
             }
@@ -2035,6 +2518,14 @@ mod tests {
         ACTIONS_SHOWN.store(false, Ordering::Relaxed);
         v.scroll = 480.0;
         drawn("settings-voice-end", &v);
+        crate::i18n::set(crate::i18n::Lang::Ar);
+        ACTIONS_SHOWN.store(true, Ordering::Relaxed);
+        v.scroll = 700.0;
+        drawn("settings-voice-ar", &v);
+        drawn("settings-calendar-ar", &view("Calendar", Pointer::default()));
+        drawn("settings-appearance-ar", &view("Appearance", Pointer::default()));
+        ACTIONS_SHOWN.store(false, Ordering::Relaxed);
+        crate::i18n::set(crate::i18n::Lang::En);
     }
 
     #[test]
@@ -2059,16 +2550,35 @@ mod tests {
         }
     }
 
+    /// Rafiqi's own pages, whole, in English and in Arabic.
     #[test]
     #[ignore = "pictures to look at"]
-    fn picture_settings_look() {
-        for (lang, name) in [(crate::i18n::Lang::En, "en"), (crate::i18n::Lang::Ar, "ar")] {
+    fn picture_settings_companion() {
+        // Reading his picture needs COM.
+        let _ = unsafe { windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED) };
+        for (lang, name) in [(crate::i18n::Lang::En, "en"), (crate::i18n::Lang::De, "de"), (crate::i18n::Lang::Ar, "ar")] {
             crate::i18n::set(lang);
-            let mut v = view("Popups", Pointer::default());
-            v.scroll = f32::MAX;
-            v.clamp_scroll();
-            drawn(&format!("settings-look-{name}"), &v);
+            for (title, page) in [("Rafiqi", "rafiqi"), ("Prayer times", "prayer"), ("Verses and azkar", "azkar"), ("Reminders and focus", "focus")] {
+                let mut v = view(title, Pointer::default());
+                v.figure = custom::portrait(FIGURE_PX);
+                v.cfg.dhikr.enabled = true;
+                v.cfg.rafiqi.water_every = 60;
+                v.cfg.taskbar.enabled = true;
+                v.cfg.prayer = config::PrayerCfg { enabled: true, city: "Cairo".into(), country: "Egypt".into(), adhan_sound: r"C:\Sounds\adhan.mp3".into(), ..Default::default() };
+                v.today = Some((Times { fajr: 317, sunrise: 410, dhuhr: 716, asr: 887, maghrib: 1023, isha: 1106 }, "١٩ رجب ١٤٤٨".into()));
+                drawn(&format!("companion-{page}-{name}"), &v);
+                v.scroll = f32::MAX;
+                v.clamp_scroll();
+                if page == "prayer" {
+                    v.typing = Some(("prayer", "city", Field::typed("Cairo")));
+                    v.scroll -= 330.0;
+                }
+                drawn(&format!("companion-{page}-{name}-end"), &v);
+            }
         }
+        let mut off = view("Rafiqi", Pointer::default());
+        off.cfg.rafiqi.walks = false;
+        drawn("companion-off-ar", &off);
         crate::i18n::set(crate::i18n::Lang::En);
     }
 
@@ -2134,10 +2644,12 @@ mod tests {
 
     #[test]
     fn rows_of_a_card_touch_and_cards_stand_apart() {
-        let (ys, total) = stack(&[50.0, 64.0, 50.0, 120.0], &[0..2, 2..3, 3..4]);
+        let (ys, total) = stack(&[50.0, 64.0, 50.0, 120.0], &[0..2, 2..3, 3..4], &[]);
         assert_eq!(ys, [0.0, 50.0, 114.0 + CARD_GAP, 164.0 + 2.0 * CARD_GAP]);
         assert_eq!(total, 284.0 + 2.0 * CARD_GAP);
-        assert_eq!(stack(&[], &[]), (vec![], 0.0));
+        assert_eq!(stack(&[], &[], &[]), (vec![], 0.0));
+        let (ys, total) = stack(&[50.0, 50.0], &[0..1, 1..2], &[false, true]);
+        assert_eq!((ys[1], total), (50.0 + CARD_GAP + HEAD_H, 100.0 + CARD_GAP + HEAD_H), "words over a card need room");
     }
 
     #[test]

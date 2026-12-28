@@ -770,7 +770,6 @@ The backup couldn't be saved.	Não foi possível salvar o backup.
 This is no Rafiqi backup, or it is damaged.	Este não é um backup do Rafiqi, ou está danificado.
 The backup couldn't be restored. Nothing was changed.	Não foi possível restaurar o backup. Nada foi alterado.
 Prayer times and azkar	Horários de oração e azkar
-Set your city and country in config.toml	Defina sua cidade e país em config.toml
 Rafiqi	Rafiqi
 He comes down under the island with prayers and reminders	Ele desce sob a ilha com as orações e os lembretes
 Azkar and Quran	Azkar e Alcorão
@@ -837,12 +836,9 @@ In front of other windows	Na frente das outras janelas
 Go home by himself	Ir para casa sozinho
 Now and then, and to bed at night	De vez em quando, e para dormir à noite
 Say hello at the start	Cumprimentar ao iniciar
-Your name goes into config.toml	Seu nome vai no config.toml
 Focus session	Sessão de foco
-Minutes	Minutos
 Break after it	Pausa depois dela
 Remind me to drink	Lembrar de beber água
-Every so many minutes; 0 is off	A cada tantos minutos; 0 desativa
 Remind me to rest my eyes	Lembrar de descansar os olhos
 Start a focus session	Iniciar uma sessão de foco
 Remind me of the prayer in 5 minutes	Lembrar da oração em 5 minutos
@@ -852,3 +848,71 @@ Reminders on again	Ativar os lembretes de novo
 No reminders for 30 minutes	Sem lembretes por 30 minutos
 No reminders for an hour	Sem lembretes por uma hora
 No reminders for 3 hours	Sem lembretes por 3 horas
+A sound file from your PC, played at each adhan	Um arquivo de som do seu PC, tocado a cada adhan
+A verse or a dhikr now and then, through the day	Um versículo ou dhikr de vez em quando, ao longo do dia
+Another city	Outra cidade
+Apps and data	Aplicativos e dados
+At the desk	Na escrivaninha
+Azkar with the prayers	Azkar com as orações
+Back to the first Rafiqi	Voltar ao primeiro Rafiqi
+Change his look	Mudar a aparência
+Cheering	Comemorando
+Choose a file	Escolher um arquivo
+Choose your city below.	Escolha sua cidade abaixo.
+Companion	Companheiro
+Copied	Copiado
+Copy each prompt, make the picture, and save it in the folder under its name	Copie cada prompt, crie a imagem e salve-a na pasta com o nome dela
+Copy prompt	Copiar prompt
+Country	País
+Dhikr	Dhikr
+Each time he comes to the desktop	Sempre que ele chega à área de trabalho
+Focus sessions	Sessões de foco
+Greeting	Saudação
+He stands where you put him	Ele fica onde você o colocar
+He walks on your desktop and comes down with your prayers and reminders.	Ele anda pela sua área de trabalho e desce com suas orações e lembretes.
+His house	A casa dele
+His look	A aparência dele
+How often	Com que frequência
+In English too	Também em inglês
+In English, as on a map	Em inglês, como no mapa
+Island and dock	Ilha e dock
+Make the standing one first and attach it with the others. He cuts out the movements himself.	Faça primeiro a de pé e anexe-a às outras. Ele recorta os movimentos sozinho.
+Morning, evening, before sleep and after each prayer; on with the prayer times	Manhã, tarde, antes de dormir e após cada oração; ligados com os horários
+No file chosen	Nenhum arquivo escolhido
+On the desktop	Na área de trabalho
+Open pictures folder	Abrir pasta de imagens
+Play	Tocar
+Prayer times	Horários de oração
+Press yours; its country and way of calculating come with it	Clique na sua; o país e o método de cálculo vêm junto
+Reading	Lendo
+Reminders and focus	Lembretes e foco
+Rest	Descanso
+Right-click Rafiqi on the desktop to start one	Clique com o botão direito no Rafiqi na área de trabalho para iniciar
+Say hello	Dizer olá
+See one now	Ver um agora
+Small reminders	Pequenos lembretes
+Sound of the adhan	Som do adhan
+Standing (first, with your photo)	De pé (primeiro, com sua foto)
+Stay in one place	Ficar em um lugar
+Stop	Parar
+Switch prayer times on to see them here.	Ative os horários de oração para vê-los aqui.
+Talking	Falando
+The adhan	O adhan
+The adhan, ten minutes before it, and azkar after each prayer	O adhan, dez minutos antes, e azkar após cada oração
+The one your country follows	O que seu país segue
+Today's prayers, your city and the adhan	As orações de hoje, sua cidade e o adhan
+Verse	Versículo
+Waiting for the times. If they don't come, check the city's name and the internet connection.	Aguardando os horários. Se não chegarem, verifique o nome da cidade e a conexão com a internet.
+Walking	Andando
+Water	Água
+Water, rest and focus sessions	Água, descanso e sessões de foco
+Waving	Acenando
+Way of calculating	Método de cálculo
+What he calls you; it stays on this PC	Como ele chama você; fica neste PC
+Where he walks, how he looks and what he calls you	Por onde anda, como ele é e como chama você
+Where you are	Onde você está
+With prayers and reminders	Com orações e lembretes
+Write your name	Escreva seu nome
+Your city	Sua cidade
+Your name	Seu nome
+Your own pictures	Suas próprias imagens

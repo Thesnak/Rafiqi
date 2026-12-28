@@ -770,7 +770,6 @@ The backup couldn't be saved.	Yedek kaydedilemedi.
 This is no Rafiqi backup, or it is damaged.	Bu bir Rafiqi yedeği değil ya da bozuk.
 The backup couldn't be restored. Nothing was changed.	Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi.
 Prayer times and azkar	Namaz vakitleri ve zikirler
-Set your city and country in config.toml	Şehrinizi ve ülkenizi config.toml içinde belirtin
 Rafiqi	Rafiqi
 He comes down under the island with prayers and reminders	Namaz ve hatırlatıcılarda adanın altına iner
 Azkar and Quran	Zikirler ve Kur’an
@@ -837,12 +836,9 @@ In front of other windows	Diğer pencerelerin önünde
 Go home by himself	Kendiliğinden eve gitsin
 Now and then, and to bed at night	Ara sıra, geceleri de uyumaya
 Say hello at the start	Başlangıçta selam versin
-Your name goes into config.toml	Adınız config.toml dosyasına yazılır
 Focus session	Odak oturumu
-Minutes	Dakika
 Break after it	Sonrasındaki mola
 Remind me to drink	Su içmeyi hatırlat
-Every so many minutes; 0 is off	Kaç dakikada bir; 0 kapalı
 Remind me to rest my eyes	Gözlerimi dinlendirmeyi hatırlat
 Start a focus session	Odak oturumu başlat
 Remind me of the prayer in 5 minutes	5 dakika sonra namazı hatırlat
@@ -852,3 +848,71 @@ Reminders on again	Hatırlatıcıları yeniden aç
 No reminders for 30 minutes	30 dakika hatırlatma yok
 No reminders for an hour	Bir saat hatırlatma yok
 No reminders for 3 hours	3 saat hatırlatma yok
+A sound file from your PC, played at each adhan	Her ezanda çalınan, bilgisayarınızdan bir ses dosyası
+A verse or a dhikr now and then, through the day	Gün boyunca ara sıra bir ayet ya da zikir
+Another city	Başka bir şehir
+Apps and data	Uygulamalar ve veriler
+At the desk	Masada
+Azkar with the prayers	Namazlarla birlikte zikirler
+Back to the first Rafiqi	İlk Rafiqi'ye dön
+Change his look	Görünüşünü değiştir
+Cheering	Kutlama
+Choose a file	Dosya seç
+Choose your city below.	Aşağıdan şehrinizi seçin.
+Companion	Yol arkadaşı
+Copied	Kopyalandı
+Copy each prompt, make the picture, and save it in the folder under its name	Her istemi kopyalayın, resmi yapın ve klasöre kendi adıyla kaydedin
+Copy prompt	İstemi kopyala
+Country	Ülke
+Dhikr	Zikir
+Each time he comes to the desktop	Masaüstüne her gelişinde
+Focus sessions	Odak oturumları
+Greeting	Selamlama
+He stands where you put him	Koyduğunuz yerde durur
+He walks on your desktop and comes down with your prayers and reminders.	Masaüstünüzde yürür; namazlar ve hatırlatmalarla iner.
+His house	Evi
+His look	Görünüşü
+How often	Ne sıklıkta
+In English too	Bu da İngilizce
+In English, as on a map	İngilizce, haritadaki gibi
+Island and dock	Ada ve dock
+Make the standing one first and attach it with the others. He cuts out the movements himself.	Önce ayakta olanı yapın ve diğerlerine ekleyin. Hareketleri kendisi keser.
+Morning, evening, before sleep and after each prayer; on with the prayer times	Sabah, akşam, uykudan önce ve her namazdan sonra; vakitlerle birlikte açılır
+No file chosen	Dosya seçilmedi
+On the desktop	Masaüstünde
+Open pictures folder	Resim klasörünü aç
+Play	Çal
+Prayer times	Namaz vakitleri
+Press yours; its country and way of calculating come with it	Sizinkine basın; ülke ve hesaplama yöntemi de gelir
+Reading	Okuma
+Reminders and focus	Hatırlatmalar ve odak
+Rest	Dinlenme
+Right-click Rafiqi on the desktop to start one	Başlatmak için masaüstünde Rafiqi'ye sağ tıklayın
+Say hello	Selam ver
+See one now	Şimdi bir tane gör
+Small reminders	Küçük hatırlatmalar
+Sound of the adhan	Ezan sesi
+Standing (first, with your photo)	Ayakta (önce, fotoğrafınızla)
+Stay in one place	Tek yerde kal
+Stop	Durdur
+Switch prayer times on to see them here.	Burada görmek için namaz vakitlerini açın.
+Talking	Konuşma
+The adhan	Ezan
+The adhan, ten minutes before it, and azkar after each prayer	Ezan, on dakika öncesi ve her namazdan sonra zikirler
+The one your country follows	Ülkenizin kullandığı
+Today's prayers, your city and the adhan	Bugünün namazları, şehriniz ve ezan
+Verse	Ayet
+Waiting for the times. If they don't come, check the city's name and the internet connection.	Vakitler bekleniyor. Gelmezse şehrin adını ve internet bağlantısını kontrol edin.
+Walking	Yürüme
+Water	Su
+Water, rest and focus sessions	Su, dinlenme ve odak oturumları
+Waving	El sallama
+Way of calculating	Hesaplama yöntemi
+What he calls you; it stays on this PC	Size böyle seslenir; bu bilgisayarda kalır
+Where he walks, how he looks and what he calls you	Nerede yürür, nasıl görünür ve size nasıl seslenir
+Where you are	Bulunduğunuz yer
+With prayers and reminders	Namazlar ve hatırlatmalarla
+Write your name	Adınızı yazın
+Your city	Şehriniz
+Your name	Adınız
+Your own pictures	Kendi resimleriniz

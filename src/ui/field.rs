@@ -92,6 +92,13 @@ impl Field {
         Field { text: String::new(), keys: Keyboard::default(), selected: false, most }
     }
 
+    /// Typed into from now on, in the window `hwnd`, starting from `text`.
+    pub fn typing(hwnd: HWND, text: &str) -> Field {
+        let mut f = Field { text: text.into(), ..Field::default() };
+        f.focus(hwnd);
+        f
+    }
+
     /// Being typed into, for a picture: without a window.
     #[cfg(test)]
     pub fn typed(text: &str) -> Field {
@@ -174,7 +181,8 @@ impl Field {
         }
         if self.active() {
             // A drawn caret, centred in the box (a typed "|" sits low).
-            let x = caret_x(r.x, r.w, tw);
+            // In a mirrored window, English still grows to the right: from its start.
+            let x = if p.mirror().is_some() && !crate::ui::painter::right_to_left(text) && !text.is_empty() { r.x - 2.0 } else { caret_x(r.x, r.w, tw) };
             let caret = RectF { x, y: r.y + (r.h - CARET_H) / 2.0, w: 1.5, h: CARET_H };
             let c = p.theme.text;
             p.round_rect(caret, 0.75, c);

@@ -770,7 +770,6 @@ The backup couldn't be saved.	Не удалось сохранить резер�
 This is no Rafiqi backup, or it is damaged.	Это не резервная копия Rafiqi, или она повреждена.
 The backup couldn't be restored. Nothing was changed.	Не удалось восстановить резервную копию. Ничего не изменено.
 Prayer times and azkar	Время молитв и азкары
-Set your city and country in config.toml	Укажите город и страну в config.toml
 Rafiqi	Rafiqi
 He comes down under the island with prayers and reminders	Появляется под островом с молитвами и напоминаниями
 Azkar and Quran	Азкары и Коран
@@ -837,12 +836,9 @@ In front of other windows	Поверх других окон
 Go home by himself	Уходить домой самому
 Now and then, and to bed at night	Время от времени, а ночью спать
 Say hello at the start	Здороваться при запуске
-Your name goes into config.toml	Имя указывается в config.toml
 Focus session	Сеанс концентрации
-Minutes	Минуты
 Break after it	Перерыв после него
 Remind me to drink	Напоминать пить воду
-Every so many minutes; 0 is off	Раз в столько минут; 0 — выключено
 Remind me to rest my eyes	Напоминать дать глазам отдых
 Start a focus session	Начать сеанс концентрации
 Remind me of the prayer in 5 minutes	Напомнить о молитве через 5 минут
@@ -852,3 +848,71 @@ Reminders on again	Снова включить напоминания
 No reminders for 30 minutes	Без напоминаний 30 минут
 No reminders for an hour	Без напоминаний час
 No reminders for 3 hours	Без напоминаний 3 часа
+A sound file from your PC, played at each adhan	Звуковой файл с вашего ПК, звучит при каждом азане
+A verse or a dhikr now and then, through the day	Время от времени аят или зикр в течение дня
+Another city	Другой город
+Apps and data	Приложения и данные
+At the desk	За столом
+Azkar with the prayers	Азкары вместе с намазами
+Back to the first Rafiqi	Вернуть первого Rafiqi
+Change his look	Сменить облик
+Cheering	Радуется
+Choose a file	Выбрать файл
+Choose your city below.	Выберите свой город ниже.
+Companion	Спутник
+Copied	Скопировано
+Copy each prompt, make the picture, and save it in the folder under its name	Скопируйте промпт, сделайте картинку и сохраните её в папке под её именем
+Copy prompt	Копировать промпт
+Country	Страна
+Dhikr	Зикр
+Each time he comes to the desktop	Каждый раз, когда он выходит на рабочий стол
+Focus sessions	Сеансы концентрации
+Greeting	Приветствие
+He stands where you put him	Стоит там, где вы его поставили
+He walks on your desktop and comes down with your prayers and reminders.	Он гуляет по рабочему столу и спускается с намазами и напоминаниями.
+His house	Его дом
+His look	Его облик
+How often	Как часто
+In English too	Тоже по-английски
+In English, as on a map	По-английски, как на карте
+Island and dock	Остров и док
+Make the standing one first and attach it with the others. He cuts out the movements himself.	Сначала сделайте стоящего и прилагайте к остальным. Движения он вырежет сам.
+Morning, evening, before sleep and after each prayer; on with the prayer times	Утром, вечером, перед сном и после намаза; включаются с временами намаза
+No file chosen	Файл не выбран
+On the desktop	На рабочем столе
+Open pictures folder	Открыть папку с картинками
+Play	Воспроизвести
+Prayer times	Времена намаза
+Press yours; its country and way of calculating come with it	Нажмите свой; страна и способ расчёта подставятся сами
+Reading	Читает
+Reminders and focus	Напоминания и фокус
+Rest	Отдых
+Right-click Rafiqi on the desktop to start one	Щёлкните Rafiqi на рабочем столе правой кнопкой, чтобы начать
+Say hello	Поздороваться
+See one now	Показать сейчас
+Small reminders	Маленькие напоминания
+Sound of the adhan	Звук азана
+Standing (first, with your photo)	Стоит (первым, с вашим фото)
+Stay in one place	Стоять на месте
+Stop	Остановить
+Switch prayer times on to see them here.	Включите времена намаза, чтобы видеть их здесь.
+Talking	Говорит
+The adhan	Азан
+The adhan, ten minutes before it, and azkar after each prayer	Азан, за десять минут до него и азкары после намаза
+The one your country follows	Принятый в вашей стране
+Today's prayers, your city and the adhan	Намазы на сегодня, ваш город и азан
+Verse	Аят
+Waiting for the times. If they don't come, check the city's name and the internet connection.	Ожидание времён. Если их нет, проверьте название города и подключение к интернету.
+Walking	Идёт
+Water	Вода
+Water, rest and focus sessions	Вода, отдых и сеансы концентрации
+Waving	Машет рукой
+Way of calculating	Способ расчёта
+What he calls you; it stays on this PC	Как он вас называет; остаётся на этом ПК
+Where he walks, how he looks and what he calls you	Где он гуляет, как выглядит и как вас называет
+Where you are	Где вы
+With prayers and reminders	С намазами и напоминаниями
+Write your name	Введите имя
+Your city	Ваш город
+Your name	Ваше имя
+Your own pictures	Ваши картинки

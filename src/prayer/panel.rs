@@ -75,7 +75,7 @@ impl PrayerPanel {
         let theme = p.theme.clone();
         let Some(s) = &self.saved else {
             let st = TextStyle { size: 13.0, color: theme.subtext, align: Align::Center, ellipsis: false, ..TextStyle::default() };
-            p.text("فعّل مواقيت الصلاة من الإعدادات، واكتب مدينتك ودولتك في config.toml", area.inset(20.0), &st);
+            p.text("افتح الإعدادات، صفحة «مواقيت الصلاة»، وفعّلها واختار مدينتك", area.inset(20.0), &st);
             return;
         };
         let (coming, left) = next(&s.times, now);

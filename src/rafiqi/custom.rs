@@ -48,7 +48,7 @@ on the same invisible ground line. ",
 pub const POSES: [(&str, &str, &str); 7] = [
     (
         "idle",
-        "واقف (ابدأ بيها، وارفق صورتك)",
+        k!("Standing (first, with your photo)"),
         concat!(
             "Full-body 2D cartoon mascot of the person in the attached photo, flattering and clearly recognisable: same face \
 shape, hair and hairline, eyebrows, eyes, nose, beard if there is one, and skin tone. Tall heroic proportions: small head, \
@@ -61,7 +61,7 @@ to shoes, centered with margin all around. Portrait image.",
     ),
     (
         "walk",
-        "بيمشي",
+        k!("Walking"),
         row!(
             "8",
             "He walks to the RIGHT, seen from the side in profile: 8 consecutive frames of one smooth looping walk cycle \
@@ -70,7 +70,7 @@ to shoes, centered with margin all around. Portrait image.",
     ),
     (
         "wave",
-        "بيسلّم",
+        k!("Waving"),
         row!(
             "8",
             "He faces the viewer with his feet planted and waves hello: 8 consecutive frames of one smooth looping wave with one \
@@ -79,7 +79,7 @@ raised hand, the hand moving left and right, cheerful smile, the other arm relax
     ),
     (
         "talk",
-        "بيتكلم",
+        k!("Talking"),
         row!(
             "8",
             "He faces the viewer with his feet planted and talks in a friendly way: 8 consecutive frames of a smooth loop, his \
@@ -88,7 +88,7 @@ mouth opening and closing and one hand gesturing gently in front of his chest, e
     ),
     (
         "celebrate",
-        "بيحتفل",
+        k!("Cheering"),
         row!(
             "8",
             "He faces the viewer and celebrates: 8 consecutive frames of one smooth looping joyful jump: standing, crouching, \
@@ -98,7 +98,7 @@ smile, no confetti."
     ),
     (
         "read",
-        "قاعد بيقرا",
+        k!("Reading"),
         row!(
             "4",
             "He sits cross-legged on the ground facing the viewer, calmly reading a dark green book held open in both hands in \
@@ -108,7 +108,7 @@ slightly and once he blinks. No carpet, no letters on the book."
     ),
     (
         "desk",
-        "على المكتب",
+        k!("At the desk"),
         row!(
             "4",
             "Seen from the side, facing right, he sits on a simple black office chair at a small narrow wooden desk and types on \
@@ -161,6 +161,14 @@ pub fn cut(pose: &str) -> Option<Picture> {
     let (w, h, mut px) = decode_pixels(&bytes, 1024).ok()?;
     sheet::key((w, h), &mut px);
     trim((w, h), &px)
+}
+
+/// Him standing, `height` tall: the user's own picture, else the built-in one.
+pub fn portrait(height: u32) -> Option<Picture> {
+    cut("idle").map(|p| fit(&p, height)).or_else(|| {
+        let (w, h, px) = decode_pixels(super::art::IDLE[0], height).ok()?;
+        Some(((w, h), px))
+    })
 }
 
 /// Cutting a sheet takes a moment, so what came out is kept beside it:

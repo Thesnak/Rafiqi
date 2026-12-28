@@ -44,6 +44,11 @@ impl RectF {
     pub fn contains(&self, x: f32, y: f32) -> bool {
         x >= self.x && x < self.x + self.w && y >= self.y && y < self.y + self.h
     }
+    /// The same rect seen in a mirror `width` wide.
+    pub fn mirrored(self, width: f32) -> RectF {
+        RectF { x: width - self.x - self.w, ..self }
+    }
+
     pub fn inset(&self, d: f32) -> RectF {
         RectF { x: self.x + d, y: self.y + d, w: (self.w - 2.0 * d).max(0.0), h: (self.h - 2.0 * d).max(0.0) }
     }

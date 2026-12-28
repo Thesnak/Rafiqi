@@ -10,9 +10,8 @@ into a folder, and he cuts out the movements by himself.
 
 ## Steps
 
-1. Open **Settings, Popups** and go down to the card of his pictures. It is in Arabic for
-   now: the buttons on the right copy the prompts, and the first one at the bottom opens
-   the folder. The same prompts are below.
+1. Open **Settings, Rafiqi** and press **Change his look**. Each movement has a button that
+   copies its prompt. The same prompts are below.
 
    ![The card: seven lines with a button each, and two below](pictures/look/settings.png)
 
@@ -23,8 +22,7 @@ into a folder, and he cuts out the movements by himself.
    keep the face true), and paste its prompt. Choose a wide format, such as 16:9.
 4. **Save each one under its name**: `idle`, `walk`, `wave`, `talk`, `celebrate`, `read`,
    `desk`, as `.png`, `.jpg` or `.webp`.
-5. Put them into the folder that the first button below the prompts opens
-   (`data\rafiqi`, next to the app).
+5. Press **Open pictures folder** and put them there (`data\rafiqi`, next to the app).
 6. Go back to the Settings window and wait some seconds. He cuts out the figures, takes
    the background away and moves.
 

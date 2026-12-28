@@ -2361,7 +2361,7 @@ impl App {
     }
 
     fn open_settings(&self) {
-        crate::settings::window::open(&self.dev);
+        crate::settings::window::open(&self.dev, &self.tx);
         // For the card of the theme made from it.
         crate::wallpaper::colours::look(false, self.tx.clone());
     }

@@ -10,9 +10,10 @@ use std::sync::OnceLock;
 use windows::Foundation::Numerics::{Matrix3x2, Vector2};
 use windows::UI::Composition::CompositionDrawingSurface;
 use windows::Win32::Foundation::POINT;
-use windows::Win32::Graphics::Direct2D::Common::{D2D_RECT_F, D2D_SIZE_F, D2D1_COLOR_F};
+use windows::Win32::Graphics::Direct2D::Common::{D2D_RECT_F, D2D_SIZE_F, D2D_SIZE_U, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_COLOR_F, D2D1_PIXEL_FORMAT};
+use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::Graphics::Direct2D::{
-    D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC,
+    D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1_BITMAP_PROPERTIES1, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC,
     D2D1_CAP_STYLE_ROUND, D2D1_DRAW_TEXT_OPTIONS_CLIP, D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT, D2D1_ELLIPSE, D2D1_LINE_JOIN_ROUND, D2D1_ROUNDED_RECT,
     D2D1_STROKE_STYLE_PROPERTIES, ID2D1Bitmap1, ID2D1DeviceContext, ID2D1DeviceContext5, ID2D1SvgDocument, ID2D1LinearGradientBrush, ID2D1PathGeometry, ID2D1RenderTarget, ID2D1SolidColorBrush,
     D2D1_EXTEND_MODE_CLAMP, D2D1_GAMMA_2_2, D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES, D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES,
@@ -95,6 +96,11 @@ pub struct Painter<'a> {
     /// The filled shapes drawn so far, for the light under the pointer; `None`
     /// where nobody asks for them.
     shapes: Option<Vec<Shape>>,
+    /// Everything is drawn as in a mirror this wide: a window laid out for
+    /// left to right then reads from the right (the Settings window in Arabic).
+    mirror: Option<f32>,
+    /// How strong the colours are (0..=1): less for what can't be used now.
+    strength: f32,
 }
 
 /// Sets `ctx` up for DIPs at `scale`. The surface may be an atlas: `offset`
@@ -136,7 +142,7 @@ fn draw_once<F: FnOnce(&mut Painter)>(
         place(&ctx, scale, offset);
         ctx.Clear(Some(&D2D1_COLOR_F::default()));
         let brush = ctx.CreateSolidColorBrush(&d2d_color(theme.text), None)?;
-        let mut p = Painter { ctx, theme, dwrite, cache, brush, shapes: None };
+        let mut p = Painter { ctx, theme, dwrite, cache, brush, shapes: None, mirror: None, strength: 1.0 };
         f(&mut p);
         interop.EndDraw()
     }
@@ -198,7 +204,28 @@ impl Painter<'_> {
         }
     }
 
+    /// Draws as in a mirror `width` wide from here on, or no longer. Text stays
+    /// readable: only its place and its side change. Paths aren't turned.
+    pub fn set_mirror(&mut self, width: Option<f32>) {
+        self.mirror = width;
+    }
+
+    pub fn mirror(&self) -> Option<f32> {
+        self.mirror
+    }
+
+    /// Paler from here on (1 is as usual).
+    pub fn set_strength(&mut self, strength: f32) {
+        self.strength = strength;
+    }
+
+    /// Where `r` is on the surface.
+    fn at(&self, r: RectF) -> RectF {
+        self.mirror.map_or(r, |w| r.mirrored(w))
+    }
+
     fn set(&self, c: Rgba) {
+        let c = Rgba(c.0, c.1, c.2, (f32::from(c.3) * self.strength).round() as u8);
         unsafe { self.brush.SetColor(&d2d_color(c)) }
     }
 
@@ -260,6 +287,7 @@ impl Painter<'_> {
     }
 
     pub fn round_rect(&mut self, r: RectF, radius: f32, c: Rgba) {
+        let r = self.at(r);
         self.note(Shape { rect: r, radius, meant: false });
         self.set(c);
         let rr = D2D1_ROUNDED_RECT { rect: d2d_rect(r), radiusX: radius, radiusY: radius };
@@ -268,6 +296,7 @@ impl Painter<'_> {
 
     /// The outline of a rounded rectangle, `width` thick, just inside `r`.
     pub fn round_rect_stroke(&mut self, r: RectF, radius: f32, width: f32, c: Rgba) {
+        let r = self.at(r);
         self.set(c);
         let half = width / 2.0;
         let rr = D2D1_ROUNDED_RECT { rect: d2d_rect(r.inset(half)), radiusX: (radius - half).max(0.0), radiusY: (radius - half).max(0.0) };
@@ -277,6 +306,8 @@ impl Painter<'_> {
     /// A rounded rectangle lit from above: `c` at `alpha` at the top fading
     /// to clear at the bottom, as light on glass.
     pub fn sheen(&mut self, r: RectF, radius: f32, c: Rgba, alpha: u8) {
+        let r = self.at(r);
+        let alpha = (f32::from(alpha) * self.strength).round() as u8;
         let Some(brush) = self.gradient(c, alpha, Vector2 { x: r.x, y: r.y }, Vector2 { x: r.x, y: r.y + r.h }) else { return };
         let rr = D2D1_ROUNDED_RECT { rect: d2d_rect(r), radiusX: radius, radiusY: radius };
         unsafe { self.ctx.FillRoundedRectangle(&rr, &brush) }
@@ -284,6 +315,7 @@ impl Painter<'_> {
 
     /// Clips drawing to `r` until `pop_clip`.
     pub fn push_clip(&mut self, r: RectF) {
+        let r = self.at(r);
         unsafe { self.ctx.PushAxisAlignedClip(&d2d_rect(r), D2D1_ANTIALIAS_MODE_PER_PRIMITIVE) }
     }
 
@@ -292,6 +324,7 @@ impl Painter<'_> {
     }
 
     pub fn circle(&mut self, cx: f32, cy: f32, radius: f32, c: Rgba) {
+        let cx = self.mirror.map_or(cx, |w| w - cx);
         self.note(Shape { rect: RectF { x: cx - radius, y: cy - radius, w: 2.0 * radius, h: 2.0 * radius }, radius, meant: false });
         self.set(c);
         let e = D2D1_ELLIPSE { point: Vector2 { x: cx, y: cy }, radiusX: radius, radiusY: radius };
@@ -380,6 +413,12 @@ impl Painter<'_> {
     #[allow(clippy::too_many_arguments)]
     fn draw_string(&mut self, s: &str, r: RectF, size: f32, weight: u16, fam: Family, align: Align, single: bool, c: Rgba) {
         let rtl = fam == Family::Text && right_to_left(s);
+        let r = self.at(r);
+        let align = match (self.mirror, align) {
+            (Some(_), Align::Left) => Align::Right,
+            (Some(_), Align::Right) => Align::Left,
+            _ => align,
+        };
         let Some(f) = self.format(size, weight, fam, align, single, rtl) else { return };
         self.set(c);
         let wide = HSTRING::from(s);
@@ -405,6 +444,22 @@ impl Painter<'_> {
     pub fn scaled_image(&mut self, bmp: &ID2D1Bitmap1, r: RectF) {
         unsafe {
             let _ = self.ctx.DrawBitmap(bmp, Some(&d2d_rect(r)), 1.0, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC, None, None);
+        }
+    }
+
+    /// Draws premultiplied BGRA pixels, scaled to exactly `r`.
+    pub fn pixels(&mut self, (w, h): (u32, u32), px: &[u8], r: RectF) {
+        if px.len() < (w * h * 4) as usize {
+            return;
+        }
+        let how = D2D1_BITMAP_PROPERTIES1 {
+            pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED },
+            ..Default::default()
+        };
+        let bmp = unsafe { self.ctx.CreateBitmap(D2D_SIZE_U { width: w, height: h }, Some(px.as_ptr().cast()), w * 4, &how) };
+        if let Ok(bmp) = bmp {
+            let r = self.at(r);
+            unsafe { self.ctx.DrawBitmap(&bmp, Some(&d2d_rect(r)), self.strength, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC, None, None) }
         }
     }
 
@@ -596,7 +651,7 @@ impl Painter<'_> {
 /// Whether `s` reads right to left: its first letter is from such a script, as
 /// HTML's `dir="auto"` decides, so a song title in English stays left to
 /// right. In Arabic any Arabic word does it, as in "182 GB متاحة".
-fn right_to_left(s: &str) -> bool {
+pub fn right_to_left(s: &str) -> bool {
     reads_rtl(s, matches!(crate::i18n::current(), Lang::Ar))
 }
 
@@ -627,15 +682,13 @@ pub fn has_glyph(glyph: char) -> (bool, bool) {
 #[cfg(test)]
 pub mod shot {
     use super::*;
-    use windows::Win32::Graphics::Direct2D::Common::{D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_PIXEL_FORMAT, D2D_SIZE_U};
     use windows::Win32::Graphics::Direct2D::{
-        D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1_BITMAP_OPTIONS_CPU_READ, D2D1_BITMAP_OPTIONS_TARGET, D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, D2D1_FACTORY_TYPE_SINGLE_THREADED,
+        D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1_BITMAP_OPTIONS_CPU_READ, D2D1_BITMAP_OPTIONS_TARGET, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, D2D1_FACTORY_TYPE_SINGLE_THREADED,
         D2D1_MAP_OPTIONS_READ, D2D1CreateFactory, ID2D1Device, ID2D1Factory1,
     };
     use windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE_WARP;
     use windows::Win32::Graphics::Direct3D11::{D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_SDK_VERSION, D3D11CreateDevice};
     use windows::Win32::Graphics::DirectWrite::{DWRITE_FACTORY_TYPE_SHARED, DWriteCreateFactory};
-    use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
     use windows::Win32::Graphics::Dxgi::IDXGIDevice;
     use windows::core::Interface;
     use crate::panels::PanelId;
@@ -670,7 +723,7 @@ pub mod shot {
             let dwrite: IDWriteFactory = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED).unwrap();
             let (theme, cache) = (Theme::default(), TextCache::default());
             let brush = ctx.CreateSolidColorBrush(&d2d_color(theme.text), None).unwrap();
-            f(&mut Painter { ctx: ctx.clone(), theme: &theme, dwrite: &dwrite, cache: &cache, brush, shapes: None });
+            f(&mut Painter { ctx: ctx.clone(), theme: &theme, dwrite: &dwrite, cache: &cache, brush, shapes: None, mirror: None, strength: 1.0 });
             ctx.EndDraw(None, None).unwrap();
             read.CopyFromBitmap(None, &target, None).unwrap();
             let map = read.Map(D2D1_MAP_OPTIONS_READ).unwrap();

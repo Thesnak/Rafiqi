@@ -763,7 +763,6 @@ under 1 min	أقل من دقيقة
 {}h	{}س
 {}m	{}د
 Prayer times and azkar	مواقيت الصلاة والأذكار
-Set your city and country in config.toml	اكتب مدينتك ودولتك في config.toml
 Rafiqi	رفيقي
 He comes down under the island with prayers and reminders	ينزل تحت الجزيرة مع الصلاة والتذكيرات
 Azkar and Quran	الأذكار والقرآن
@@ -830,12 +829,9 @@ In front of other windows	أمام النوافذ الأخرى
 Go home by himself	يذهب إلى البيت وحده
 Now and then, and to bed at night	من حين لآخر، وللنوم ليلًا
 Say hello at the start	التحية عند التشغيل
-Your name goes into config.toml	اكتب اسمك في config.toml
 Focus session	جلسة التركيز
-Minutes	بالدقائق
 Break after it	الاستراحة بعدها
 Remind me to drink	ذكّرني بشرب الماء
-Every so many minutes; 0 is off	كل كم دقيقة؛ 0 يعني إيقاف
 Remind me to rest my eyes	ذكّرني بإراحة عينيّ
 Start a focus session	ابدأ جلسة تركيز
 Remind me of the prayer in 5 minutes	ذكّرني بالصلاة بعد 5 دقائق
@@ -845,3 +841,71 @@ Reminders on again	أعد التذكيرات
 No reminders for 30 minutes	بلا تذكيرات لمدة 30 دقيقة
 No reminders for an hour	بلا تذكيرات لمدة ساعة
 No reminders for 3 hours	بلا تذكيرات لمدة 3 ساعات
+A sound file from your PC, played at each adhan	ملف صوت من جهازك يعمل مع كل أذان
+A verse or a dhikr now and then, through the day	آية أو ذكر من وقت لآخر خلال اليوم
+Another city	مدينة أخرى
+Apps and data	التطبيقات والبيانات
+At the desk	على المكتب
+Azkar with the prayers	الأذكار مع الصلوات
+Back to the first Rafiqi	العودة إلى رفيقي الأول
+Change his look	غيّر شكله
+Cheering	يحتفل
+Choose a file	اختر ملفًا
+Choose your city below.	اختر مدينتك من الأسفل.
+Companion	رفيقك
+Copied	تم النسخ
+Copy each prompt, make the picture, and save it in the folder under its name	انسخ كل برومبت، واصنع الصورة، واحفظها في المجلد باسمها
+Copy prompt	انسخ البرومبت
+Country	الدولة
+Dhikr	ذكر
+Each time he comes to the desktop	في كل مرة يظهر فيها على سطح المكتب
+Focus sessions	جلسات التركيز
+Greeting	السلام
+He stands where you put him	يقف حيث تضعه
+He walks on your desktop and comes down with your prayers and reminders.	يمشي على سطح المكتب، وينزل لك مع الصلاة والتذكيرات.
+His house	بيته
+His look	شكله
+How often	كل متى
+In English too	بالإنجليزية أيضًا
+In English, as on a map	بالإنجليزية كما على الخريطة
+Island and dock	الجزيرة والدوك
+Make the standing one first and attach it with the others. He cuts out the movements himself.	اصنع صورة الوقوف أولًا وأرفقها مع الباقي. رفيقي يقصّ الحركات بنفسه.
+Morning, evening, before sleep and after each prayer; on with the prayer times	الصباح والمساء وقبل النوم وبعد كل صلاة؛ تعمل مع مواقيت الصلاة
+No file chosen	لم يُختر ملف
+On the desktop	على سطح المكتب
+Open pictures folder	افتح مجلد الصور
+Play	تشغيل
+Prayer times	مواقيت الصلاة
+Press yours; its country and way of calculating come with it	اضغط مدينتك، وتُضبط الدولة وطريقة الحساب معها
+Reading	يقرأ
+Reminders and focus	التذكيرات والتركيز
+Rest	الراحة
+Right-click Rafiqi on the desktop to start one	اضغط بالزر الأيمن على رفيقي على سطح المكتب لبدء جلسة
+Say hello	سلّم عليّ
+See one now	جرّب الآن
+Small reminders	تذكيرات خفيفة
+Sound of the adhan	صوت الأذان
+Standing (first, with your photo)	واقف (ابدأ بها مع صورتك)
+Stay in one place	ابقَ في مكانك
+Stop	إيقاف
+Switch prayer times on to see them here.	فعّل مواقيت الصلاة لتظهر هنا.
+Talking	يتكلم
+The adhan	الأذان
+The adhan, ten minutes before it, and azkar after each prayer	الأذان، وقبله بعشر دقائق، والأذكار بعد كل صلاة
+The one your country follows	الطريقة المتبعة في بلدك
+Today's prayers, your city and the adhan	صلوات اليوم ومدينتك والأذان
+Verse	آية
+Waiting for the times. If they don't come, check the city's name and the internet connection.	في انتظار المواقيت. إن لم تظهر، راجع اسم المدينة والاتصال بالإنترنت.
+Walking	يمشي
+Water	الماء
+Water, rest and focus sessions	الماء والراحة وجلسات التركيز
+Waving	يسلّم
+Way of calculating	طريقة الحساب
+What he calls you; it stays on this PC	الاسم الذي يناديك به؛ يبقى على هذا الجهاز
+Where he walks, how he looks and what he calls you	أين يمشي، وكيف يبدو، وبماذا يناديك
+Where you are	مكانك
+With prayers and reminders	مع الصلاة والتذكيرات
+Write your name	اكتب اسمك
+Your city	مدينتك
+Your name	اسمك
+Your own pictures	صورك الخاصة

@@ -770,7 +770,6 @@ The backup couldn't be saved.	バックアップを保存できませんでし�
 This is no Rafiqi backup, or it is damaged.	Rafiqi のバックアップではないか、壊れています。
 The backup couldn't be restored. Nothing was changed.	バックアップを復元できませんでした。何も変更されていません。
 Prayer times and azkar	礼拝時刻とアズカール
-Set your city and country in config.toml	config.toml に都市と国を設定してください
 Rafiqi	Rafiqi
 He comes down under the island with prayers and reminders	礼拝やリマインダーのときにアイランドの下に現れます
 Azkar and Quran	アズカールとコーラン
@@ -837,12 +836,9 @@ In front of other windows	ほかのウィンドウの前に表示
 Go home by himself	自分で家に帰る
 Now and then, and to bed at night	ときどき、夜は寝に帰ります
 Say hello at the start	起動時にあいさつする
-Your name goes into config.toml	名前は config.toml に書きます
 Focus session	集中セッション
-Minutes	分
 Break after it	そのあとの休憩
 Remind me to drink	水を飲むよう知らせる
-Every so many minutes; 0 is off	何分ごとか。0 でオフ
 Remind me to rest my eyes	目を休めるよう知らせる
 Start a focus session	集中セッションを始める
 Remind me of the prayer in 5 minutes	5 分後に礼拝を知らせる
@@ -852,3 +848,71 @@ Reminders on again	リマインダーを再開
 No reminders for 30 minutes	30 分間リマインダーなし
 No reminders for an hour	1 時間リマインダーなし
 No reminders for 3 hours	3 時間リマインダーなし
+A sound file from your PC, played at each adhan	このPCの音声ファイルをアザーンのたびに再生します
+A verse or a dhikr now and then, through the day	一日を通してときどき聖句やズィクルを
+Another city	別の都市
+Apps and data	アプリとデータ
+At the desk	机に向かう
+Azkar with the prayers	礼拝に合わせたアズカール
+Back to the first Rafiqi	最初の Rafiqi に戻す
+Change his look	見た目を変える
+Cheering	喜ぶ
+Choose a file	ファイルを選ぶ
+Choose your city below.	下から都市を選んでください。
+Companion	相棒
+Copied	コピーしました
+Copy each prompt, make the picture, and save it in the folder under its name	プロンプトをコピーして画像を作り、その名前でフォルダーに保存します
+Copy prompt	プロンプトをコピー
+Country	国
+Dhikr	ズィクル
+Each time he comes to the desktop	デスクトップに来るたびに
+Focus sessions	集中セッション
+Greeting	あいさつ
+He stands where you put him	置いた場所に立っています
+He walks on your desktop and comes down with your prayers and reminders.	デスクトップを歩き、礼拝やリマインダーと一緒に降りてきます。
+His house	彼の家
+His look	彼の見た目
+How often	頻度
+In English too	こちらも英語で
+In English, as on a map	地図のとおり英語で
+Island and dock	アイランドとドック
+Make the standing one first and attach it with the others. He cuts out the movements himself.	まず立ち姿を作り、ほかのプロンプトに添付します。動きの切り抜きは自動です。
+Morning, evening, before sleep and after each prayer; on with the prayer times	朝、夕、就寝前、各礼拝の後。礼拝時刻と一緒にオンになります
+No file chosen	ファイル未選択
+On the desktop	デスクトップで
+Open pictures folder	画像フォルダーを開く
+Play	再生
+Prayer times	礼拝時刻
+Press yours; its country and way of calculating come with it	都市を押すと、国と計算方法も設定されます
+Reading	読書
+Reminders and focus	リマインダーと集中
+Rest	休憩
+Right-click Rafiqi on the desktop to start one	デスクトップの Rafiqi を右クリックして開始します
+Say hello	あいさつする
+See one now	今すぐ見る
+Small reminders	ちょっとしたリマインダー
+Sound of the adhan	アザーンの音
+Standing (first, with your photo)	立ち姿（最初に、写真を添えて）
+Stay in one place	同じ場所にいる
+Stop	停止
+Switch prayer times on to see them here.	礼拝時刻をオンにすると、ここに表示されます。
+Talking	話す
+The adhan	アザーン
+The adhan, ten minutes before it, and azkar after each prayer	アザーンとその10分前、各礼拝の後のアズカール
+The one your country follows	お住まいの国の方式
+Today's prayers, your city and the adhan	今日の礼拝、都市、アザーン
+Verse	聖句
+Waiting for the times. If they don't come, check the city's name and the internet connection.	時刻を取得中です。届かない場合は、都市名とインターネット接続を確認してください。
+Walking	歩く
+Water	水
+Water, rest and focus sessions	水分、休憩、集中セッション
+Waving	手を振る
+Way of calculating	計算方法
+What he calls you; it stays on this PC	彼が呼ぶ名前。このPCの外には出ません
+Where he walks, how he looks and what he calls you	歩く場所、見た目、あなたの呼び方
+Where you are	現在地
+With prayers and reminders	礼拝とリマインダーのとき
+Write your name	名前を入力
+Your city	あなたの都市
+Your name	あなたの名前
+Your own pictures	自分の画像

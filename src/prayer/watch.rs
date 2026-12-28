@@ -43,6 +43,11 @@ pub fn saved() -> Option<Saved> {
     kept::load(&file())
 }
 
+/// What the kept times are for.
+pub fn place(cfg: &PrayerCfg) -> String {
+    format!("{}|{}|{}", cfg.city.trim(), cfg.country.trim(), cfg.method)
+}
+
 fn url(cfg: &PrayerCfg, day: Day) -> String {
     format!(
         "https://api.aladhan.com/v1/timingsByCity/{:02}-{:02}-{}?city={}&country={}&method={}",
@@ -96,7 +101,7 @@ pub fn watch(cfg: &PrayerCfg, tx: &EventSender) {
 
 fn wait(run: u64, cfg: &PrayerCfg, tx: &EventSender) {
     let file = file();
-    let place = format!("{}|{}|{}", cfg.city.trim(), cfg.country.trim(), cfg.method);
+    let place = place(cfg);
     let mut saved = kept::load::<Option<Saved>>(&file).filter(|s| s.place == place);
     let mut tried: Option<Instant> = None;
     let mut said = crate::calendar::remind::now() - super::LATE - 1;

@@ -91,7 +91,16 @@ every word a user sees goes through `tr("...")` or `k!("...")` with a literal.
 string, add it to every language file, then run
 `NP_WRITE_KEYS=1 cargo test keys_txt`, which writes `keys.txt` again. Hebrew runs
 right to left: `Painter` turns the reading direction, so use `Align::Left` and
-`Align::Right` as for English.
+`Align::Right` as for English. In Arabic the whole Settings window is mirrored
+(`i18n::from_the_right`): `Painter::set_mirror` turns what is drawn and `window.rs` the
+pointer, so pages are laid out as for English. Paths, SVGs and pictures other than
+`Painter::pixels` aren't turned.
+
+**Settings' pages** (`settings/model.rs`). `every_page` and `companion` hold the rows,
+`GROUPS` the order and captions in the sidebar: a new page must be in `GROUPS` (a test
+checks). Rows take `.under(heading)` and `.when(condition)`; those that can't be used now are
+pale. What is about Rafiqi, prayers, verses and reminders has pages of its own, not Popups.
+Names of cities, methods and prayers are `named(latin, arabic)`, not keys.
 
 **Config.** `data\config.toml` next to the exe. Every key is optional, unknown
 keys are reported, and edits take effect at once (`config/watch.rs`). The
@@ -276,7 +285,7 @@ is cut by the same rules as the script's; what came out is kept in `data\rafiqi\
 until the sheet changes. Cutting takes seconds, so it runs on a thread
 (`prepare_later`, then `AppEvent::RafiqiCut`); till then he stands. Coming back to the
 Settings window looks for new pictures. The prompts are also in `docs/own-look.md` and
-`docs/own-look.ar.md`, and a test compares them. The owner's own look is only there, never in the repository.
+`docs/own-look.ar.md`, and a test compares them. The owner's own look is only there and on the site, never in the sources.
 
 **Where he goes**: `Walker::crossed` says he walked off his screen, and `beside` which one
 goes on there; a house on another screen is reached only that way. **Small reminders**
@@ -333,6 +342,13 @@ is installed only on a click.
 - To try updates without GitHub, build with `RAFIQI_FEED` set to an address
   such as `http://127.0.0.1:8765/` and serve the two files there. `release.ps1`
   clears that variable.
+
+## The site
+
+https://thesnak.github.io/Rafiqi/ is the branch `gh-pages`: a page without a build, with
+its own copy of the pictures. It says only what the **published** release does. There Rafiqi
+looks like the owner, by their wish; that is the only place for it. Raise `?v=` in
+`index.html` when `style.css` or `app.js` changes.
 
 ## Making a release
 

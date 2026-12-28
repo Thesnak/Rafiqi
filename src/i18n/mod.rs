@@ -166,6 +166,11 @@ pub const SYSTEM: &str = "system";
 /// on worker threads too.
 static CURRENT: AtomicU8 = AtomicU8::new(Lang::En as u8);
 
+/// Whether the app's language reads from the right.
+pub fn from_the_right() -> bool {
+    matches!(current(), Lang::Ar)
+}
+
 pub fn current() -> Lang {
     Lang::from_u8(CURRENT.load(Ordering::Relaxed))
 }

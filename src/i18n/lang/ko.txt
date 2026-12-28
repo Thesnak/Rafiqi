@@ -770,7 +770,6 @@ The backup couldn't be saved.	백업을 저장하지 못했습니다.
 This is no Rafiqi backup, or it is damaged.	Rafiqi 백업이 아니거나 손상된 파일입니다.
 The backup couldn't be restored. Nothing was changed.	백업을 복원하지 못했습니다. 바뀐 것은 없습니다.
 Prayer times and azkar	기도 시간과 아즈카르
-Set your city and country in config.toml	config.toml에 도시와 국가를 설정하세요
 Rafiqi	Rafiqi
 He comes down under the island with prayers and reminders	기도와 알림이 있을 때 아일랜드 아래로 내려옵니다
 Azkar and Quran	아즈카르와 꾸란
@@ -837,12 +836,9 @@ In front of other windows	다른 창 앞에 표시
 Go home by himself	스스로 집에 가기
 Now and then, and to bed at night	가끔, 그리고 밤에는 자러 갑니다
 Say hello at the start	시작할 때 인사하기
-Your name goes into config.toml	이름은 config.toml에 적습니다
 Focus session	집중 세션
-Minutes	분
 Break after it	그 뒤의 휴식
 Remind me to drink	물 마시기 알림
-Every so many minutes; 0 is off	몇 분마다인지, 0은 끔
 Remind me to rest my eyes	눈 쉬기 알림
 Start a focus session	집중 세션 시작
 Remind me of the prayer in 5 minutes	5분 뒤에 기도 알림
@@ -852,3 +848,71 @@ Reminders on again	알림 다시 켜기
 No reminders for 30 minutes	30분 동안 알림 없음
 No reminders for an hour	1시간 동안 알림 없음
 No reminders for 3 hours	3시간 동안 알림 없음
+A sound file from your PC, played at each adhan	아잔마다 재생되는 이 PC의 소리 파일
+A verse or a dhikr now and then, through the day	하루 동안 가끔 구절이나 디크르를
+Another city	다른 도시
+Apps and data	앱과 데이터
+At the desk	책상에서
+Azkar with the prayers	기도와 함께하는 아즈카르
+Back to the first Rafiqi	처음 Rafiqi로 되돌리기
+Change his look	모습 바꾸기
+Cheering	환호하기
+Choose a file	파일 선택
+Choose your city below.	아래에서 도시를 선택하세요.
+Companion	동반자
+Copied	복사됨
+Copy each prompt, make the picture, and save it in the folder under its name	프롬프트를 복사해 그림을 만들고 해당 이름으로 폴더에 저장하세요
+Copy prompt	프롬프트 복사
+Country	국가
+Dhikr	디크르
+Each time he comes to the desktop	바탕 화면에 올 때마다
+Focus sessions	집중 세션
+Greeting	인사
+He stands where you put him	놓은 자리에 서 있습니다
+He walks on your desktop and comes down with your prayers and reminders.	바탕 화면을 걸어 다니고 기도와 알림을 들고 내려옵니다.
+His house	그의 집
+His look	그의 모습
+How often	빈도
+In English too	이것도 영어로
+In English, as on a map	지도에 나오는 대로 영어로
+Island and dock	아일랜드와 독
+Make the standing one first and attach it with the others. He cuts out the movements himself.	먼저 서 있는 그림을 만들어 나머지에 첨부하세요. 동작은 알아서 잘라냅니다.
+Morning, evening, before sleep and after each prayer; on with the prayer times	아침, 저녁, 자기 전, 기도 후; 기도 시간과 함께 켜집니다
+No file chosen	선택한 파일 없음
+On the desktop	바탕 화면에서
+Open pictures folder	그림 폴더 열기
+Play	재생
+Prayer times	기도 시간
+Press yours; its country and way of calculating come with it	도시를 누르면 국가와 계산 방식도 함께 설정됩니다
+Reading	읽기
+Reminders and focus	알림과 집중
+Rest	휴식
+Right-click Rafiqi on the desktop to start one	바탕 화면의 Rafiqi를 마우스 오른쪽 버튼으로 눌러 시작하세요
+Say hello	인사하기
+See one now	지금 보기
+Small reminders	작은 알림
+Sound of the adhan	아잔 소리
+Standing (first, with your photo)	서 있기 (먼저, 사진과 함께)
+Stay in one place	한자리에 있기
+Stop	정지
+Switch prayer times on to see them here.	기도 시간을 켜면 여기에 표시됩니다.
+Talking	말하기
+The adhan	아잔
+The adhan, ten minutes before it, and azkar after each prayer	아잔, 10분 전, 그리고 기도 후 아즈카르
+The one your country follows	거주 국가에서 따르는 방식
+Today's prayers, your city and the adhan	오늘의 기도, 도시, 아잔
+Verse	구절
+Waiting for the times. If they don't come, check the city's name and the internet connection.	시간을 기다리는 중입니다. 오지 않으면 도시 이름과 인터넷 연결을 확인하세요.
+Walking	걷기
+Water	물
+Water, rest and focus sessions	물, 휴식, 집중 세션
+Waving	손 흔들기
+Way of calculating	계산 방식
+What he calls you; it stays on this PC	그가 부르는 이름; 이 PC에만 저장됩니다
+Where he walks, how he looks and what he calls you	걷는 곳, 모습, 그리고 부르는 이름
+Where you are	내 위치
+With prayers and reminders	기도와 알림 때
+Write your name	이름을 입력하세요
+Your city	내 도시
+Your name	내 이름
+Your own pictures	내 그림

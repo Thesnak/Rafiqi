@@ -36,6 +36,8 @@ settings and more. If you like, it also replaces the taskbar with a glass dock.
 
 ![The closed island](docs/pictures/closed.png)
 
+**[The site, with Rafiqi showing you around](https://thesnak.github.io/Rafiqi/)**
+
 ## Contents
 
 [Install](#install) · [The island](#the-island) · [The dock](#the-dock) ·
@@ -193,7 +195,7 @@ do any of his things.
 
 A verse or a short dhikr can also come down every few minutes (off at first).
 It stays while you read it and a click puts it away. Turn it on in Settings,
-or in `config.toml`:
+under **Verses and azkar**, or in `config.toml`:
 
 ```toml
 [dhikr]
@@ -334,7 +336,10 @@ your settings and history, or delete them too.
 ## Prayer times and azkar
 
 Popups for the adhan, ten minutes before it, the azkar after prayer, and the
-morning and evening azkar, Duha, before sleep and Fridays, in Arabic. Off at first; add to `config.toml`:
+morning and evening azkar, Duha, before sleep and Fridays, in Arabic. Off at first.
+Switch them on in **Settings, Prayer times**: press your city, or write another, and
+choose a sound file for the adhan if you like. Today's prayers are shown there too. Or
+in `config.toml`:
 
 ```toml
 [prayer]
@@ -363,8 +368,8 @@ while, wave, cheer, stay where he is, or leave the desktop. He can also remind y
 drink and to rest your eyes.
 
 With a prayer, azkar, reminder or timer popup he comes down under the island; a
-click sends him and the popup away. All of it is in **Settings, Popups**, or in
-`config.toml`:
+click sends him and the popup away. All of it is in **Settings, Rafiqi** and **Reminders
+and focus**, or in `config.toml`:
 
 ```toml
 [rafiqi]
@@ -388,7 +393,7 @@ rest_every = 0
 ```
 
 He hides for games and fullscreen films. You can also give him another look with
-your own pictures: **Settings, Popups** has a prompt for each movement. Make the
+your own pictures: **Settings, Rafiqi** has a prompt for each movement. Make the
 standing picture from a photo first, attach it to the others, and put the pictures into
 the folder that opens there. Rafiqi cuts each row of figures into a movement by himself.
 

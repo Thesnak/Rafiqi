@@ -770,7 +770,6 @@ The backup couldn't be saved.	बैकअप सहेजा नहीं ज�
 This is no Rafiqi backup, or it is damaged.	यह Rafiqi का बैकअप नहीं है, या यह खराब है।
 The backup couldn't be restored. Nothing was changed.	बैकअप पुनर्स्थापित नहीं हो सका। कुछ भी नहीं बदला गया।
 Prayer times and azkar	नमाज़ का समय और अज़कार
-Set your city and country in config.toml	config.toml में अपना शहर और देश लिखें
 Rafiqi	Rafiqi
 He comes down under the island with prayers and reminders	नमाज़ और रिमाइंडर के साथ वह आइलैंड के नीचे आता है
 Azkar and Quran	अज़कार और क़ुरआन
@@ -837,12 +836,9 @@ In front of other windows	दूसरी विंडो के आगे
 Go home by himself	अपने आप घर जाना
 Now and then, and to bed at night	कभी-कभी, और रात को सोने
 Say hello at the start	शुरू होने पर नमस्ते कहना
-Your name goes into config.toml	अपना नाम config.toml में लिखें
 Focus session	फ़ोकस सत्र
-Minutes	मिनट
 Break after it	उसके बाद विराम
 Remind me to drink	पानी पीने की याद दिलाएँ
-Every so many minutes; 0 is off	हर इतने मिनट में; 0 यानी बंद
 Remind me to rest my eyes	आँखों को आराम देने की याद दिलाएँ
 Start a focus session	फ़ोकस सत्र शुरू करें
 Remind me of the prayer in 5 minutes	5 मिनट में नमाज़ की याद दिलाएँ
@@ -852,3 +848,71 @@ Reminders on again	रिमाइंडर फिर चालू करें
 No reminders for 30 minutes	30 मिनट तक कोई रिमाइंडर नहीं
 No reminders for an hour	एक घंटे तक कोई रिमाइंडर नहीं
 No reminders for 3 hours	3 घंटे तक कोई रिमाइंडर नहीं
+A sound file from your PC, played at each adhan	आपके PC की ध्वनि फ़ाइल, हर अज़ान पर बजती है
+A verse or a dhikr now and then, through the day	दिन भर में समय-समय पर एक आयत या ज़िक्र
+Another city	कोई और शहर
+Apps and data	ऐप्स और डेटा
+At the desk	मेज़ पर
+Azkar with the prayers	नमाज़ों के साथ अज़कार
+Back to the first Rafiqi	पहले वाले Rafiqi पर वापस
+Change his look	उसका रूप बदलें
+Cheering	जश्न मनाते हुए
+Choose a file	फ़ाइल चुनें
+Choose your city below.	नीचे अपना शहर चुनें।
+Companion	साथी
+Copied	कॉपी हुआ
+Copy each prompt, make the picture, and save it in the folder under its name	हर प्रॉम्प्ट कॉपी करें, तस्वीर बनाएँ और उसी नाम से फ़ोल्डर में सहेजें
+Copy prompt	प्रॉम्प्ट कॉपी करें
+Country	देश
+Dhikr	ज़िक्र
+Each time he comes to the desktop	हर बार जब वह डेस्कटॉप पर आता है
+Focus sessions	एकाग्रता सत्र
+Greeting	अभिवादन
+He stands where you put him	जहाँ रखें वहीं खड़ा रहता है
+He walks on your desktop and comes down with your prayers and reminders.	वह आपके डेस्कटॉप पर चलता है और नमाज़ व रिमाइंडर के साथ नीचे आता है।
+His house	उसका घर
+His look	उसका रूप
+How often	कितनी बार
+In English too	यह भी अंग्रेज़ी में
+In English, as on a map	अंग्रेज़ी में, जैसा नक्शे पर है
+Island and dock	आइलैंड और डॉक
+Make the standing one first and attach it with the others. He cuts out the movements himself.	पहले खड़ी तस्वीर बनाएँ और बाकी के साथ जोड़ें। हरकतें वह ख़ुद काट लेता है।
+Morning, evening, before sleep and after each prayer; on with the prayer times	सुबह, शाम, सोने से पहले और हर नमाज़ के बाद; नमाज़ के समय के साथ चालू
+No file chosen	कोई फ़ाइल नहीं चुनी गई
+On the desktop	डेस्कटॉप पर
+Open pictures folder	तस्वीरों का फ़ोल्डर खोलें
+Play	चलाएँ
+Prayer times	नमाज़ के समय
+Press yours; its country and way of calculating come with it	अपना शहर दबाएँ; देश और गणना का तरीका साथ आ जाता है
+Reading	पढ़ते हुए
+Reminders and focus	रिमाइंडर और एकाग्रता
+Rest	आराम
+Right-click Rafiqi on the desktop to start one	शुरू करने के लिए डेस्कटॉप पर Rafiqi पर राइट-क्लिक करें
+Say hello	नमस्ते कहें
+See one now	अभी एक देखें
+Small reminders	छोटे रिमाइंडर
+Sound of the adhan	अज़ान की ध्वनि
+Standing (first, with your photo)	खड़ा (पहले, आपकी फ़ोटो के साथ)
+Stay in one place	एक जगह रहे
+Stop	रोकें
+Switch prayer times on to see them here.	यहाँ देखने के लिए नमाज़ के समय चालू करें।
+Talking	बोलते हुए
+The adhan	अज़ान
+The adhan, ten minutes before it, and azkar after each prayer	अज़ान, उससे दस मिनट पहले, और हर नमाज़ के बाद अज़कार
+The one your country follows	जो आपका देश मानता है
+Today's prayers, your city and the adhan	आज की नमाज़ें, आपका शहर और अज़ान
+Verse	आयत
+Waiting for the times. If they don't come, check the city's name and the internet connection.	समय की प्रतीक्षा है। न आएँ तो शहर का नाम और इंटरनेट कनेक्शन जाँचें।
+Walking	चलते हुए
+Water	पानी
+Water, rest and focus sessions	पानी, आराम और एकाग्रता सत्र
+Waving	हाथ हिलाते हुए
+Way of calculating	गणना का तरीका
+What he calls you; it stays on this PC	वह आपको इसी नाम से बुलाता है; यह इसी PC पर रहता है
+Where he walks, how he looks and what he calls you	वह कहाँ चलता है, कैसा दिखता है और आपको क्या बुलाता है
+Where you are	आप कहाँ हैं
+With prayers and reminders	नमाज़ और रिमाइंडर के साथ
+Write your name	अपना नाम लिखें
+Your city	आपका शहर
+Your name	आपका नाम
+Your own pictures	आपकी अपनी तस्वीरें

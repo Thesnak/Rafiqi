@@ -7,6 +7,7 @@ use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLog
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
+use crate::prayer::Kind;
 use crate::window::hotkeys::Hotkey;
 
 /// What to say about a tab besides its name.
@@ -55,6 +56,18 @@ pub enum Control {
     VoiceCommands,
     /// Sentences that work.
     VoiceExamples,
+    /// One line typed by the user: what it says while empty, and what is set.
+    Text { table: &'static str, key: &'static str, hint: &'static str, get: fn(&Config) -> &str },
+    /// Buttons that call Rafiqi down to do something, to see what it is like.
+    Try(&'static [(&'static str, Kind)]),
+    /// His picture, what he does, and a word with him.
+    Hero,
+    /// Today's prayers, or what is missing to have them.
+    PrayerToday,
+    /// Cities as chips; one brings its country and way of calculating.
+    Cities,
+    /// The ways of calculating, as chips.
+    Methods,
     /// The adhan's sound file: pick, try, stop, remove.
     AdhanSound,
     /// Prompts for the user's own Rafiqi pictures, and their folder.
@@ -75,12 +88,30 @@ pub struct Row {
     pub control: Control,
     /// Starts a new card, apart from the rows above.
     pub apart: bool,
+    /// The words over that card, if any.
+    pub head: &'static str,
+    /// When it does anything: it is pale and can't be pressed otherwise.
+    pub when: Option<fn(&Config) -> bool>,
 }
 
 impl Row {
     /// The same row, at the top of a card of its own.
     fn apart(self) -> Row {
         Row { apart: true, ..self }
+    }
+
+    /// The same row, at the top of a card with words over it.
+    fn under(self, head: &'static str) -> Row {
+        Row { apart: true, head, ..self }
+    }
+
+    /// The same row, of use only while `when` is so.
+    fn when(self, when: fn(&Config) -> bool) -> Row {
+        Row { when: Some(when), ..self }
+    }
+
+    pub fn works(&self, cfg: &Config) -> bool {
+        self.when.is_none_or(|w| w(cfg))
     }
 }
 
@@ -103,6 +134,10 @@ impl Control {
                 | Control::Calendars
                 | Control::RafiqiLook
                 | Control::AdhanSound
+                | Control::Hero
+                | Control::PrayerToday
+                | Control::Cities
+                | Control::Methods
                 | Control::VoiceSetup
                 | Control::VoiceModels
                 | Control::VoiceCommands
@@ -126,7 +161,7 @@ pub struct Page {
 }
 
 fn row(label: &'static str, desc: &'static str, control: Control) -> Row {
-    Row { label, desc, control, apart: false }
+    Row { label, desc, control, apart: false, head: "", when: None }
 }
 
 /// Which rows share a card: a block control has one to itself, the tabs
@@ -156,8 +191,154 @@ fn slider(table: &'static str, key: &'static str, min: f32, max: f32, step: f32,
     Control::Slider { table, key, min, max, step, unit, get }
 }
 
+/// The slider's unit for minutes: said as "5 min", and 0 as "Off".
+pub const MINUTES: &str = "minutes";
+
+/// A city to pick: its name here and in Arabic, its country as the prayer
+/// service knows it, and that country's way of calculating.
+pub struct City(pub &'static str, pub &'static str, pub &'static str, pub u8);
+
+pub const CITIES: [City; 16] = [
+    City("Cairo", "القاهرة", "Egypt", 5),
+    City("Giza", "الجيزة", "Egypt", 5),
+    City("Alexandria", "الإسكندرية", "Egypt", 5),
+    City("Mansoura", "المنصورة", "Egypt", 5),
+    City("Tanta", "طنطا", "Egypt", 5),
+    City("Assiut", "أسيوط", "Egypt", 5),
+    City("Luxor", "الأقصر", "Egypt", 5),
+    City("Aswan", "أسوان", "Egypt", 5),
+    City("Makkah", "مكة المكرمة", "Saudi Arabia", 4),
+    City("Madinah", "المدينة المنورة", "Saudi Arabia", 4),
+    City("Riyadh", "الرياض", "Saudi Arabia", 4),
+    City("Jeddah", "جدة", "Saudi Arabia", 4),
+    City("Dubai", "دبي", "United Arab Emirates", 16),
+    City("Kuwait City", "الكويت", "Kuwait", 9),
+    City("Doha", "الدوحة", "Qatar", 10),
+    City("Amman", "عمّان", "Jordan", 23),
+];
+
+/// The ways of calculating: Aladhan's number, and whose it is.
+pub const METHODS: [(u8, &str, &str); 12] = [
+    (5, "Egypt", "الهيئة المصرية"),
+    (4, "Umm al-Qura", "أم القرى"),
+    (3, "Muslim World League", "رابطة العالم الإسلامي"),
+    (8, "Gulf", "الخليج"),
+    (16, "Dubai", "دبي"),
+    (9, "Kuwait", "الكويت"),
+    (10, "Qatar", "قطر"),
+    (23, "Jordan", "الأردن"),
+    (13, "Turkey", "تركيا"),
+    (21, "Morocco", "المغرب"),
+    (1, "Karachi", "كراتشي"),
+    (2, "North America", "أمريكا الشمالية"),
+];
+
+/// A name of a place or a prayer: in Arabic letters for Arabic, else in Latin.
+pub fn named(latin: &'static str, arabic: &'static str) -> &'static str {
+    if crate::i18n::from_the_right() { arabic } else { latin }
+}
+
+/// The pages in the order of the sidebar, in groups with a caption each.
+/// Named by their titles.
+pub const GROUPS: [(&str, &[&str]); 4] = [
+    ("", &["General", "Appearance"]),
+    (k!("Companion"), &["Rafiqi", "Prayer times", "Verses and azkar", "Reminders and focus", "الأوامر الصوتية"]),
+    (k!("Island and dock"), &["Behaviour", "Popups", "Tabs", "Taskbar"]),
+    (k!("Apps and data"), &["AI", "Music", "Calendar", "Clipboard", "Notifications", "Data & about"]),
+];
+
 pub fn pages() -> Vec<Page> {
+    let mut all = every_page();
+    let mut take = |title: &str| all.iter().position(|p| p.title == title).map(|i| all.remove(i));
+    GROUPS.iter().flat_map(|(_, titles)| titles.iter()).filter_map(|t| take(t)).collect()
+}
+
+/// He is on the desktop, and so is his house.
+fn walks(c: &Config) -> bool {
+    c.rafiqi.walks
+}
+
+fn has_house(c: &Config) -> bool {
+    c.rafiqi.walks && c.rafiqi.house
+}
+
+fn prays(c: &Config) -> bool {
+    c.prayer.enabled
+}
+
+/// The pages about Rafiqi and what he reminds of.
+fn companion() -> Vec<Page> {
     vec![
+        Page {
+            title: k!("Rafiqi"),
+            glyph: '\u{E77B}',
+            subtitle: k!("Where he walks, how he looks and what he calls you"),
+            colour: Rgba(0x3F, 0xB9, 0x84, 0xFF),
+            rows: vec![
+                row(k!("Rafiqi"), k!("He walks on your desktop and comes down with your prayers and reminders."), Control::Hero),
+                row(k!("With prayers and reminders"), k!("He comes down under the island with prayers and reminders"), toggle("rafiqi", "enabled", |c| c.rafiqi.enabled)),
+                row(k!("Rafiqi on the desktop"), k!("He walks along the bottom of the screen; right-click him for more"), toggle("rafiqi", "walks", |c| c.rafiqi.walks)).under(k!("On the desktop")),
+                row(k!("Rafiqi's size"), "", slider("rafiqi", "size", 50.0, 200.0, 10.0, "%", |c| c.rafiqi.size)).when(walks),
+                row(k!("Rafiqi's walking speed"), "", slider("rafiqi", "speed", 30.0, 300.0, 10.0, "%", |c| c.rafiqi.speed)).when(walks),
+                row(k!("How much he walks"), "", slider("rafiqi", "activity", 0.0, 100.0, 5.0, "%", |c| c.rafiqi.activity as f32)).when(|c| walks(c) && !c.rafiqi.still),
+                row(k!("Stay in one place"), k!("He stands where you put him"), toggle("rafiqi", "still", |c| c.rafiqi.still)).when(walks),
+                row(k!("Walk on all screens"), "", toggle("rafiqi", "screens", |c| c.rafiqi.screens)).when(walks),
+                row(k!("In front of other windows"), "", toggle("rafiqi", "on_top", |c| c.rafiqi.on_top)).when(walks),
+                row(k!("Rafiqi's house"), k!("A small house on the desktop; drag it where you like"), toggle("rafiqi", "house", |c| c.rafiqi.house)).under(k!("His house")).when(walks),
+                row(k!("Size of the house"), "", slider("rafiqi", "house_size", 50.0, 250.0, 10.0, "%", |c| c.rafiqi.house_size)).when(has_house),
+                row(k!("Go home by himself"), k!("Now and then, and to bed at night"), toggle("rafiqi", "visits_home", |c| c.rafiqi.visits_home)).when(has_house),
+                row(k!("Your name"), k!("What he calls you; it stays on this PC"), Control::Text { table: "rafiqi", key: "name", hint: k!("Write your name"), get: |c| &c.rafiqi.name }).under(k!("Greeting")),
+                row(k!("Say hello at the start"), k!("Each time he comes to the desktop"), toggle("rafiqi", "greets", |c| c.rafiqi.greets)).when(walks),
+                row(k!("Your own pictures"), k!("Copy each prompt, make the picture, and save it in the folder under its name"), Control::RafiqiLook).under(k!("His look")),
+            ],
+        },
+        Page {
+            title: k!("Prayer times"),
+            glyph: '\u{E708}',
+            subtitle: k!("Today's prayers, your city and the adhan"),
+            colour: Rgba(0x2F, 0x9E, 0xA6, 0xFF),
+            rows: vec![
+                row(k!("Prayer times and azkar"), k!("The adhan, ten minutes before it, and azkar after each prayer"), toggle("prayer", "enabled", prays)),
+                row(k!("Today"), "", Control::PrayerToday),
+                row(k!("Your city"), k!("Press yours; its country and way of calculating come with it"), Control::Cities).under(k!("Where you are")).when(prays),
+                row(k!("Another city"), k!("In English, as on a map"), Control::Text { table: "prayer", key: "city", hint: "Cairo", get: |c| &c.prayer.city }).when(prays),
+                row(k!("Country"), k!("In English too"), Control::Text { table: "prayer", key: "country", hint: "Egypt", get: |c| &c.prayer.country }).when(prays),
+                row(k!("Way of calculating"), k!("The one your country follows"), Control::Methods).when(prays),
+                row(k!("Sound of the adhan"), k!("A sound file from your PC, played at each adhan"), Control::AdhanSound).under(k!("The adhan")).when(prays),
+                row(k!("Volume"), "", slider("prayer", "adhan_volume", 0.0, 100.0, 5.0, "%", |c| f32::from(c.prayer.adhan_volume))).when(|c| prays(c) && !c.prayer.adhan_sound.is_empty()),
+                row(k!("Next prayer on the dock"), k!("Its name and how long is left"), toggle("taskbar", "prayer", |c| c.taskbar.prayer)).apart().when(|c| prays(c) && c.taskbar.enabled),
+            ],
+        },
+        Page {
+            title: k!("Verses and azkar"),
+            glyph: '\u{E82D}',
+            subtitle: k!("A verse or a dhikr now and then, through the day"),
+            colour: Rgba(0xC9, 0x9A, 0x3C, 0xFF),
+            rows: vec![
+                row(k!("Verses and azkar"), k!("One comes down every few minutes"), toggle("dhikr", "enabled", |c| c.dhikr.enabled)),
+                row(k!("How often"), "", slider("dhikr", "every_minutes", 5.0, 120.0, 5.0, MINUTES, |c| c.dhikr.every_minutes as f32)).when(|c| c.dhikr.enabled),
+                row(k!("See one now"), "", Control::Try(&[(k!("Verse"), Kind::Ayah), (k!("Dhikr"), Kind::Zikr)])),
+                row(k!("Azkar with the prayers"), k!("Morning, evening, before sleep and after each prayer; on with the prayer times"), toggle("prayer", "enabled", prays)).apart(),
+            ],
+        },
+        Page {
+            title: k!("Reminders and focus"),
+            glyph: '\u{E823}',
+            subtitle: k!("Water, rest and focus sessions"),
+            colour: Rgba(0x5B, 0x8D, 0xEF, 0xFF),
+            rows: vec![
+                row(k!("Remind me to drink"), "", slider("rafiqi", "water_every", 0.0, 240.0, 10.0, MINUTES, |c| c.rafiqi.water_every as f32)).under(k!("Small reminders")),
+                row(k!("Remind me to rest my eyes"), "", slider("rafiqi", "rest_every", 0.0, 240.0, 10.0, MINUTES, |c| c.rafiqi.rest_every as f32)),
+                row(k!("See one now"), "", Control::Try(&[(k!("Water"), Kind::Water), (k!("Rest"), Kind::Rest)])),
+                row(k!("Focus session"), k!("Right-click Rafiqi on the desktop to start one"), slider("rafiqi", "focus_minutes", 5.0, 120.0, 5.0, MINUTES, |c| c.rafiqi.focus_minutes as f32)).under(k!("Focus sessions")).when(walks),
+                row(k!("Break after it"), "", slider("rafiqi", "break_minutes", 1.0, 60.0, 1.0, MINUTES, |c| c.rafiqi.break_minutes as f32)).when(walks),
+            ],
+        },
+    ]
+}
+
+fn every_page() -> Vec<Page> {
+    let mut all = vec![
         Page {
             title: k!("General"),
             glyph: '\u{E713}',
@@ -335,26 +516,6 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Bluetooth devices disconnecting"), "", toggle("popups", "bluetooth_gone", |c| c.popups.bluetooth_gone)),
                 row(k!("Wi-Fi"), k!("When a network connects or disconnects"), toggle("popups", "wifi", |c| c.popups.wifi)),
                 row(k!("Notifications"), k!("New notifications drop down from the island"), toggle("popups", "notifications", |c| c.popups.notifications)),
-                row(k!("Prayer times and azkar"), k!("Set your city and country in config.toml"), toggle("prayer", "enabled", |c| c.prayer.enabled)).apart(),
-                row("ملف الأذان", "ملف صوت من جهازك يتشغل وقت كل أذان", Control::AdhanSound),
-                row("صوت الأذان", "", slider("prayer", "adhan_volume", 0.0, 100.0, 5.0, "%", |c| f32::from(c.prayer.adhan_volume))),
-                row(k!("Rafiqi"), k!("He comes down under the island with prayers and reminders"), toggle("rafiqi", "enabled", |c| c.rafiqi.enabled)),
-                row(k!("Rafiqi on the desktop"), k!("He walks along the bottom of the screen; right-click him for more"), toggle("rafiqi", "walks", |c| c.rafiqi.walks)),
-                row(k!("Rafiqi's house"), k!("A small house on the desktop; drag it where you like"), toggle("rafiqi", "house", |c| c.rafiqi.house)),
-                row(k!("Rafiqi's size"), "", slider("rafiqi", "size", 50.0, 200.0, 10.0, "%", |c| c.rafiqi.size)),
-                row(k!("Rafiqi's walking speed"), "", slider("rafiqi", "speed", 30.0, 300.0, 10.0, "%", |c| c.rafiqi.speed)),
-                row(k!("Size of the house"), "", slider("rafiqi", "house_size", 50.0, 250.0, 10.0, "%", |c| c.rafiqi.house_size)),
-                row(k!("How much he walks"), "", slider("rafiqi", "activity", 0.0, 100.0, 5.0, "%", |c| c.rafiqi.activity as f32)),
-                row(k!("Walk on all screens"), "", toggle("rafiqi", "screens", |c| c.rafiqi.screens)),
-                row(k!("In front of other windows"), "", toggle("rafiqi", "on_top", |c| c.rafiqi.on_top)),
-                row(k!("Go home by himself"), k!("Now and then, and to bed at night"), toggle("rafiqi", "visits_home", |c| c.rafiqi.visits_home)),
-                row(k!("Say hello at the start"), k!("Your name goes into config.toml"), toggle("rafiqi", "greets", |c| c.rafiqi.greets)),
-                row(k!("Focus session"), k!("Minutes"), slider("rafiqi", "focus_minutes", 5.0, 120.0, 5.0, "", |c| c.rafiqi.focus_minutes as f32)),
-                row(k!("Break after it"), k!("Minutes"), slider("rafiqi", "break_minutes", 1.0, 60.0, 1.0, "", |c| c.rafiqi.break_minutes as f32)),
-                row(k!("Remind me to drink"), k!("Every so many minutes; 0 is off"), slider("rafiqi", "water_every", 0.0, 240.0, 10.0, "", |c| c.rafiqi.water_every as f32)),
-                row(k!("Remind me to rest my eyes"), k!("Every so many minutes; 0 is off"), slider("rafiqi", "rest_every", 0.0, 240.0, 10.0, "", |c| c.rafiqi.rest_every as f32)),
-                row("شكل رفيقي", "انسخ البرومبت، اعمل الصورة، وحطها في الفولدر بنفس الاسم", Control::RafiqiLook),
-                row(k!("Verses and azkar"), k!("One comes down every few minutes"), toggle("dhikr", "enabled", |c| c.dhikr.enabled)),
             ],
         },
         Page {
@@ -746,7 +907,9 @@ pub fn pages() -> Vec<Page> {
             ],
         },
         Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Backup"), k!("Settings, notes, tasks and reminders in one file"), Control::Backup), row(k!("Updates"), "", Control::Updates)] },
-    ]
+    ];
+    all.extend(companion());
+    all
 }
 
 /// The `panels` list after switching `name` on or off; switched-on tabs go
@@ -874,6 +1037,22 @@ mod tests {
         assert_eq!(toggle_panel(&cur, "taskmgr", true), ["music", "taskmgr", "clipboard"]);
         assert_eq!(toggle_panel(&cur, "music", false), ["clipboard"]);
         assert_eq!(toggle_panel(&cur, "music", true), ["music", "clipboard"]);
+    }
+
+    #[test]
+    fn every_page_is_in_the_sidebar_once() {
+        let titles: Vec<&str> = pages().iter().map(|p| p.title).collect();
+        assert_eq!(titles.len(), every_page().len(), "a page is missing in GROUPS");
+        assert_eq!(titles, GROUPS.iter().flat_map(|(_, t)| t.iter().copied()).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn a_city_brings_a_way_of_calculating_that_is_offered() {
+        for City(name, _, country, method) in CITIES {
+            assert!(METHODS.iter().any(|m| m.0 == method), "{name}");
+            assert!(!country.is_empty() && name.is_ascii() && country.is_ascii(), "{name}: as the service knows it");
+        }
+        assert!(METHODS.iter().any(|m| m.0 == Config::default().prayer.method));
     }
 
     fn cards_of(title: &str) -> Vec<std::ops::Range<usize>> {

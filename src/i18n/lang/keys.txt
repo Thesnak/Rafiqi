@@ -5,7 +5,9 @@
 7 days
 A note before events
 A small house on the desktop; drag it where you like
+A sound file from your PC, played at each adhan
 A thin strip at the end of the dock
+A verse or a dhikr now and then, through the day
 AI
 AI apps on this PC, a website, or any program
 About this PC
@@ -27,8 +29,10 @@ Always
 Always show clock in fullscreen
 Animation speed
 Anime
+Another city
 App
 Appearance
+Apps and data
 Apps listed in the Task Manager tab
 Apps not kept
 Apps on each screen
@@ -36,10 +40,13 @@ Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
 Assistants
+At the desk
 Auto
 Auto-hide
 Automatic
 Azkar and Quran
+Azkar with the prayers
+Back to the first Rafiqi
 Background
 Backup
 Based on PixelPerch
@@ -69,12 +76,16 @@ Caps Lock
 Cast
 Centred
 Change
+Change his look
 Changing…
 Check for updates
 Checking the link…
 Cheer
+Cheering
+Choose a file
 Choose files
 Choose pages
+Choose your city below.
 City
 Clear
 Clear all
@@ -108,6 +119,7 @@ Color filters
 Colors
 Colours of the island
 Come out
+Companion
 Connect
 Connected
 Connected, secured
@@ -115,8 +127,11 @@ Convert
 Convert files
 Convert with Ctrl+drag
 Converted
+Copied
 Copied, and kept in the Tools tab
 Copy
+Copy each prompt, make the picture, and save it in the folder under its name
+Copy prompt
 Copy screenshots
 Copy text, links, pictures or files and they show up here
 Copy the ICS link, then press Paste link.
@@ -126,6 +141,7 @@ Couldn't be opened
 Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't save the picture
 Couldn't save the picture: {}
+Country
 Counts an app's new notifications on its icon
 Crimson
 Crop and size
@@ -146,6 +162,7 @@ Delete it?
 Delete settings and history too
 Desktop PCs only
 Device Manager
+Dhikr
 Disconnect
 Disconnected
 Disk Management
@@ -161,6 +178,7 @@ Drop files on a format; Tab shows tools: ZIP, smaller pictures, GIF
 Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
+Each time he comes to the desktop
 Emerald
 Empty pill
 End
@@ -171,7 +189,6 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Environment variables
 Events from the calendars you use
 Every screen
-Every so many minutes; 0 is off
 Export
 Extend
 Fetched from LRCLIB using only the song title and artist
@@ -184,6 +201,7 @@ Fitted to its apps, or along the whole edge like Windows' taskbar
 Floating
 Floating shape only
 Focus session
+Focus sessions
 Fog
 Folder
 Folder with 1 item
@@ -217,13 +235,16 @@ Go home by himself
 Gold
 Google Calendar, Outlook or Todoist, by their secret link
 Graphite
+Greeting
 Group Policy
 Half size
 Hang from the edge like the notch, or float above it
 Hanging
 Hanging joins the top edge like a laptop notch
 He comes down under the island with prayers and reminders
+He stands where you put him
 He walks along the bottom of the screen; right-click him for more
+He walks on your desktop and comes down with your prayers and reminders.
 Heavy rain
 Hidden
 Hidden (password). Click to copy it again.
@@ -231,6 +252,8 @@ Hidden on screen and encrypted for your Windows account
 Hide in fullscreen
 Hide the dock
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
+His house
+His look
 Hold it down and drag
 Hover
 How fast the dock moves
@@ -238,6 +261,7 @@ How large the app icons are
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
 How much he walks
+How often
 How quickly the island opens and closes
 How thick the dock is
 How thick the line is over maximised windows
@@ -247,6 +271,8 @@ Icon zoom
 Icons grow under the pointer
 Icons on a side dock
 Images
+In English too
+In English, as on a map
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
 In front of other windows
 In {} days
@@ -259,6 +285,7 @@ Installing…
 Into Word it needs Office or LibreOffice
 Into another format
 Island
+Island and dock
 Island in the music's colour
 It couldn't be put in that folder: {}
 It couldn't be saved
@@ -310,6 +337,7 @@ Lyrics on closed island
 Magnifier
 Main screen
 Make it…
+Make the standing one first and attach it with the others. He cuts out the movements himself.
 Make them… (one PDF for all)
 Maximised and snapped windows stop below it
 Measuring…
@@ -321,7 +349,6 @@ Microphone mute
 Microphone on the dock
 Midnight
 Minimal
-Minutes
 Mirror Windows notifications in the island
 Mobile hotspot
 Mobile hotspot isn't available on this connection
@@ -333,6 +360,7 @@ More accessibility settings
 More apps
 More display settings
 More files
+Morning, evening, before sleep and after each prayer; on with the prayer times
 Mostly clear
 Mouse
 Move
@@ -366,6 +394,7 @@ No AI apps found on this PC.
 No Wi-Fi adapter
 No app is playing sound
 No app matches
+No file chosen
 No lyrics for this track
 No matches
 No more fit
@@ -423,6 +452,7 @@ Office took too long
 On
 On GitHub, every hour; they are installed when you say so
 On the closed island, between the cover and the bars
+On the desktop
 On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
 One PDF
@@ -446,6 +476,7 @@ Open height
 Open island
 Open island key
 Open network
+Open pictures folder
 Open width
 Open {}
 Opens Windows' search
@@ -468,6 +499,7 @@ Pick an area or a window, from any app
 Pin to taskbar
 Pinned
 Pinned items are always kept
+Play
 Player doesn't report progress
 Player to follow
 Point at the closed island, or click it
@@ -477,8 +509,10 @@ Popups
 Power and battery
 Power plans
 Prayer
+Prayer times
 Prayer times and azkar
 Press Enter to save
+Press yours; its country and way of calculating come with it
 Preview files with Space
 Printers and scanners
 Privacy and security
@@ -510,6 +544,7 @@ Rafiqi's own dock
 Rafiqi's size
 Rafiqi's walking speed
 Rain
+Reading
 Ready to paste; each one is saved in your Screenshots folder too
 Recent
 Recovery
@@ -517,17 +552,20 @@ Remind me of the prayer in 5 minutes
 Remind me to drink
 Remind me to rest my eyes
 Reminder
+Reminders and focus
 Reminders on again
 Remote Desktop
 Remove
 Remove Rafiqi
 Remove Rafiqi from this PC?
 Removing. Windows may ask for your permission…
+Rest
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
 Restore
 Restore and restart
 Right
+Right-click Rafiqi on the desktop to start one
 Rose
 Sakura
 Same as Windows
@@ -538,6 +576,7 @@ Saved just now
 Saved {} ago
 Saved. Anyone who has the file can read the notes in it.
 Say Yes when Windows asks
+Say hello
 Say hello at the start
 Screen
 Screen time
@@ -553,8 +592,8 @@ Search on the dock
 Search the web for “{}”
 Second screen only
 Secured
+See one now
 Set up
-Set your city and country in config.toml
 Setting up
 Settings
 Settings and clipboard history live here
@@ -580,6 +619,7 @@ Sign-in options
 Size
 Size of the house
 Sky
+Small reminders
 Smaller file
 Snow
 Solid when closed
@@ -587,11 +627,13 @@ Some files are still in use: {}
 Song title on the closed island
 Sound
 Sound devices
+Sound of the adhan
 Sound on the dock
 Sound output
 Space
 Space between an island dock and the screen edge
 Speakers
+Standing (first, with your photo)
 Start
 Start a focus session
 Start at the top and add below, or centred along the side
@@ -602,15 +644,19 @@ Start with Windows
 Startup apps
 Startup, updates and where the island shows
 Stay here
+Stay in one place
 Sticky keys
 Sticky keys aren't available
+Stop
 Stopped; the rest wasn't converted
 Storage
 Sunset
+Switch prayer times on to see them here.
 Synced lyrics
 System properties
 Tab
 Tabs
+Talking
 Task Manager
 Task Manager order
 Task Manager rows
@@ -642,6 +688,8 @@ That picture couldn't be written
 That time is over
 The AI tab is full: hide one to add another.
 The Windows logo in your accent colour, or in Windows' blue
+The adhan
+The adhan, ten minutes before it, and azkar after each prayer
 The backup couldn't be restored. Nothing was changed.
 The backup couldn't be saved.
 The clipboard has no link or program path.
@@ -651,6 +699,7 @@ The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
 The one playing
+The one your country follows
 The picture service didn't answer
 The same for all of them
 The shelf is full
@@ -690,6 +739,7 @@ To {}  ·  {}%
 Today
 Today {} to {}
 Today's
+Today's prayers, your city and the adhan
 Todo
 Tomorrow
 Tools
@@ -722,6 +772,7 @@ Updates
 Updates come from the Microsoft Store
 Use Rafiqi's taskbar
 VPN
+Verse
 Verses and azkar
 Version {}
 Violet
@@ -732,15 +783,22 @@ Volume per app
 Volume with the wheel
 Volume, Wi-Fi and more in one click
 Wait for this one first
+Waiting for the times. If they don't come, check the city's name and the internet connection.
 Walk around
 Walk on all screens
+Walking
 Wallpaper
 Wallpapers
+Water
+Water, rest and focus sessions
 Wave
+Waving
+Way of calculating
 Weather
 Website
 Weekday
 What drops down from the island
+What he calls you; it stays on this PC
 What is left of the Widgets tab's timer
 What the closed island shows
 What you copy, kept for later
@@ -749,7 +807,9 @@ When a network connects or disconnects
 When nothing is playing
 When several apps have music, the island shows this one
 Where Rafiqi goes
+Where he walks, how he looks and what he calls you
 Where things are kept, and the version
+Where you are
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English
 Which assistants the AI tab shows
 Which monitor shows the island
@@ -795,16 +855,20 @@ Wired
 With Auto-hide off: maximised windows fill the screen
 With Auto-hide on
 With more than one screen
+With prayers and reminders
 Without it, right-click the island for Settings and Quit
 Without it, the strip lights up only under the pointer
 Working on it…
 Write something down…
+Write your name
 W{}
 Yesterday
 You're all caught up
 Your calendars
+Your city
 Your info
-Your name goes into config.toml
+Your name
+Your own pictures
 Your {} minute timer
 Yours
 admin
