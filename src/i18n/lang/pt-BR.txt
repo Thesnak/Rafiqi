@@ -916,3 +916,114 @@ Write your name	Escreva seu nome
 Your city	Sua cidade
 Your name	Seu nome
 Your own pictures	Suas próprias imagens
+Voice commands	Comandos de voz
+Press the key and speak. All on this PC, offline	Pressione a tecla e fale. Tudo neste PC, sem internet
+Use voice commands	Usar comandos de voz
+The microphone is on only after you press the key	O microfone só liga depois que você pressiona a tecla
+Voice key	Tecla de voz
+How listening ends	Como a escuta termina
+With a second press, when you let go of the key, or by itself	Com um segundo toque, ao soltar a tecla ou sozinha
+Second press	Segundo toque
+Hold the key	Segurar a tecla
+Status and test	Status e teste
+Models	Modelos
+Accurate hears better and takes much longer	Precisa entende melhor e demora bem mais
+Fast	Rápida
+Accurate	Precisa
+Speech language	Idioma da fala
+The built-in commands know Arabic and English	Os comandos prontos entendem árabe e inglês
+How exact you must be	Quão exato você precisa ser
+Loose forgives more slips, but may do the wrong thing	Flexível perdoa mais erros, mas pode fazer a coisa errada
+Strict	Exato
+Loose	Flexível
+Sound when listening	Som ao ouvir
+As it starts and as it ends	Ao começar e ao terminar
+Microphone sensitivity	Sensibilidade do microfone
+Raise it if you aren't heard	Aumente se você não for ouvido
+Silence that ends a sentence	Silêncio que encerra a frase
+Longest sentence	Frase mais longa
+In seconds	Em segundos
+Your commands	Seus comandos
+You can say	Você pode dizer
+The download didn't work. Check the internet and try again.	O download não funcionou. Verifique a internet e tente de novo.
+Downloading… {}%	Baixando… {}%
+Ready, with the model {}	Pronto, com o modelo {}
+Needs one download, from GitHub and Hugging Face	Precisa de um download, do GitHub e do Hugging Face
+I've finished	Terminei
+Try the microphone	Testar o microfone
+Download	Baixar
+The test only says what it heard. It does nothing.	O teste só diz o que ouviu. Não faz nada.
+This PC	Este PC
+App windows	Janelas
+Media	Mídia
+Choose what it does, then say the sentence for it	Escolha o que ele faz e diga a frase para isso
+Stop recording	Parar gravação
+File or app	Arquivo ou app
+Control the PC	Controlar o PC
+Edit the file	Editar o arquivo
+No commands of your own yet	Você ainda não tem comandos próprios
+Save	Salvar
+Edit	Editar
+Record	Gravar
+Delete	Excluir
+Try it	Testar
+Another phrase	Outra frase
+Delete command	Excluir comando
+Choose one you have, or add a ggml file (.bin) from this PC	Escolha um que você tem ou adicione um arquivo ggml (.bin) deste PC
+In use	Em uso
+Use	Usar
+Download {}	Baixar {}
+The app or file the command opens	O app ou arquivo que o comando abre
+finds it by name in your files	encontra pelo nome nos seus arquivos
+No microphone is working	Nenhum microfone funcionando
+The recording couldn't be saved	Não foi possível salvar a gravação
+Whisper didn't start	O Whisper não iniciou
+Listening… Say the sentence	Ouvindo… Diga a frase
+Writing down what you said…	Escrevendo o que você disse…
+Nothing was heard. Try again.	Nada foi ouvido. Tente de novo.
+One of your commands	Um dos seus comandos
+Stop the adhan	Parar o adhan
+Open the azkar	Abrir os azkar
+Next prayer	Próxima oração
+The time	A hora
+Open an app	Abrir um app
+Not a known command	Comando desconhecido
+Heard “{}”: {}	Ouvi “{}”: {}
+Saved: “{}”	Salvo: “{}”
+The command couldn't be saved	Não foi possível salvar o comando
+Get Whisper in Settings first	Baixe o Whisper nas Configurações primeiro
+Hold the key, and let go when you finish	Segure a tecla e solte ao terminar
+Speak, and it ends when you fall silent	Fale; termina quando você se cala
+Speak, then press the key again	Fale e pressione a tecla de novo
+Listening…	Ouvindo…
+One moment…	Um momento…
+Opened {}	{} aberto
+Done	Pronto
+The adhan is stopped	O adhan parou
+The Azkar tab is switched off	A aba Azkar está desativada
+Switch on prayer times first	Ative os horários de oração primeiro
+It is {}	São {}
+I'll remind you in {} min	Vou lembrar você em {} min
+The Calendar tab is switched off	A aba Calendário está desativada
+Volume {}%	Volume {}%
+The volume couldn't be changed	Não foi possível mudar o volume
+Sound is off	O som está desligado
+Sound is back	O som voltou
+In 30 seconds. Say “cancel shutdown” to stop it.	Em 30 segundos. Diga “cancel shutdown” para impedir.
+Opening…	Abrindo…
+I didn't understand that	Não entendi
+{} at {}, {} left	{} às {}, faltam {}
+Lock the screen	Bloquear a tela
+Sleep	Suspender
+Shut down	Desligar
+Cancel shutdown	Não desligar
+Previous window	Janela anterior
+Maximise window	Maximizar
+Minimise window	Minimizar
+Play or pause	Tocar ou pausar
+Next song	Próxima música
+Previous song	Música anterior
+Paste	Colar
+Undo	Desfazer
+Press Enter	Teclar Enter
+Listening quality	Qualidade da escuta

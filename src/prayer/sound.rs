@@ -90,7 +90,7 @@ fn pick(sounds: bool) -> Result<String> {
             dialog.SetTitle(w!("ملف الأذان"))?;
             dialog.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: w!("ملفات صوت"), pszSpec: w!("*.mp3;*.wav;*.wma;*.m4a") }])?;
         } else {
-            dialog.SetTitle(w!("البرنامج أو الملف اللي الأمر هيفتحه"))?;
+            dialog.SetTitle(&windows::core::HSTRING::from(crate::i18n::tr("The app or file the command opens")))?;
         }
         // Fails too when it is closed without a choice.
         dialog.Show(None)?;

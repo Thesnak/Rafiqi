@@ -916,3 +916,114 @@ Write your name	输入您的名字
 Your city	您的城市
 Your name	您的名字
 Your own pictures	您自己的图片
+Voice commands	语音命令
+Press the key and speak. All on this PC, offline	按下按键说话。全部在这台电脑上完成，无需联网
+Use voice commands	使用语音命令
+The microphone is on only after you press the key	只有按下按键后麦克风才会开启
+Voice key	语音按键
+How listening ends	如何结束聆听
+With a second press, when you let go of the key, or by itself	再按一次、松开按键或自动结束
+Second press	再按一次
+Hold the key	按住按键
+Status and test	状态与测试
+Models	模型
+Accurate hears better and takes much longer	“准确”听得更清楚，但耗时长得多
+Fast	快速
+Accurate	准确
+Speech language	说话语言
+The built-in commands know Arabic and English	内置命令支持阿拉伯语和英语
+How exact you must be	需要说得多准确
+Loose forgives more slips, but may do the wrong thing	“宽松”更能容错，但可能执行错误的命令
+Strict	严格
+Loose	宽松
+Sound when listening	聆听提示音
+As it starts and as it ends	开始和结束时
+Microphone sensitivity	麦克风灵敏度
+Raise it if you aren't heard	如果听不到您的声音，请调高
+Silence that ends a sentence	结束一句话的停顿
+Longest sentence	最长句子
+In seconds	以秒为单位
+Your commands	您的命令
+You can say	您可以说
+The download didn't work. Check the internet and try again.	下载失败。请检查网络后重试。
+Downloading… {}%	正在下载… {}%
+Ready, with the model {}	已就绪，模型：{}
+Needs one download, from GitHub and Hugging Face	需要从 GitHub 和 Hugging Face 下载一次
+I've finished	我说完了
+Try the microphone	测试麦克风
+Download	下载
+The test only says what it heard. It does nothing.	测试只显示听到的内容，不执行任何操作。
+This PC	这台电脑
+App windows	窗口
+Media	媒体
+Choose what it does, then say the sentence for it	选择要执行的操作，然后说出对应的句子
+Stop recording	停止录音
+File or app	文件或应用
+Control the PC	控制电脑
+Edit the file	编辑文件
+No commands of your own yet	还没有您自己的命令
+Save	保存
+Edit	编辑
+Record	录音
+Delete	删除
+Try it	试一试
+Another phrase	另一种说法
+Delete command	删除命令
+Choose one you have, or add a ggml file (.bin) from this PC	选择已有的模型，或从这台电脑添加 ggml 文件 (.bin)
+In use	使用中
+Use	使用
+Download {}	下载 {}
+The app or file the command opens	命令要打开的应用或文件
+finds it by name in your files	按名称在您的文件中查找
+No microphone is working	没有可用的麦克风
+The recording couldn't be saved	无法保存录音
+Whisper didn't start	Whisper 未能启动
+Listening… Say the sentence	正在聆听… 请说出句子
+Writing down what you said…	正在记录您说的话…
+Nothing was heard. Try again.	没有听到声音。请重试。
+One of your commands	您的命令之一
+Stop the adhan	停止宣礼
+Open the azkar	打开记主词
+Next prayer	下一次礼拜
+The time	时间
+Open an app	打开应用
+Not a known command	未知命令
+Heard “{}”: {}	听到“{}”：{}
+Saved: “{}”	已保存：“{}”
+The command couldn't be saved	无法保存命令
+Get Whisper in Settings first	请先在设置中下载 Whisper
+Hold the key, and let go when you finish	按住按键，说完后松开
+Speak, and it ends when you fall silent	请说话，停下后自动结束
+Speak, then press the key again	请说话，然后再按一次按键
+Listening…	正在聆听…
+One moment…	请稍候…
+Opened {}	已打开 {}
+Done	完成
+The adhan is stopped	宣礼已停止
+The Azkar tab is switched off	记主词标签页已关闭
+Switch on prayer times first	请先开启礼拜时间
+It is {}	现在是 {}
+I'll remind you in {} min	我会在 {} 分钟后提醒您
+The Calendar tab is switched off	日历标签页已关闭
+Volume {}%	音量 {}%
+The volume couldn't be changed	无法更改音量
+Sound is off	已静音
+Sound is back	声音已恢复
+In 30 seconds. Say “cancel shutdown” to stop it.	30 秒后执行。说“cancel shutdown”可取消。
+Opening…	正在打开…
+I didn't understand that	我没听懂
+{} at {}, {} left	{} {}，还有 {}
+Lock the screen	锁定屏幕
+Sleep	睡眠
+Shut down	关机
+Cancel shutdown	取消关机
+Previous window	上一个窗口
+Maximise window	最大化
+Minimise window	最小化
+Play or pause	播放或暂停
+Next song	下一首
+Previous song	上一首
+Paste	粘贴
+Undo	撤消
+Press Enter	按 Enter 键
+Listening quality	聆听质量

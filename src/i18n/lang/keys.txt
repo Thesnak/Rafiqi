@@ -13,6 +13,8 @@ AI apps on this PC, a website, or any program
 About this PC
 Accent colour
 Accessibility
+Accurate
+Accurate hears better and takes much longer
 Activation
 Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
@@ -30,7 +32,9 @@ Always show clock in fullscreen
 Animation speed
 Anime
 Another city
+Another phrase
 App
+App windows
 Appearance
 Apps and data
 Apps listed in the Task Manager tab
@@ -39,6 +43,7 @@ Apps on each screen
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
+As it starts and as it ends
 Assistants
 At the desk
 Auto
@@ -72,6 +77,7 @@ Calm
 Camera
 Can't be read
 Cancel
+Cancel shutdown
 Caps Lock
 Cast
 Centred
@@ -84,7 +90,9 @@ Cheer
 Cheering
 Choose a file
 Choose files
+Choose one you have, or add a ggml file (.bin) from this PC
 Choose pages
+Choose what it does, then say the sentence for it
 Choose your city below.
 City
 Clear
@@ -123,6 +131,7 @@ Companion
 Connect
 Connected
 Connected, secured
+Control the PC
 Convert
 Convert files
 Convert with Ctrl+drag
@@ -158,6 +167,8 @@ Date and time
 Date on the island's clock
 Day and month
 Default apps
+Delete
+Delete command
 Delete it?
 Delete settings and history too
 Desktop PCs only
@@ -167,7 +178,11 @@ Disconnect
 Disconnected
 Disk Management
 Display
+Done
 Down and up beside the icon, every second
+Download
+Download {}
+Downloading… {}%
 Drag all
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
 Drive {}
@@ -179,6 +194,8 @@ Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
 Each time he comes to the desktop
+Edit
+Edit the file
 Emerald
 Empty pill
 End
@@ -191,7 +208,9 @@ Events from the calendars you use
 Every screen
 Export
 Extend
+Fast
 Fetched from LRCLIB using only the song title and artist
+File or app
 File shelf
 Files
 Find an app
@@ -226,6 +245,7 @@ Gap from edge
 Gap from top
 General
 Get LibreOffice
+Get Whisper in Settings first
 Getting today's pictures…
 Ghibli
 GitHub couldn't be asked
@@ -245,6 +265,7 @@ He comes down under the island with prayers and reminders
 He stands where you put him
 He walks along the bottom of the screen; right-click him for more
 He walks on your desktop and comes down with your prayers and reminders.
+Heard “{}”: {}
 Heavy rain
 Hidden
 Hidden (password). Click to copy it again.
@@ -255,9 +276,13 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
 His house
 His look
 Hold it down and drag
+Hold the key
+Hold the key, and let go when you finish
 Hover
+How exact you must be
 How fast the dock moves
 How large the app icons are
+How listening ends
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
 How much he walks
@@ -265,16 +290,22 @@ How often
 How quickly the island opens and closes
 How thick the dock is
 How thick the line is over maximised windows
+I didn't understand that
+I'll remind you in {} min
+I've finished
 IME mode
 Icon size
 Icon zoom
 Icons grow under the pointer
 Icons on a side dock
 Images
+In 30 seconds. Say “cancel shutdown” to stop it.
 In English too
 In English, as on a map
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
 In front of other windows
+In seconds
+In use
 In {} days
 Install
 Install and restart
@@ -293,6 +324,7 @@ It couldn't be started: {}
 It has {} pages. For example: 1-3, 5
 It is in the AI tab already.
 It is in {}
+It is {}
 It starts with Windows, for this account only.
 It stays on your PC. Off in Settings, Tabs.
 Items to keep
@@ -321,16 +353,23 @@ LibreOffice took too long
 Light
 Line on Show desktop
 Links
+Listening quality
+Listening…
+Listening… Say the sentence
 Live captions
 Loading controls…
 Local Security Policy
 Location
 Lock screen
+Lock the screen
+Longest sentence
 Look for updates
 Looking for apps on this PC…
 Looking outside…
 Looking…
 Looking… Windows may ask for your location first
+Loose
+Loose forgives more slips, but may do the wrong thing
 Lower shows more of what is behind the island and the dock
 Lyrics and colours while something plays
 Lyrics on closed island
@@ -339,19 +378,24 @@ Main screen
 Make it…
 Make the standing one first and attach it with the others. He cuts out the movements himself.
 Make them… (one PDF for all)
+Maximise window
 Maximised and snapped windows stop below it
 Measuring…
+Media
 Memory
 Microphone
 Microphone in use
 Microphone is muted
 Microphone mute
 Microphone on the dock
+Microphone sensitivity
 Midnight
 Minimal
+Minimise window
 Mirror Windows notifications in the island
 Mobile hotspot
 Mobile hotspot isn't available on this connection
+Models
 Mono
 Mono audio
 More Bluetooth settings
@@ -375,6 +419,7 @@ Nature
 Nearby sharing
 Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
+Needs one download, from GitHub and Hugging Face
 Neon
 Network and internet
 Network connections
@@ -385,7 +430,9 @@ New note
 New notifications drop down from the island
 New notifications from your apps show up here
 New wallpaper every day
+Next prayer
 Next prayer on the dock
+Next song
 Next to the original, which is unchanged
 Next: {}
 Night light
@@ -394,9 +441,11 @@ No AI apps found on this PC.
 No Wi-Fi adapter
 No app is playing sound
 No app matches
+No commands of your own yet
 No file chosen
 No lyrics for this track
 No matches
+No microphone is working
 No more fit
 No networks found
 No output device
@@ -412,6 +461,7 @@ No wireless displays found
 None. Use the bell-off button on a notification to mute its app.
 None. Use the button on a clipboard item to skip its app.
 Normal
+Not a known command
 Not all converted
 Not available
 Not connected
@@ -432,6 +482,7 @@ Nothing counted here yet
 Nothing on this day
 Nothing playing
 Nothing to do
+Nothing was heard. Try again.
 Notification access is off
 Notifications
 Notifications aren't set up: {}. You can do it later in the Notifications tab.
@@ -458,6 +509,8 @@ On the left, under “Settings for my calendars”, pick a calendar.
 One PDF
 One comes down every few minutes
 One moment
+One moment…
+One of your commands
 Only icons on the buttons
 Only open apps
 Only read: Rafiqi never changes your calendar.
@@ -469,6 +522,7 @@ Open Outlook's shared calendar settings with the button below.
 Open Rafiqi when you sign in
 Open Todoist's integration settings with the button below.
 Open after hovering
+Open an app
 Open config file
 Open corners
 Open data folder
@@ -477,8 +531,11 @@ Open island
 Open island key
 Open network
 Open pictures folder
+Open the azkar
 Open width
 Open {}
+Opened {}
+Opening…
 Opens Windows' search
 Opens or closes the island from any app
 Opens the Search tab from any app
@@ -489,6 +546,7 @@ PC screen only
 Page by page
 Paired
 Partly cloudy
+Paste
 Paste link
 Paste on click
 Pause notch
@@ -500,6 +558,7 @@ Pin to taskbar
 Pinned
 Pinned items are always kept
 Play
+Play or pause
 Player doesn't report progress
 Player to follow
 Point at the closed island, or click it
@@ -511,9 +570,13 @@ Power plans
 Prayer
 Prayer times
 Prayer times and azkar
+Press Enter
 Press Enter to save
+Press the key and speak. All on this PC, offline
 Press yours; its country and way of calculating come with it
 Preview files with Space
+Previous song
+Previous window
 Printers and scanners
 Privacy and security
 Processor and memory in use, every two seconds
@@ -544,9 +607,12 @@ Rafiqi's own dock
 Rafiqi's size
 Rafiqi's walking speed
 Rain
+Raise it if you aren't heard
 Reading
 Ready to paste; each one is saved in your Screenshots folder too
+Ready, with the model {}
 Recent
+Record
 Recovery
 Remind me of the prayer in 5 minutes
 Remind me to drink
@@ -570,11 +636,13 @@ Rose
 Sakura
 Same as Windows
 Sand
+Save
 Save a copy
 Saved as {}
 Saved just now
 Saved {} ago
 Saved. Anyone who has the file can read the notes in it.
+Saved: “{}”
 Say Yes when Windows asks
 Say hello
 Say hello at the start
@@ -590,6 +658,7 @@ Search
 Search key
 Search on the dock
 Search the web for “{}”
+Second press
 Second screen only
 Secured
 See one now
@@ -614,11 +683,14 @@ Shown beside the time; Windows means your short date
 Shown when you have more than one; a click switches
 Shows when it's muted or in use; a click opens its settings
 Shrink to a thin line so it never covers tabs
+Shut down
 Side
 Sign-in options
+Silence that ends a sentence
 Size
 Size of the house
 Sky
+Sleep
 Small reminders
 Smaller file
 Snow
@@ -627,12 +699,18 @@ Some files are still in use: {}
 Song title on the closed island
 Sound
 Sound devices
+Sound is back
+Sound is off
 Sound of the adhan
 Sound on the dock
 Sound output
+Sound when listening
 Space
 Space between an island dock and the screen edge
+Speak, and it ends when you fall silent
+Speak, then press the key again
 Speakers
+Speech language
 Standing (first, with your photo)
 Start
 Start a focus session
@@ -643,14 +721,19 @@ Start settings
 Start with Windows
 Startup apps
 Startup, updates and where the island shows
+Status and test
 Stay here
 Stay in one place
 Sticky keys
 Sticky keys aren't available
 Stop
+Stop recording
+Stop the adhan
 Stopped; the rest wasn't converted
 Storage
+Strict
 Sunset
+Switch on prayer times first
 Switch prayer times on to see them here.
 Synced lyrics
 System properties
@@ -687,24 +770,36 @@ That picture can't be made smaller
 That picture couldn't be written
 That time is over
 The AI tab is full: hide one to add another.
+The Azkar tab is switched off
+The Calendar tab is switched off
 The Windows logo in your accent colour, or in Windows' blue
 The adhan
+The adhan is stopped
 The adhan, ten minutes before it, and azkar after each prayer
+The app or file the command opens
 The backup couldn't be restored. Nothing was changed.
 The backup couldn't be saved.
+The built-in commands know Arabic and English
 The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
+The command couldn't be saved
 The dock sits in the middle of this edge
+The download didn't work. Check the internet and try again.
 The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
+The microphone is on only after you press the key
 The notch already shows the time when nothing is playing
 The one playing
 The one your country follows
 The picture service didn't answer
+The recording couldn't be saved
 The same for all of them
 The shelf is full
+The test only says what it heard. It does nothing.
+The time
 The update couldn't be put in place. Nothing has changed.
 The update is being fetched again
+The volume couldn't be changed
 The weather service didn't answer
 The window couldn't be opened.
 Their copies stay out of the history
@@ -721,6 +816,7 @@ These never pop up
 Thin line
 Thin line thickness
 Thin line while music plays
+This PC
 This file can't be made into that format
 This file can't be read: {}
 This file couldn't be converted
@@ -750,6 +846,8 @@ Tray icons
 Troubleshoot
 Try again
 Try another word, or another tab
+Try it
+Try the microphone
 Turn auto-hide off
 Turn auto-hide on
 Turn off an app's banners in Windows to see it only here
@@ -759,6 +857,7 @@ Type your town to see it here
 Typing
 Under the record: the apps' icons, without their names
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.
+Undo
 Unknown title
 Unpin from taskbar
 Unread badges
@@ -770,17 +869,22 @@ Update ready
 Updated
 Updates
 Updates come from the Microsoft Store
+Use
 Use Rafiqi's taskbar
+Use voice commands
 VPN
 Verse
 Verses and azkar
 Version {}
 Violet
 Voice access
+Voice commands
+Voice key
 Volume
 Volume mixer
 Volume per app
 Volume with the wheel
+Volume {}%
 Volume, Wi-Fi and more in one click
 Wait for this one first
 Waiting for the times. If they don't come, check the city's name and the internet connection.
@@ -817,6 +921,7 @@ Which one?
 Which pages go into the new file?
 Which tabs the open island has, and their keys
 While something plays
+Whisper didn't start
 Wi-Fi
 Wi-Fi is off
 Wi-Fi or cable; a click shows how fast it is
@@ -854,6 +959,7 @@ Windows' search isn't running, so files are left out
 Wired
 With Auto-hide off: maximised windows fill the screen
 With Auto-hide on
+With a second press, when you let go of the key, or by itself
 With more than one screen
 With prayers and reminders
 Without it, right-click the island for Settings and Quit
@@ -861,17 +967,21 @@ Without it, the strip lights up only under the pointer
 Working on it…
 Write something down…
 Write your name
+Writing down what you said…
 W{}
 Yesterday
+You can say
 You're all caught up
 Your calendars
 Your city
+Your commands
 Your info
 Your name
 Your own pictures
 Your {} minute timer
 Yours
 admin
+finds it by name in your files
 min
 not on this PC yet
 now
@@ -881,6 +991,7 @@ under 1 min
 {}  ·  {}%
 {} PDFs
 {} a day
+{} at {}, {} left
 {} bytes
 {} days ago
 {} documents

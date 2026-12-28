@@ -916,3 +916,114 @@ Write your name	Введите имя
 Your city	Ваш город
 Your name	Ваше имя
 Your own pictures	Ваши картинки
+Voice commands	Голосовые команды
+Press the key and speak. All on this PC, offline	Нажмите клавишу и говорите. Всё на этом ПК, без интернета
+Use voice commands	Использовать голосовые команды
+The microphone is on only after you press the key	Микрофон включается только после нажатия клавиши
+Voice key	Клавиша для речи
+How listening ends	Как завершать запись
+With a second press, when you let go of the key, or by itself	По нажатию, отпусканию или само
+Second press	Повторное нажатие
+Hold the key	Удерживать
+Status and test	Состояние и проверка
+Models	Модели
+Accurate hears better and takes much longer	«Точно» понимает лучше, но намного дольше
+Fast	Быстро
+Accurate	Точно
+Speech language	Язык речи
+The built-in commands know Arabic and English	Встроенные команды понимают арабский и английский
+How exact you must be	Насколько точно говорить
+Loose forgives more slips, but may do the wrong thing	«Свободно» прощает больше ошибок, но может сделать не то
+Strict	Строго
+Loose	Свободно
+Sound when listening	Звук при записи
+As it starts and as it ends	В начале и в конце
+Microphone sensitivity	Чувствительность микрофона
+Raise it if you aren't heard	Повысьте, если вас не слышно
+Silence that ends a sentence	Пауза, завершающая фразу
+Longest sentence	Самая длинная фраза
+In seconds	В секундах
+Your commands	Ваши команды
+You can say	Можно сказать
+The download didn't work. Check the internet and try again.	Не удалось загрузить. Проверьте интернет и попробуйте ещё раз.
+Downloading… {}%	Загрузка… {}%
+Ready, with the model {}	Готово, модель {}
+Needs one download, from GitHub and Hugging Face	Нужна одна загрузка с GitHub и Hugging Face
+I've finished	Я закончил говорить
+Try the microphone	Проверить микрофон
+Download	Загрузить
+The test only says what it heard. It does nothing.	Проверка лишь показывает услышанное и ничего не делает.
+This PC	Этот ПК
+App windows	Окна
+Media	Медиа
+Choose what it does, then say the sentence for it	Выберите действие, затем произнесите фразу для него
+Stop recording	Остановить запись
+File or app	Файл или программа
+Control the PC	Управление ПК
+Edit the file	Изменить файл
+No commands of your own yet	Своих команд пока нет
+Save	Сохранить
+Edit	Изменить
+Record	Записать
+Delete	Удалить
+Try it	Проверить
+Another phrase	Другая фраза
+Delete command	Удалить команду
+Choose one you have, or add a ggml file (.bin) from this PC	Выберите имеющуюся или добавьте файл ggml (.bin) с этого ПК
+In use	Используется
+Use	Выбрать
+Download {}	Загрузить {}
+The app or file the command opens	Программа или файл, который откроет команда
+finds it by name in your files	находит по имени среди ваших файлов
+No microphone is working	Нет работающего микрофона
+The recording couldn't be saved	Не удалось сохранить запись
+Whisper didn't start	Whisper не запустился
+Listening… Say the sentence	Слушаю… Произнесите фразу
+Writing down what you said…	Записываю сказанное…
+Nothing was heard. Try again.	Ничего не слышно. Попробуйте ещё раз.
+One of your commands	Одна из ваших команд
+Stop the adhan	Остановить азан
+Open the azkar	Открыть азкары
+Next prayer	Следующий намаз
+The time	Время
+Open an app	Открыть программу
+Not a known command	Неизвестная команда
+Heard “{}”: {}	Услышано «{}»: {}
+Saved: “{}”	Сохранено: «{}»
+The command couldn't be saved	Не удалось сохранить команду
+Get Whisper in Settings first	Сначала загрузите Whisper в настройках
+Hold the key, and let go when you finish	Удерживайте клавишу и отпустите, когда закончите
+Speak, and it ends when you fall silent	Говорите, запись закончится, когда вы замолчите
+Speak, then press the key again	Говорите, затем снова нажмите клавишу
+Listening…	Слушаю…
+One moment…	Минутку…
+Opened {}	Открыто: {}
+Done	Готово
+The adhan is stopped	Азан остановлен
+The Azkar tab is switched off	Вкладка азкаров выключена
+Switch on prayer times first	Сначала включите времена намаза
+It is {}	Сейчас {}
+I'll remind you in {} min	Напомню через {} мин
+The Calendar tab is switched off	Вкладка «Календарь» выключена
+Volume {}%	Громкость {}%
+The volume couldn't be changed	Не удалось изменить громкость
+Sound is off	Звук выключен
+Sound is back	Звук снова включён
+In 30 seconds. Say “cancel shutdown” to stop it.	Через 30 секунд. Чтобы отменить, скажите «cancel shutdown».
+Opening…	Открываю…
+I didn't understand that	Команда не распознана
+{} at {}, {} left	{} в {}, осталось {}
+Lock the screen	Блокировка
+Sleep	Сон
+Shut down	Выключить
+Cancel shutdown	Не выключать
+Previous window	Прошлое окно
+Maximise window	Развернуть
+Minimise window	Свернуть
+Play or pause	Пуск или пауза
+Next song	Следующая песня
+Previous song	Прошлая песня
+Paste	Вставить
+Undo	Отменить
+Press Enter	Нажать Enter
+Listening quality	Качество распознавания

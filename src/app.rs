@@ -821,28 +821,28 @@ impl App {
     fn listen(&mut self) {
         let voice = self.cfg.current.voice.clone();
         if !crate::voice::engine::ready(&voice.model) {
-            self.note(GLYPH_MIC, "الأوامر الصوتية", "حمّل Whisper من الإعدادات الأول");
+            self.note(GLYPH_MIC, tr("Voice commands"), tr("Get Whisper in Settings first"));
         } else if crate::voice::press(&voice, &self.tx) {
             crate::prayer::stop();
             let how = match voice.mode.as_str() {
-                "hold" => "فضل ماسك المفتاح وسيبه لما تخلص",
-                "auto" => "اتكلم وهوقف لوحدي لما تسكت",
-                _ => "اتكلم، ودوس المفتاح تاني لما تخلص",
+                "hold" => tr("Hold the key, and let go when you finish"),
+                "auto" => tr("Speak, and it ends when you fall silent"),
+                _ => tr("Speak, then press the key again"),
             };
-            self.note(GLYPH_MIC, "سامعك...", how);
+            self.note(GLYPH_MIC, tr("Listening…"), how);
         }
     }
 
     fn on_voice(&mut self, news: crate::voice::News) {
         use crate::voice::News;
         match news {
-            News::Thinking => self.note(GLYPH_MIC, "ثانية...", "بكتب اللي قلته"),
-            News::Failed(why) => self.note(GLYPH_MIC, "الأوامر الصوتية", why),
+            News::Thinking => self.note(GLYPH_MIC, tr("One moment…"), tr("Writing down what you said…")),
+            News::Failed(why) => self.note(GLYPH_MIC, tr("Voice commands"), why),
             News::Heard(text) => self.obey(&text),
             News::Found(text, path) => {
                 self.open_target(&path.to_string_lossy());
                 let name = path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-                self.note(GLYPH_MIC, &text, &format!("فتحت: {name}"));
+                self.note(GLYPH_MIC, &text, &trf("Opened {}", &[&name]));
             }
         }
     }
@@ -856,30 +856,31 @@ impl App {
                 for target in custom.get(i).map_or(&[][..], |c| &c.run) {
                     self.open_target(target);
                 }
-                "تمام".to_string()
+                tr("Done").to_string()
             }
             Intent::StopAdhan => {
                 self.run_tray(TrayCommand::StopAdhan);
-                "وقّفت الأذان".into()
+                tr("The adhan is stopped").into()
             }
             Intent::Azkar(section) => {
                 if self.show_tab(PanelId::Azkar) {
                     self.route_to_panels(&AppEvent::VoiceAzkar(section));
                     return;
                 }
-                "تبويب الأذكار مقفول".into()
+                tr("The Azkar tab is switched off").into()
             }
-            Intent::NextPrayer => crate::prayer::panel::next_in_words().unwrap_or_else(|| "فعّل مواقيت الصلاة الأول".into()),
+            Intent::NextPrayer => crate::prayer::panel::next_in_words().unwrap_or_else(|| tr("Switch on prayer times first").into()),
             Intent::Time => {
                 let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
-                format!("الساعة {}:{:02}", (t.wHour + 11) % 12 + 1, t.wMinute)
+                trf("It is {}", &[&format!("{}:{:02}", (t.wHour + 11) % 12 + 1, t.wMinute)])
             }
             Intent::Remind { minutes, what } => {
                 if self.panels.iter().any(|p| p.id() == PanelId::Calendar) {
+                    let what = if what.is_empty() { tr("Reminder").to_string() } else { what };
                     self.route_to_panels(&AppEvent::VoiceRemind { what, minutes });
-                    format!("هفكّرك بعد {minutes} دقيقة")
+                    trf("I'll remind you in {} min", &[&minutes])
                 } else {
-                    "تبويب التقويم مقفول".into()
+                    tr("The Calendar tab is switched off").into()
                 }
             }
             Intent::Volume(by) => match crate::controls::audio::Audio::new().ok().and_then(|a| {
@@ -888,27 +889,27 @@ impl App {
                 a.set_volume(to).ok()?;
                 Some(to)
             }) {
-                Some(to) => format!("الصوت {}%", (to * 100.0).round() as u32),
-                None => "معرفتش أغيّر الصوت".into(),
+                Some(to) => trf("Volume {}%", &[&((to * 100.0).round() as u32)]),
+                None => tr("The volume couldn't be changed").into(),
             },
             Intent::Mute(on) => {
                 if let Ok(a) = crate::controls::audio::Audio::new() {
                     let _ = a.set_speaker_mute(on);
                 }
-                if on { "كتمت الصوت".into() } else { "رجّعت الصوت".into() }
+                if on { tr("Sound is off").into() } else { tr("Sound is back").into() }
             }
             Intent::Do(id) => {
                 crate::voice::act::run(&format!("do:{id}"));
                 match id {
-                    "shutdown" | "restart" => "بعد 30 ثانية. قول «الغي الإطفاء» لو غيرت رأيك".into(),
-                    _ => crate::voice::act::action(id).map_or_else(String::new, |a| a.label.into()),
+                    "shutdown" | "restart" => tr("In 30 seconds. Say “cancel shutdown” to stop it.").into(),
+                    _ => crate::voice::act::action(id).map_or_else(String::new, |a| tr(a.label).into()),
                 }
             }
             Intent::Open(target) => {
                 self.open_target(target);
-                "بفتح".into()
+                tr("Opening…").into()
             }
-            Intent::Unknown => "مافهمتش الأمر".into(),
+            Intent::Unknown => tr("I didn't understand that").into(),
         };
         self.note(GLYPH_MIC, heard, &said);
     }

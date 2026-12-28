@@ -51,7 +51,7 @@ impl PopupKind {
         match self {
             PopupKind::Error(_) => ERROR_MS,
             // Stays as long as the microphone may be listening.
-            PopupKind::Note { title, .. } if title == "سامعك..." => 62_000,
+            PopupKind::Note { title, .. } if title == tr("Listening…") => 62_000,
             // The adhan's card stays while it is heard, to be stopped from.
             PopupKind::Prayer(crate::prayer::Kind::Adhan(_)) => crate::prayer::sound::left_ms().max(crate::azkar::card::CARD_MS),
             PopupKind::Dhikr { .. } | PopupKind::Prayer(_) => crate::azkar::card::CARD_MS,

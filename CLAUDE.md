@@ -100,7 +100,9 @@ pointer, so pages are laid out as for English. Paths, SVGs and pictures other th
 `GROUPS` the order and captions in the sidebar: a new page must be in `GROUPS` (a test
 checks). Rows take `.under(heading)` and `.when(condition)`; those that can't be used now are
 pale. What is about Rafiqi, prayers, verses and reminders has pages of its own, not Popups.
-Names of cities, methods and prayers are `named(latin, arabic)`, not keys.
+Names of cities, methods and prayers are `named(latin, arabic)`, not keys. The built-in spoken
+commands know Arabic and English only: "You can say" shows `EXAMPLES_AR` or `EXAMPLES_EN`
+(`voice/intent.rs`), never translations.
 
 **Config.** `data\config.toml` next to the exe. Every key is optional, unknown
 keys are reported, and edits take effect at once (`config/watch.rs`). The

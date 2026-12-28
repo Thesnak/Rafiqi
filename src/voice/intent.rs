@@ -22,6 +22,7 @@ pub enum Intent {
     Azkar(&'static str),
     NextPrayer,
     Time,
+    /// `what` is empty when the sentence doesn't say.
     Remind { minutes: u32, what: String },
     /// Percent points up or down.
     Volume(i32),
@@ -31,6 +32,25 @@ pub enum Intent {
     Do(&'static str),
     Unknown,
 }
+
+/// What can be said, for Settings. Only Arabic and English are understood, so
+/// these are never translated.
+pub const EXAMPLES_AR: [&[&str]; 6] = [
+    &["وقّف الأذان", "الصلاة الجاية امتى؟"],
+    &["أذكار الصباح", "أذكار المساء"],
+    &["فكّرني بعد ربع ساعة", "الساعة كام؟"],
+    &["علّي الصوت", "وطّي الصوت", "اكتم الصوت"],
+    &["افتح المتصفح", "افتح يوتيوب", "افتح الحاسبة"],
+    &["اقفل الشاشة", "سطح المكتب", "وقف الأغنية"],
+];
+pub const EXAMPLES_EN: [&[&str]; 6] = [
+    &["Stop the adhan", "Next prayer"],
+    &["Morning azkar", "Evening azkar"],
+    &["Remind me in 10 minutes", "What time is it?"],
+    &["Volume up", "Volume down", "Mute"],
+    &["Open browser", "Open YouTube", "Open calculator"],
+    &["Lock screen", "Show desktop", "Pause music"],
+];
 
 /// Without the marks and spellings that differ from one hearing to the next.
 pub fn plain(s: &str) -> String {
@@ -164,7 +184,7 @@ fn exact(heard: &str, custom: &[Command]) -> Intent {
     if any(&["فكرني", "ذكرني", "فكريني", "remind me"]) {
         if let Some(minutes) = minutes(&s) {
             let what = s.split_once(" ب").map_or("", |(_, w)| w);
-            let what = if what.is_empty() || what.starts_with("عد ") { "تذكير".to_string() } else { what.to_string() };
+            let what = if what.is_empty() || what.starts_with("عد ") { String::new() } else { what.to_string() };
             return Intent::Remind { minutes, what };
         }
     }
@@ -252,8 +272,8 @@ mod tests {
         assert_eq!(p("وقّف الأذان"), Intent::StopAdhan);
         assert_eq!(p("اقرالي أذكار الصباح."), Intent::Azkar("الصباح"));
         assert_eq!(p("الصلاة الجاية امتى؟"), Intent::NextPrayer);
-        assert_eq!(p("فكّرني بعد ربع ساعة"), Intent::Remind { minutes: 15, what: "تذكير".into() });
-        assert_eq!(p("فكرني بعد ٥ دقايق"), Intent::Remind { minutes: 5, what: "تذكير".into() });
+        assert_eq!(p("فكّرني بعد ربع ساعة"), Intent::Remind { minutes: 15, what: String::new() });
+        assert_eq!(p("فكرني بعد ٥ دقايق"), Intent::Remind { minutes: 5, what: String::new() });
         assert_eq!(p("علّي الصوت"), Intent::Volume(10));
         assert_eq!(p("وطي الصوت"), Intent::Volume(-10));
         assert_eq!(p("افتح المتصفح"), Intent::Open("https://www.google.com"));
@@ -267,7 +287,7 @@ mod tests {
         assert_eq!(p("وقفل أذاني"), Intent::StopAdhan);
         assert_eq!(p("أذكروا صباحي"), Intent::Azkar("الصباح"));
         assert_eq!(p("أسلال الجيّة أمتي"), Intent::NextPrayer);
-        assert_eq!(p("فكرني بعد ربعي ساعة"), Intent::Remind { minutes: 15, what: "تذكير".into() });
+        assert_eq!(p("فكرني بعد ربعي ساعة"), Intent::Remind { minutes: 15, what: String::new() });
         assert_eq!(p("افتح المتصفحي"), Intent::Open("https://www.google.com"));
     }
 
@@ -288,10 +308,20 @@ mod tests {
         let p = |s| parse(s, &[], 0.66);
         assert_eq!(p("Stop the adhan."), Intent::StopAdhan);
         assert_eq!(p("Morning azkar"), Intent::Azkar("الصباح"));
-        assert_eq!(p("Remind me in 10 minutes"), Intent::Remind { minutes: 10, what: "تذكير".into() });
+        assert_eq!(p("Remind me in 10 minutes"), Intent::Remind { minutes: 10, what: String::new() });
         assert_eq!(p("Volume up"), Intent::Volume(10));
         assert_eq!(p("Open YouTube"), Intent::Open("https://www.youtube.com"));
         assert_eq!(p("Lock screen"), Intent::Do("lock"));
+    }
+
+    /// Settings lists them under "You can say".
+    #[test]
+    fn every_example_in_settings_is_understood() {
+        for line in EXAMPLES_AR.iter().chain(&EXAMPLES_EN) {
+            for said in *line {
+                assert_ne!(parse(said, &[], 0.66), Intent::Unknown, "{said}");
+            }
+        }
     }
 
     #[test]

@@ -916,3 +916,114 @@ Write your name	अपना नाम लिखें
 Your city	आपका शहर
 Your name	आपका नाम
 Your own pictures	आपकी अपनी तस्वीरें
+Voice commands	आवाज़ के आदेश
+Press the key and speak. All on this PC, offline	कुंजी दबाएँ और बोलें। सब कुछ इसी PC पर, बिना इंटरनेट
+Use voice commands	आवाज़ के आदेश इस्तेमाल करें
+The microphone is on only after you press the key	माइक्रोफ़ोन कुंजी दबाने पर ही चालू होता है
+Voice key	आवाज़ की कुंजी
+How listening ends	सुनना कैसे रुके
+With a second press, when you let go of the key, or by itself	दोबारा दबाने पर, कुंजी छोड़ने पर या अपने-आप
+Second press	दोबारा दबाना
+Hold the key	कुंजी दबाए रखना
+Status and test	स्थिति और जाँच
+Models	मॉडल
+Accurate hears better and takes much longer	सटीक बेहतर समझता है, पर ज़्यादा समय लेता है
+Fast	तेज़
+Accurate	सटीक
+Speech language	बोलने की भाषा
+The built-in commands know Arabic and English	पहले से मौजूद आदेश अरबी और अंग्रेज़ी समझते हैं
+How exact you must be	कितना सटीक बोलना है
+Loose forgives more slips, but may do the wrong thing	ढीला ज़्यादा गलतियाँ माफ़ करता है, पर गलत काम भी कर सकता है
+Strict	सख़्त
+Loose	ढीला
+Sound when listening	सुनते समय आवाज़
+As it starts and as it ends	शुरू और ख़त्म होने पर
+Microphone sensitivity	माइक्रोफ़ोन की संवेदनशीलता
+Raise it if you aren't heard	आवाज़ न सुनाई दे तो बढ़ाएँ
+Silence that ends a sentence	वाक्य ख़त्म करने वाली चुप्पी
+Longest sentence	सबसे लंबा वाक्य
+In seconds	सेकंड में
+Your commands	आपके आदेश
+You can say	आप कह सकते हैं
+The download didn't work. Check the internet and try again.	डाउनलोड नहीं हुआ। इंटरनेट जाँचें और फिर कोशिश करें।
+Downloading… {}%	डाउनलोड हो रहा है… {}%
+Ready, with the model {}	तैयार, मॉडल {} के साथ
+Needs one download, from GitHub and Hugging Face	एक बार डाउनलोड करना होगा, GitHub और Hugging Face से
+I've finished	मैंने बोल लिया
+Try the microphone	माइक्रोफ़ोन आज़माएँ
+Download	डाउनलोड करें
+The test only says what it heard. It does nothing.	जाँच सिर्फ़ बताती है कि क्या सुना। वह कुछ करती नहीं।
+This PC	यह PC
+App windows	विंडो
+Media	मीडिया
+Choose what it does, then say the sentence for it	चुनें कि वह क्या करे, फिर उसका वाक्य बोलें
+Stop recording	रिकॉर्डिंग रोकें
+File or app	फ़ाइल या ऐप
+Control the PC	PC नियंत्रित करें
+Edit the file	फ़ाइल बदलें
+No commands of your own yet	अभी आपके अपने कोई आदेश नहीं
+Save	सहेजें
+Edit	बदलें
+Record	रिकॉर्ड
+Delete	हटाएँ
+Try it	आज़माएँ
+Another phrase	दूसरा वाक्य
+Delete command	आदेश हटाएँ
+Choose one you have, or add a ggml file (.bin) from this PC	मौजूद मॉडल चुनें, या इस PC से ggml फ़ाइल (.bin) जोड़ें
+In use	इस्तेमाल में
+Use	इस्तेमाल करें
+Download {}	{} डाउनलोड करें
+The app or file the command opens	वह ऐप या फ़ाइल जिसे आदेश खोलेगा
+finds it by name in your files	आपकी फ़ाइलों में नाम से ढूँढता है
+No microphone is working	कोई माइक्रोफ़ोन काम नहीं कर रहा
+The recording couldn't be saved	रिकॉर्डिंग सहेजी नहीं जा सकी
+Whisper didn't start	Whisper शुरू नहीं हुआ
+Listening… Say the sentence	सुन रहा हूँ… वाक्य बोलें
+Writing down what you said…	आपकी बात लिख रहा हूँ…
+Nothing was heard. Try again.	कुछ सुनाई नहीं दिया। फिर कोशिश करें।
+One of your commands	आपका एक आदेश
+Stop the adhan	अज़ान रोकें
+Open the azkar	अज़कार खोलें
+Next prayer	अगली नमाज़
+The time	समय
+Open an app	ऐप खोलें
+Not a known command	जाना-पहचाना आदेश नहीं
+Heard “{}”: {}	सुना “{}”: {}
+Saved: “{}”	सहेजा: “{}”
+The command couldn't be saved	आदेश सहेजा नहीं जा सका
+Get Whisper in Settings first	पहले सेटिंग्स से Whisper डाउनलोड करें
+Hold the key, and let go when you finish	कुंजी दबाए रखें, बोलकर छोड़ दें
+Speak, and it ends when you fall silent	बोलें, चुप होते ही रुक जाएगा
+Speak, then press the key again	बोलें, फिर कुंजी दोबारा दबाएँ
+Listening…	सुन रहा हूँ…
+One moment…	एक पल…
+Opened {}	{} खोला
+Done	हो गया
+The adhan is stopped	अज़ान रोक दी
+The Azkar tab is switched off	अज़कार टैब बंद है
+Switch on prayer times first	पहले नमाज़ के समय चालू करें
+It is {}	अभी {} बजे हैं
+I'll remind you in {} min	{} मिनट में याद दिलाऊँगा
+The Calendar tab is switched off	कैलेंडर टैब बंद है
+Volume {}%	आवाज़ {}%
+The volume couldn't be changed	आवाज़ बदली नहीं जा सकी
+Sound is off	आवाज़ बंद है
+Sound is back	आवाज़ फिर चालू है
+In 30 seconds. Say “cancel shutdown” to stop it.	30 सेकंड में। रोकने के लिए “cancel shutdown” कहें।
+Opening…	खोल रहा हूँ…
+I didn't understand that	मैं समझा नहीं
+{} at {}, {} left	{} {} बजे, {} बाकी
+Lock the screen	स्क्रीन लॉक करें
+Sleep	स्लीप
+Shut down	बंद करें
+Cancel shutdown	बंद करना रद्द
+Previous window	पिछली विंडो
+Maximise window	बड़ा करें
+Minimise window	छोटा करें
+Play or pause	चलाएँ या रोकें
+Next song	अगला गाना
+Previous song	पिछला गाना
+Paste	पेस्ट करें
+Undo	वापस लें
+Press Enter	Enter दबाएँ
+Listening quality	सुनने की गुणवत्ता

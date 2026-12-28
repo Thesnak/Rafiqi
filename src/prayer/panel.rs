@@ -5,6 +5,7 @@ use windows::Win32::System::SystemInformation::GetLocalTime;
 
 use super::Times;
 use super::watch::{Saved, saved};
+use crate::i18n::{from_the_right, trf};
 use crate::config::Rgba;
 use crate::events::AppEvent;
 use crate::layout::RectF;
@@ -49,16 +50,23 @@ fn countdown(s: u32) -> String {
     format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
 }
 
+/// The name of row `i` in the language shown.
+fn spoken(i: usize) -> &'static str {
+    let (latin, arabic) = [("Fajr", "الفجر"), ("Sunrise", "الشروق"), ("Dhuhr", "الظهر"), ("Asr", "العصر"), ("Maghrib", "المغرب"), ("Isha", "العشاء")][i];
+    if from_the_right() { arabic } else { latin }
+}
+
 /// The next prayer and how long until it, for a spoken question.
 pub fn next_in_words() -> Option<String> {
     let s = saved()?;
     let t = unsafe { GetLocalTime() };
     let now = u32::from(t.wHour) * 3600 + u32::from(t.wMinute) * 60 + u32::from(t.wSecond);
     let (i, left) = next(&s.times, now);
-    let (name, minute, _) = rows(&s.times)[i];
+    let (_, minute, _) = rows(&s.times)[i];
     let (h, m) = (left / 3600, left / 60 % 60);
-    let wait = if h > 0 { format!("{h} ساعة و{m} دقيقة") } else { format!("{m} دقيقة") };
-    Some(format!("{name} {}، باقي {wait}", clock(minute)))
+    let wait = if h > 0 { trf("{} h {} min", &[&h, &m]) } else { trf("{} min", &[&m]) };
+    let at = if from_the_right() { clock(minute) } else { format!("{}:{:02}", minute / 60, minute % 60) };
+    Some(trf("{} at {}, {} left", &[&spoken(i), &at, &wait]))
 }
 
 #[derive(Default)]

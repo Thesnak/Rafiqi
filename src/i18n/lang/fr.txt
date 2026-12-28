@@ -916,3 +916,114 @@ Write your name	Écrivez votre nom
 Your city	Votre ville
 Your name	Votre nom
 Your own pictures	Vos propres images
+Voice commands	Commandes vocales
+Press the key and speak. All on this PC, offline	Appuyez sur la touche et parlez. Tout reste sur ce PC, hors ligne
+Use voice commands	Utiliser les commandes vocales
+The microphone is on only after you press the key	Le micro ne s'active qu'après l'appui sur la touche
+Voice key	Touche vocale
+How listening ends	Fin de l'écoute
+With a second press, when you let go of the key, or by itself	Par un appui, en relâchant ou tout seul
+Second press	Second appui
+Hold the key	Touche maintenue
+Status and test	État et essai
+Models	Modèles
+Accurate hears better and takes much longer	Précise comprend mieux mais prend bien plus de temps
+Fast	Rapide
+Accurate	Précise
+Speech language	Langue parlée
+The built-in commands know Arabic and English	Les commandes intégrées comprennent l'arabe et l'anglais
+How exact you must be	Degré d'exactitude
+Loose forgives more slips, but may do the wrong thing	Souple pardonne plus d'erreurs, mais peut se tromper de commande
+Strict	Strict
+Loose	Souple
+Sound when listening	Son pendant l'écoute
+As it starts and as it ends	Au début et à la fin
+Microphone sensitivity	Sensibilité du micro
+Raise it if you aren't heard	Augmentez-la si l'on ne vous entend pas
+Silence that ends a sentence	Silence qui termine la phrase
+Longest sentence	Phrase la plus longue
+In seconds	En secondes
+Your commands	Vos commandes
+You can say	Vous pouvez dire
+The download didn't work. Check the internet and try again.	Le téléchargement a échoué. Vérifiez la connexion et réessayez.
+Downloading… {}%	Téléchargement… {} %
+Ready, with the model {}	Prêt, avec le modèle {}
+Needs one download, from GitHub and Hugging Face	Un seul téléchargement nécessaire, depuis GitHub et Hugging Face
+I've finished	J'ai fini
+Try the microphone	Essayer le micro
+Download	Télécharger
+The test only says what it heard. It does nothing.	L'essai dit seulement ce qu'il a entendu. Il ne fait rien.
+This PC	Ce PC
+App windows	Fenêtres
+Media	Médias
+Choose what it does, then say the sentence for it	Choisissez ce qu'elle fait, puis dites la phrase voulue
+Stop recording	Arrêter l'enregistrement
+File or app	Fichier ou appli
+Control the PC	Contrôler le PC
+Edit the file	Modifier le fichier
+No commands of your own yet	Pas encore de commandes à vous
+Save	Enregistrer
+Edit	Modifier
+Record	Dicter
+Delete	Supprimer
+Try it	Essayer
+Another phrase	Autre phrase
+Delete command	Supprimer la commande
+Choose one you have, or add a ggml file (.bin) from this PC	Choisissez-en un, ou ajoutez un fichier ggml (.bin) de ce PC
+In use	Utilisé
+Use	Utiliser
+Download {}	Télécharger {}
+The app or file the command opens	L'appli ou le fichier que la commande ouvre
+finds it by name in your files	le trouve par son nom dans vos fichiers
+No microphone is working	Aucun micro ne fonctionne
+The recording couldn't be saved	L'enregistrement n'a pas pu être sauvegardé
+Whisper didn't start	Whisper n'a pas démarré
+Listening… Say the sentence	J'écoute… Dites la phrase
+Writing down what you said…	J'écris ce que vous avez dit…
+Nothing was heard. Try again.	Rien n'a été entendu. Réessayez.
+One of your commands	Une de vos commandes
+Stop the adhan	Arrêter l'adhan
+Open the azkar	Ouvrir les azkar
+Next prayer	Prochaine prière
+The time	L'heure
+Open an app	Ouvrir une appli
+Not a known command	Commande inconnue
+Heard “{}”: {}	Entendu « {} » : {}
+Saved: “{}”	Enregistré : « {} »
+The command couldn't be saved	La commande n'a pas pu être enregistrée
+Get Whisper in Settings first	Téléchargez d'abord Whisper dans les paramètres
+Hold the key, and let go when you finish	Maintenez la touche et relâchez à la fin
+Speak, and it ends when you fall silent	Parlez, l'écoute s'arrête quand vous vous taisez
+Speak, then press the key again	Parlez, puis appuyez de nouveau sur la touche
+Listening…	J'écoute…
+One moment…	Un instant…
+Opened {}	{} ouvert
+Done	C'est fait
+The adhan is stopped	L'adhan est arrêté
+The Azkar tab is switched off	L'onglet Azkar est désactivé
+Switch on prayer times first	Activez d'abord les heures de prière
+It is {}	Il est {}
+I'll remind you in {} min	Je vous le rappelle dans {} min
+The Calendar tab is switched off	L'onglet Calendrier est désactivé
+Volume {}%	Volume {} %
+The volume couldn't be changed	Le volume n'a pas pu être changé
+Sound is off	Le son est coupé
+Sound is back	Le son est revenu
+In 30 seconds. Say “cancel shutdown” to stop it.	Dans 30 secondes. Dites « cancel shutdown » pour annuler.
+Opening…	Ouverture…
+I didn't understand that	Je n'ai pas compris
+{} at {}, {} left	{} à {}, dans {}
+Lock the screen	Verrouiller l'écran
+Sleep	Veille
+Shut down	Éteindre
+Cancel shutdown	Annuler l'arrêt
+Previous window	Précédente
+Maximise window	Agrandir
+Minimise window	Réduire
+Play or pause	Lecture ou pause
+Next song	Titre suivant
+Previous song	Titre précédent
+Paste	Coller
+Undo	Annuler
+Press Enter	Appuyer sur Entrée
+Listening quality	Qualité d'écoute

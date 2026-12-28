@@ -990,7 +990,8 @@ impl Win {
             Hit::VoiceFile => {
                 let file = crate::voice::commands_file();
                 if !file.exists() {
-                    let sample = "[\n  {\n    \"say\": [\"افتح شغلي\"],\n    \"run\": [\"notepad.exe\", \"https://www.google.com\"]\n  }\n]\n";
+                    let say = if crate::i18n::from_the_right() { "افتح شغلي" } else { "open my work" };
+                    let sample = format!("[\n  {{\n    \"say\": [\"{say}\"],\n    \"run\": [\"notepad.exe\", \"https://www.google.com\"]\n  }}\n]\n");
                     let _ = std::fs::write(&file, sample);
                 }
                 let what = file.display();
@@ -1411,17 +1412,7 @@ impl View {
             Control::DataFolder => draw_data(p, &ptr, r, hits),
             Control::VoiceSetup => draw_voice(p, &ptr, r, &self.cfg.voice.model, hits),
             Control::VoiceModels => draw_models(p, &ptr, r, &self.cfg.voice.model, hits),
-            Control::VoiceCommands => {
-                // Laid out from the right by itself, so it isn't mirrored again.
-                let mirror = p.mirror();
-                let turn = |r: RectF| mirror.map_or(r, |w| r.mirrored(w));
-                let at = ptr.at.map(|(x, y)| (mirror.map_or(x, |w| w - x), y));
-                let mut own = Vec::new();
-                p.set_mirror(None);
-                draw_commands(p, &Pointer { at, ..ptr }, turn(r), &mut own);
-                p.set_mirror(mirror);
-                hits.extend(own.into_iter().map(|(r, h)| (turn(r), h)));
-            }
+            Control::VoiceCommands => draw_commands(p, &ptr, r, hits),
             Control::VoiceExamples => draw_examples(p, r),
             Control::AdhanSound => draw_adhan(p, &ptr, r, &self.cfg.prayer.adhan_sound, hits),
             Control::RafiqiLook => draw_rafiqi(p, &ptr, r, self.copied, hits),
@@ -1842,7 +1833,7 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::VoiceSetup => 172.0,
         Control::VoiceModels => 134.0 + crate::voice::engine::models().len() as f32 * BUTTON_ROW_H,
         Control::VoiceCommands => commands_height(),
-        Control::VoiceExamples => 62.0 + EXAMPLES.len() as f32 * 24.0,
+        Control::VoiceExamples => 62.0 + examples().len() as f32 * 24.0,
         Control::RafiqiLook => RAFIQI_TOP + custom::POSES.len() as f32 * BUTTON_ROW_H + 66.0,
         Control::Backup => if backup_words(&backup::state()).is_some() { 134.0 } else { 108.0 },
         Control::Updates => {
@@ -1914,6 +1905,11 @@ fn draw_rafiqi(p: &mut Painter, ptr: &Pointer, r: RectF, copied: Option<usize>, 
     p.text(words, RectF { x: r.x + INSET, y: y + 40.0, w: r.w - 2.0 * INSET, h: 18.0 }, &note);
 }
 
+/// A model of the user's own by its file's name.
+fn model_name(model: &str) -> &str {
+    model.rsplit(['\\', '/']).next().unwrap_or(model)
+}
+
 fn draw_voice(p: &mut Painter, ptr: &Pointer, r: RectF, model: &str, hits: &mut Vec<(RectF, Hit)>) {
     use crate::voice::engine;
     let st = TextStyle { size: 12.5, color: faint(0xD8), ..TextStyle::default() };
@@ -1921,10 +1917,10 @@ fn draw_voice(p: &mut Painter, ptr: &Pointer, r: RectF, model: &str, hits: &mut 
     let loading = engine::progress() < engine::IDLE;
     let ready = engine::ready(model);
     let state = match engine::progress() {
-        engine::FAILED => "✕  التحميل ما نجحش، اتأكد من الإنترنت وجرّب تاني".to_string(),
-        n if n < engine::IDLE => format!("بيتحمّل... {n}%"),
-        _ if ready => format!("✓  جاهز · موديل {model}"),
-        _ => "○  محتاج تحميل مرة واحدة (من GitHub و Hugging Face)".into(),
+        engine::FAILED => format!("✕  {}", tr("The download didn't work. Check the internet and try again.")),
+        n if n < engine::IDLE => trf("Downloading… {}%", &[&n]),
+        _ if ready => format!("✓  {}", trf("Ready, with the model {}", &[&model_name(model)])),
+        _ => format!("○  {}", tr("Needs one download, from GitHub and Hugging Face")),
     };
     p.text(&state, line(52.0), &st);
     if loading {
@@ -1933,13 +1929,13 @@ fn draw_voice(p: &mut Painter, ptr: &Pointer, r: RectF, model: &str, hits: &mut 
     }
     let y = r.y + 90.0;
     if ready {
-        let test = if crate::voice::busy() { "خلصت كلامي" } else { "جرّب المايك" };
+        let test = if crate::voice::busy() { tr("I've finished") } else { tr("Try the microphone") };
         draw_buttons(p, ptr, r.x + INSET, y, [(test, Hit::VoiceTest)], hits);
     } else if !loading {
-        draw_buttons(p, ptr, r.x + INSET, y, [("حمّل", Hit::VoiceDownload)], hits);
+        draw_buttons(p, ptr, r.x + INSET, y, [(tr("Download"), Hit::VoiceDownload)], hits);
     }
     let said = crate::voice::said();
-    let words = if said.is_empty() { "التجربة بتقولك سمعت إيه، من غير ما تنفذ حاجة" } else { &said };
+    let words = if said.is_empty() { tr("The test only says what it heard. It does nothing.") } else { &said };
     p.text(words, line(134.0), &TextStyle { color: faint(0xA8), ..st });
 }
 
@@ -1948,7 +1944,7 @@ fn draw_voice(p: &mut Painter, ptr: &Pointer, r: RectF, model: &str, hits: &mut 
 static ACTIONS_SHOWN: AtomicBool = AtomicBool::new(false);
 static ACTION_KIND: AtomicUsize = AtomicUsize::new(0);
 
-const KINDS: [&str; 4] = ["الجهاز", "النوافذ", "الوسائط", "أدوات"];
+const KINDS: [&str; 4] = [k!("This PC"), k!("App windows"), k!("Media"), k!("Tools")];
 /// Each action's id, its icon and its kind.
 const TILES: [(&str, char, usize); 21] = [
     ("lock", '\u{E72E}', 0),
@@ -1977,6 +1973,8 @@ const COLUMNS: usize = 5;
 const TILE_H: f32 = 68.0;
 const BAR_H: f32 = 44.0;
 const PHRASE_H: f32 = 40.0;
+/// A phrase's own buttons, with the space after each.
+const PHRASE_BUTTON: f32 = 116.0;
 const EMPTY_H: f32 = 64.0;
 const GAP: f32 = 8.0;
 
@@ -2006,7 +2004,7 @@ fn commands_height() -> f32 {
 /// What a command does, in words.
 fn does(target: &str) -> String {
     match target.strip_prefix("do:").and_then(crate::voice::act::action) {
-        Some(a) => a.label.to_string(),
+        Some(a) => tr(a.label).to_string(),
         // A path by its last part; links and the rest as written.
         None => match target.rsplit_once('\\') {
             Some((_, name)) if !name.is_empty() && !target.contains("://") => name.to_string(),
@@ -2030,39 +2028,39 @@ fn tile_button(p: &mut Painter, ptr: &Pointer, r: RectF, glyph: char, words: &st
     if wide {
         let width = p.text_width(words, &st).ceil().min(r.w - 40.0);
         let x = r.x + (r.w - width - 26.0) / 2.0;
-        p.icon(glyph, RectF { x: x + width + 8.0, y: r.y, w: 18.0, h: r.h }, 15.0, accent);
-        p.text(words, RectF { x, y: r.y, w: width + 1.0, h: r.h }, &st);
+        p.icon(glyph, RectF { x, y: r.y, w: 18.0, h: r.h }, 15.0, accent);
+        p.text(words, RectF { x: x + 26.0, y: r.y, w: width + 1.0, h: r.h }, &st);
     } else {
         p.icon(glyph, RectF { x: r.x, y: r.y + 11.0, w: r.w, h: 22.0 }, 19.0, accent);
         p.text(words, RectF { x: r.x + 6.0, y: r.y + 42.0, w: r.w - 12.0, h: 18.0 }, &st);
     }
 }
 
-/// The `i`th of `of` equal places across `r`, from the right as Arabic reads.
+/// The `i`th of `of` equal places across `r`.
 fn place(r: RectF, i: usize, of: usize) -> RectF {
     let w = (r.w - GAP * (of - 1) as f32) / of as f32;
-    RectF { x: r.x + r.w - w - i as f32 * (w + GAP), w, ..r }
+    RectF { x: r.x + i as f32 * (w + GAP), w, ..r }
 }
 
 fn draw_commands(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
     let all = crate::voice::commands();
-    let st = TextStyle { size: 13.5, weight: 600, color: faint(0xF0), align: Align::Right, ellipsis: true, ..TextStyle::default() };
-    let dim = TextStyle { size: 11.5, color: faint(0x90), align: Align::Right, ellipsis: true, ..TextStyle::default() };
+    let st = TextStyle { size: 13.5, weight: 600, color: faint(0xF0), ellipsis: true, ..TextStyle::default() };
+    let dim = TextStyle { size: 11.5, color: faint(0x90), ellipsis: true, ..TextStyle::default() };
     let (x, w) = (r.x + INSET, r.w - 2.0 * INSET);
     let line = |y: f32, h: f32| RectF { x, y, w, h };
     let mut y = r.y + 52.0;
     let said = crate::voice::said();
-    let words = if said.is_empty() { "اختار الأمر يعمل إيه، وبعدين قول الجملة اللي تشغّله" } else { &said };
+    let words = if said.is_empty() { tr("Choose what it does, then say the sentence for it") } else { &said };
     p.text(words, line(y, 18.0), &dim);
     y += 28.0;
 
     let shown = ACTIONS_SHOWN.load(Ordering::Relaxed);
     if crate::voice::busy() {
         let b = line(y, BAR_H);
-        tile_button(p, ptr, b, '\u{E71A}', "وقّف التسجيل", true, true);
+        tile_button(p, ptr, b, '\u{E71A}', tr("Stop recording"), true, true);
         hits.push((b, Hit::VoiceStop));
     } else {
-        let bar = [('\u{E8E5}', "ملف أو برنامج", Hit::VoiceAdd), ('\u{E7F8}', "تحكم في الجهاز", Hit::VoiceActions), ('\u{E70F}', "عدّل الملف", Hit::VoiceFile)];
+        let bar = [('\u{E8E5}', tr("File or app"), Hit::VoiceAdd), ('\u{E7F8}', tr("Control the PC"), Hit::VoiceActions), ('\u{E70F}', tr("Edit the file"), Hit::VoiceFile)];
         for (i, (glyph, words, hit)) in bar.into_iter().enumerate() {
             let b = place(line(y, BAR_H), i, 3);
             tile_button(p, ptr, b, glyph, words, shown && i == 1, true);
@@ -2077,7 +2075,7 @@ fn draw_commands(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF
             let b = place(line(y, 32.0), i, KINDS.len());
             let on = i == kind;
             p.round_rect(b, 16.0, if on { faint(0x22) } else if ptr.look(b) == Look::Idle { faint(0x08) } else { faint(0x14) });
-            p.text(name, b, &TextStyle { size: 12.0, color: if on { faint(0xFF) } else { faint(0xA0) }, align: Align::Center, ..TextStyle::default() });
+            p.text(tr(name), b, &TextStyle { size: 12.0, color: if on { faint(0xFF) } else { faint(0xA0) }, align: Align::Center, ..TextStyle::default() });
             hits.push((b, Hit::VoiceKind(i)));
         }
         y += 46.0;
@@ -2085,7 +2083,7 @@ fn draw_commands(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF
         for (n, (id, glyph, _)) in of_kind {
             let Some(at) = crate::voice::act::ACTIONS.iter().position(|a| a.id == *id) else { continue };
             let b = place(line(y + (n / COLUMNS) as f32 * (TILE_H + GAP), TILE_H), n % COLUMNS, COLUMNS);
-            tile_button(p, ptr, b, *glyph, crate::voice::act::ACTIONS[at].label, false, false);
+            tile_button(p, ptr, b, *glyph, tr(crate::voice::act::ACTIONS[at].label), false, false);
             hits.push((b, Hit::VoiceAction(at)));
         }
         y += kind_rows(kind) as f32 * (TILE_H + GAP) + GAP;
@@ -2094,7 +2092,7 @@ fn draw_commands(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF
     if all.is_empty() {
         let b = line(y, EMPTY_H - 8.0);
         p.round_rect_stroke(b, 8.0, 1.0, faint(0x14));
-        p.text("لسه مفيش أوامر خاصة بيك", b, &TextStyle { align: Align::Center, ..dim });
+        p.text(tr("No commands of your own yet"), b, &TextStyle { align: Align::Center, ..dim });
         return;
     }
     let typing = editing().as_ref().map(|(i, n, f)| (*i, *n, f.text.clone()));
@@ -2111,24 +2109,24 @@ fn draw_commands(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF
             if open.is_some() {
                 p.round_rect_stroke(row, 6.0, 1.0, p.theme.accent);
             }
-            let shown = open.map_or_else(|| format!("«{words}»"), |t| format!("{}|", t.2));
-            p.text(&shown, RectF { x: row.x + 288.0, w: (row.w - 300.0).max(40.0), ..row }, &st);
+            let shown = open.map_or_else(|| in_quotes(words), |t| format!("{}|", t.2));
+            p.text(&shown, RectF { x: row.x + 12.0, w: (row.w - 3.0 * PHRASE_BUTTON - 24.0).max(40.0), ..row }, &st);
             let buttons: Vec<(char, &str, Hit)> = if open.is_some() {
-                vec![('\u{E73E}', "حفظ", Hit::VoiceSave), ('\u{E711}', "إلغاء", Hit::VoiceCancel)]
+                vec![('\u{E73E}', tr("Save"), Hit::VoiceSave), ('\u{E711}', tr("Cancel"), Hit::VoiceCancel)]
             } else {
-                let mut all = vec![('\u{E70F}', "عدّل", Hit::VoiceEdit(i, n)), ('\u{E720}', "سجّل", Hit::VoiceAgain(i, n))];
+                let mut all = vec![('\u{E70F}', tr("Edit"), Hit::VoiceEdit(i, n)), ('\u{E720}', tr("Record"), Hit::VoiceAgain(i, n))];
                 if c.say.len() > 1 {
-                    all.push(('\u{E74D}', "امسح", Hit::VoiceDrop(i, n)));
+                    all.push(('\u{E74D}', tr("Delete"), Hit::VoiceDrop(i, n)));
                 }
                 all
             };
-            for (k, (glyph, words, hit)) in buttons.into_iter().enumerate() {
-                let b = RectF { x: row.x + 4.0 + k as f32 * 92.0, y: row.y + 3.0, w: 86.0, h: 28.0 };
+            for (k, (glyph, words, hit)) in buttons.into_iter().rev().enumerate() {
+                let b = RectF { x: row.x + row.w + 2.0 - (k + 1) as f32 * PHRASE_BUTTON, y: row.y + 3.0, w: PHRASE_BUTTON - 6.0, h: 28.0 };
                 tile_button(p, ptr, b, glyph, words, false, true);
                 hits.push((b, hit));
             }
         }
-        let foot = [('\u{E768}', "جرّبه", Hit::VoiceRun(i)), ('\u{E710}', "صيغة تانية", Hit::VoiceAlso(i)), ('\u{E74D}', "امسح الأمر", Hit::VoiceRemove(i))];
+        let foot = [('\u{E768}', tr("Try it"), Hit::VoiceRun(i)), ('\u{E710}', tr("Another phrase"), Hit::VoiceAlso(i)), ('\u{E74D}', tr("Delete command"), Hit::VoiceRemove(i))];
         for (n, (glyph, words, hit)) in foot.into_iter().enumerate() {
             let b = place(inner(34.0 + c.say.len() as f32 * PHRASE_H + 2.0, 32.0), n, 3);
             tile_button(p, ptr, b, glyph, words, false, true);
@@ -2144,44 +2142,50 @@ fn draw_models(p: &mut Painter, ptr: &Pointer, r: RectF, current: &str, hits: &m
     let st = TextStyle { size: 12.5, color: faint(0xD8), ..TextStyle::default() };
     let dim = TextStyle { size: 11.5, color: faint(0x88), ..TextStyle::default() };
     let mut y = r.y + 52.0;
-    p.text("اختار من اللي عندك، أو ضيف ملف ggml (‎.bin) من جهازك", RectF { x: r.x + INSET, y, w: r.w - 2.0 * INSET, h: 18.0 }, &dim);
+    p.text(tr("Choose one you have, or add a ggml file (.bin) from this PC"), RectF { x: r.x + INSET, y, w: r.w - 2.0 * INSET, h: 18.0 }, &dim);
     y += 28.0;
     for (i, (name, label)) in all.iter().enumerate() {
         let on = name == current;
         let mark = if on { "●" } else { "○" };
-        p.text(&format!("{mark}  {label}"), RectF { x: r.x + INSET, y: y + 6.0, w: r.w - 2.0 * INSET - 180.0, h: 18.0 }, &st);
-        let pick = widgets::button(p, ptr, r.x + r.w - INSET - 170.0, y, if on { "شغال" } else { "استخدم" });
+        p.text(&format!("{mark}  {label}"), RectF { x: r.x + INSET, y: y + 6.0, w: r.w - 2.0 * INSET - 260.0, h: 18.0 }, &st);
+        let gone = tr("Delete");
+        let x = r.x + r.w - INSET - widgets::button_width(p, gone);
+        hits.push((widgets::button(p, ptr, x, y, gone), Hit::VoiceForget(i)));
+        let word = if on { tr("In use") } else { tr("Use") };
+        let pick = widgets::button(p, ptr, x - 8.0 - widgets::button_width(p, word), y, word);
         hits.push((pick, Hit::VoiceUse(i)));
-        hits.push((widgets::button(p, ptr, pick.x + pick.w + 8.0, y, "امسح"), Hit::VoiceForget(i)));
         y += BUTTON_ROW_H;
     }
     let has = |n: &str| engine::has_model(n);
     let get = |n: &'static str| if has(n) { None } else { Some(Hit::VoiceGet(n)) };
     let mut x = r.x + INSET;
-    for (label, hit) in [("اختار ملف من الجهاز", Some(Hit::VoiceBrowse)), ("حمّل base", get("base")), ("حمّل small", get("small"))] {
+    let fetch = |name: &str| trf("Download {}", &[&name]);
+    for (label, hit) in [(tr("Choose a file").to_string(), Some(Hit::VoiceBrowse)), (fetch("base"), get("base")), (fetch("small"), get("small"))] {
         if let Some(hit) = hit {
-            let b = widgets::button(p, ptr, x, y + 8.0, label);
+            let b = widgets::button(p, ptr, x, y + 8.0, &label);
             hits.push((b, hit));
             x += b.w + BUTTON_GAP;
         }
     }
 }
 
-const EXAMPLES: [&str; 9] = [
-    "«وقّف الأذان»",
-    "English: «Stop the adhan» · «Next prayer» · «Volume up» (language: auto or English)",
-    "«أذكار الصباح» · «أذكار المساء»",
-    "«الصلاة الجاية امتى؟» · «الساعة كام؟»",
-    "«فكّرني بعد ربع ساعة»",
-    "«علّي الصوت» · «وطّي الصوت» · «اكتم الصوت»",
-    "«افتح المتصفح» · «افتح يوتيوب» · «افتح الحاسبة»",
-    "«افتح كورس data engineering»: يدوّر على الاسم في ملفاتك",
-    "«اقفل الشاشة» · «سطح المكتب» · «وقف الأغنية»",
-];
+fn in_quotes(words: &str) -> String {
+    if crate::i18n::from_the_right() { format!("«{words}»") } else { format!("“{words}”") }
+}
+
+/// What can be said: in Arabic when that is shown, else in English, the two
+/// languages the commands know. The last line says what any name does.
+fn examples() -> Vec<String> {
+    use crate::voice::intent::{EXAMPLES_AR, EXAMPLES_EN};
+    let (all, any) = if crate::i18n::from_the_right() { (EXAMPLES_AR, "«افتح كورس data engineering»") } else { (EXAMPLES_EN, "“Open data engineering”") };
+    let mut lines: Vec<String> = all.iter().map(|line| line.iter().map(|s| in_quotes(s)).collect::<Vec<_>>().join("  ·  ")).collect();
+    lines.push(format!("{any}: {}", tr("finds it by name in your files")));
+    lines
+}
 
 fn draw_examples(p: &mut Painter, r: RectF) {
     let st = TextStyle { size: 12.5, color: faint(0xD8), ..TextStyle::default() };
-    for (i, words) in EXAMPLES.iter().enumerate() {
+    for (i, words) in examples().iter().enumerate() {
         p.text(words, RectF { x: r.x + INSET, y: r.y + 50.0 + i as f32 * 24.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
     }
 }
@@ -2507,7 +2511,7 @@ mod tests {
     #[test]
     #[ignore = "pictures to look at"]
     fn picture_settings_voice() {
-        let mut v = view("الأوامر الصوتية", Pointer::default());
+        let mut v = view("Voice commands", Pointer::default());
         drawn("settings-voice", &v);
         // The commands' card with the actions open.
         ACTIONS_SHOWN.store(true, Ordering::Relaxed);
@@ -2522,6 +2526,20 @@ mod tests {
         ACTIONS_SHOWN.store(true, Ordering::Relaxed);
         v.scroll = 700.0;
         drawn("settings-voice-ar", &v);
+        // Long words, and words without spaces.
+        use crate::i18n::Lang;
+        for (lang, name) in [(Lang::De, "de"), (Lang::Ru, "ru"), (Lang::Ja, "ja"), (Lang::Fr, "fr"), (Lang::Hi, "hi"), (Lang::Vi, "vi")] {
+            crate::i18n::set(lang);
+            v.scroll = 0.0;
+            drawn(&format!("settings-voice-{name}"), &v);
+            for kind in 0..KINDS.len() {
+                ACTION_KIND.store(kind, Ordering::Relaxed);
+                v.scroll = 740.0;
+                drawn(&format!("settings-voice-{name}-{kind}"), &v);
+            }
+            ACTION_KIND.store(0, Ordering::Relaxed);
+        }
+        crate::i18n::set(Lang::Ar);
         drawn("settings-calendar-ar", &view("Calendar", Pointer::default()));
         drawn("settings-appearance-ar", &view("Appearance", Pointer::default()));
         ACTIONS_SHOWN.store(false, Ordering::Relaxed);

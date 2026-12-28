@@ -909,3 +909,114 @@ Write your name	اكتب اسمك
 Your city	مدينتك
 Your name	اسمك
 Your own pictures	صورك الخاصة
+Voice commands	الأوامر الصوتية
+Press the key and speak. All on this PC, offline	دوس المفتاح واتكلم. كله على جهازك من غير إنترنت
+Use voice commands	تفعيل الأوامر الصوتية
+The microphone is on only after you press the key	المايك بيشتغل بس لما تدوس المفتاح
+Voice key	مفتاح الكلام
+How listening ends	التسجيل يقف إزاي
+With a second press, when you let go of the key, or by itself	يدوي: دوسه تبدأ وتاني تنهي. ماسك: طول ما المفتاح مضغوط
+Second press	يدوي
+Hold the key	ماسك المفتاح
+Status and test	الحالة والتجربة
+Models	الموديلات
+Accurate hears better and takes much longer	الدقيق بيفهم أحسن وبياخد وقت أطول بكتير
+Fast	سريع
+Accurate	دقيق
+Speech language	لغة الكلام
+The built-in commands know Arabic and English	الأوامر الجاهزة بتفهم عربي وإنجليزي
+How exact you must be	دقة المطابقة
+Loose forgives more slips, but may do the wrong thing	المرن بيسامح أخطاء أكتر، وممكن ينفذ أمر غلط
+Strict	دقيق
+Loose	مرن
+Sound when listening	صوت تنبيه
+As it starts and as it ends	لما يبدأ السمع ولما يخلص
+Microphone sensitivity	حساسية المايك
+Raise it if you aren't heard	زوّدها لو مش بيسمعك
+Silence that ends a sentence	السكوت اللي ينهي الجملة
+Longest sentence	أطول جملة
+In seconds	بالثواني
+Your commands	أوامرك
+You can say	تقدر تقول
+The download didn't work. Check the internet and try again.	التحميل ما نجحش، اتأكد من الإنترنت وجرّب تاني
+Downloading… {}%	بيتحمّل... {}%
+Ready, with the model {}	جاهز · موديل {}
+Needs one download, from GitHub and Hugging Face	محتاج تحميل مرة واحدة (من GitHub و Hugging Face)
+I've finished	خلصت كلامي
+Try the microphone	جرّب المايك
+Download	حمّل
+The test only says what it heard. It does nothing.	التجربة بتقولك سمعت إيه، من غير ما تنفذ حاجة
+This PC	الجهاز
+App windows	النوافذ
+Media	الوسائط
+Choose what it does, then say the sentence for it	اختار الأمر يعمل إيه، وبعدين قول الجملة اللي تشغّله
+Stop recording	وقّف التسجيل
+File or app	ملف أو برنامج
+Control the PC	تحكم في الجهاز
+Edit the file	عدّل الملف
+No commands of your own yet	لسه مفيش أوامر خاصة بيك
+Save	حفظ
+Edit	عدّل
+Record	سجّل
+Delete	امسح
+Try it	جرّبه
+Another phrase	صيغة تانية
+Delete command	امسح الأمر
+Choose one you have, or add a ggml file (.bin) from this PC	اختار من اللي عندك، أو ضيف ملف ggml (‎.bin) من جهازك
+In use	شغال
+Use	استخدم
+Download {}	حمّل {}
+The app or file the command opens	البرنامج أو الملف اللي الأمر هيفتحه
+finds it by name in your files	يدوّر على الاسم في ملفاتك
+No microphone is working	مفيش مايك شغال
+The recording couldn't be saved	معرفتش أحفظ التسجيل
+Whisper didn't start	Whisper ماشتغلش
+Listening… Say the sentence	سامعك... قول الجملة
+Writing down what you said…	بكتب اللي قلته...
+Nothing was heard. Try again.	ماسمعتش حاجة، جرّب تاني
+One of your commands	أمر من أوامرك
+Stop the adhan	إيقاف الأذان
+Open the azkar	فتح الأذكار
+Next prayer	الصلاة الجاية
+The time	الساعة
+Open an app	فتح برنامج
+Not a known command	مش أمر معروف
+Heard “{}”: {}	سمعت: «{}» ← {}
+Saved: “{}”	اتحفظ: «{}» ✓
+The command couldn't be saved	معرفتش أحفظ الأمر
+Get Whisper in Settings first	حمّل Whisper من الإعدادات الأول
+Hold the key, and let go when you finish	فضل ماسك المفتاح وسيبه لما تخلص
+Speak, and it ends when you fall silent	اتكلم وهوقف لوحدي لما تسكت
+Speak, then press the key again	اتكلم، ودوس المفتاح تاني لما تخلص
+Listening…	سامعك...
+One moment…	ثانية...
+Opened {}	فتحت: {}
+Done	تمام
+The adhan is stopped	وقّفت الأذان
+The Azkar tab is switched off	تبويب الأذكار مقفول
+Switch on prayer times first	فعّل مواقيت الصلاة الأول
+It is {}	الساعة {}
+I'll remind you in {} min	هفكّرك بعد {} دقيقة
+The Calendar tab is switched off	تبويب التقويم مقفول
+Volume {}%	الصوت {}%
+The volume couldn't be changed	معرفتش أغيّر الصوت
+Sound is off	كتمت الصوت
+Sound is back	رجّعت الصوت
+In 30 seconds. Say “cancel shutdown” to stop it.	بعد 30 ثانية. قول «الغي الإطفاء» لو غيرت رأيك
+Opening…	بفتح
+I didn't understand that	مافهمتش الأمر
+{} at {}, {} left	{} {}، باقي {}
+Lock the screen	قفل الشاشة
+Sleep	وضع السكون
+Shut down	إطفاء الجهاز
+Cancel shutdown	إلغاء الإطفاء
+Previous window	البرنامج اللي قبله
+Maximise window	كبّر النافذة
+Minimise window	صغّر النافذة
+Play or pause	تشغيل / إيقاف الموسيقى
+Next song	الأغنية الجاية
+Previous song	الأغنية اللي فاتت
+Paste	لصق
+Undo	تراجع
+Press Enter	إنتر
+Listening quality	الجودة

@@ -10,6 +10,7 @@ const NO_WINDOW: u32 = 0x0800_0000;
 
 pub struct Action {
     pub id: &'static str,
+    /// A key: shown with `tr`.
     pub label: &'static str,
     /// What says it without being taught, in `intent::plain` spelling.
     pub say: &'static [&'static str],
@@ -22,28 +23,28 @@ const fn a(id: &'static str, label: &'static str, say: &'static [&'static str], 
 }
 
 pub const ACTIONS: &[Action] = &[
-    a("lock", "قفل الشاشة", &["اقفل الجهاز", "اقفل الشاشه", "قفل الشاشه", "lock screen", "lock the computer"], ""),
-    a("sleep", "وضع السكون", &["نيم الجهاز", "وضع السكون", "sleep mode"], "cmd:rundll32.exe powrprof.dll,SetSuspendState 0,1,0"),
+    a("lock", k!("Lock the screen"), &["اقفل الجهاز", "اقفل الشاشه", "قفل الشاشه", "lock screen", "lock the computer"], ""),
+    a("sleep", k!("Sleep"), &["نيم الجهاز", "وضع السكون", "sleep mode"], "cmd:rundll32.exe powrprof.dll,SetSuspendState 0,1,0"),
     // Half a minute to change one's mind.
-    a("shutdown", "إطفاء الجهاز", &["اطفي الجهاز", "اطفي الكمبيوتر", "اقفل الكمبيوتر", "shut down the computer", "turn off the computer"], "cmd:shutdown /s /t 30"),
-    a("restart", "إعادة التشغيل", &["ريستارت", "اعد تشغيل الجهاز", "restart the computer"], "cmd:shutdown /r /t 30"),
-    a("cancel", "إلغاء الإطفاء", &["الغي الاطفاء", "الغي الريستارت", "cancel shutdown", "cancel restart"], "cmd:shutdown /a"),
-    a("desktop", "سطح المكتب", &["سطح المكتب", "صغر كل حاجه", "show desktop", "minimize all"], "keys:win+d"),
-    a("close", "اقفل النافذة", &["اقفل النافذه", "اقفل الشباك", "اقفل البرنامج", "close window"], "keys:alt+f4"),
-    a("switch", "البرنامج اللي قبله", &["البرنامج اللي قبله", "بدل النافذه", "switch window"], "keys:alt+tab"),
-    a("maximize", "كبّر النافذة", &["كبر النافذه", "maximize window"], "keys:win+up"),
-    a("minimize", "صغّر النافذة", &["صغر النافذه", "minimize window"], "keys:win+down"),
-    a("play", "تشغيل / إيقاف الموسيقى", &["شغل الاغنيه", "وقف الاغنيه", "شغل الموسيقي", "وقف الموسيقي", "play music", "pause music", "stop music"], "keys:playpause"),
-    a("next", "الأغنية الجاية", &["الاغنيه الجايه", "اللي بعده", "next song"], "keys:nexttrack"),
-    a("prev", "الأغنية اللي فاتت", &["الاغنيه اللي فاتت", "اللي قبلها", "previous song"], "keys:prevtrack"),
-    a("shot", "لقطة شاشة", &["سكرين شوت", "صور الشاشه", "لقطه شاشه", "screenshot", "screen shot"], "keys:win+shift+s"),
-    a("taskman", "مدير المهام", &["مدير المهام", "task manager"], "keys:ctrl+shift+esc"),
-    a("files", "الملفات", &["افتح الملفات", "open files"], "keys:win+e"),
-    a("copy", "نسخ", &["انسخ", "copy that"], "keys:ctrl+c"),
-    a("paste", "لصق", &["الزق", "paste it"], "keys:ctrl+v"),
-    a("undo", "تراجع", &["تراجع", "undo that"], "keys:ctrl+z"),
-    a("save", "حفظ", &["احفظ الملف", "save file"], "keys:ctrl+s"),
-    a("enter", "إنتر", &["دوس انتر", "press enter"], "keys:enter"),
+    a("shutdown", k!("Shut down"), &["اطفي الجهاز", "اطفي الكمبيوتر", "اقفل الكمبيوتر", "shut down the computer", "turn off the computer"], "cmd:shutdown /s /t 30"),
+    a("restart", k!("Restart"), &["ريستارت", "اعد تشغيل الجهاز", "restart the computer"], "cmd:shutdown /r /t 30"),
+    a("cancel", k!("Cancel shutdown"), &["الغي الاطفاء", "الغي الريستارت", "cancel shutdown", "cancel restart"], "cmd:shutdown /a"),
+    a("desktop", k!("Show desktop"), &["سطح المكتب", "صغر كل حاجه", "show desktop", "minimize all"], "keys:win+d"),
+    a("close", k!("Close window"), &["اقفل النافذه", "اقفل الشباك", "اقفل البرنامج", "close window"], "keys:alt+f4"),
+    a("switch", k!("Previous window"), &["البرنامج اللي قبله", "بدل النافذه", "switch window"], "keys:alt+tab"),
+    a("maximize", k!("Maximise window"), &["كبر النافذه", "maximize window"], "keys:win+up"),
+    a("minimize", k!("Minimise window"), &["صغر النافذه", "minimize window"], "keys:win+down"),
+    a("play", k!("Play or pause"), &["شغل الاغنيه", "وقف الاغنيه", "شغل الموسيقي", "وقف الموسيقي", "play music", "pause music", "stop music"], "keys:playpause"),
+    a("next", k!("Next song"), &["الاغنيه الجايه", "اللي بعده", "next song"], "keys:nexttrack"),
+    a("prev", k!("Previous song"), &["الاغنيه اللي فاتت", "اللي قبلها", "previous song"], "keys:prevtrack"),
+    a("shot", k!("Screenshot"), &["سكرين شوت", "صور الشاشه", "لقطه شاشه", "screenshot", "screen shot"], "keys:win+shift+s"),
+    a("taskman", k!("Task Manager"), &["مدير المهام", "task manager"], "keys:ctrl+shift+esc"),
+    a("files", k!("Files"), &["افتح الملفات", "open files"], "keys:win+e"),
+    a("copy", k!("Copy"), &["انسخ", "copy that"], "keys:ctrl+c"),
+    a("paste", k!("Paste"), &["الزق", "paste it"], "keys:ctrl+v"),
+    a("undo", k!("Undo"), &["تراجع", "undo that"], "keys:ctrl+z"),
+    a("save", k!("Save"), &["احفظ الملف", "save file"], "keys:ctrl+s"),
+    a("enter", k!("Press Enter"), &["دوس انتر", "press enter"], "keys:enter"),
 ];
 
 pub fn action(id: &str) -> Option<&'static Action> {

@@ -916,3 +916,114 @@ Write your name	Adınızı yazın
 Your city	Şehriniz
 Your name	Adınız
 Your own pictures	Kendi resimleriniz
+Voice commands	Sesli komutlar
+Press the key and speak. All on this PC, offline	Tuşa basıp konuşun. Her şey bu bilgisayarda, çevrimdışı
+Use voice commands	Sesli komutları kullan
+The microphone is on only after you press the key	Mikrofon yalnızca tuşa basınca açılır
+Voice key	Ses tuşu
+How listening ends	Dinleme nasıl biter
+With a second press, when you let go of the key, or by itself	İkinci basışta, tuşu bırakınca ya da kendiliğinden
+Second press	İkinci basış
+Hold the key	Tuşu basılı tut
+Status and test	Durum ve deneme
+Models	Modeller
+Accurate hears better and takes much longer	Doğru daha iyi anlar ama çok daha uzun sürer
+Fast	Hızlı
+Accurate	Doğru
+Speech language	Konuşma dili
+The built-in commands know Arabic and English	Hazır komutlar Arapça ve İngilizce anlar
+How exact you must be	Ne kadar tam söylemelisiniz
+Loose forgives more slips, but may do the wrong thing	Esnek daha çok hatayı hoş görür ama yanlış iş yapabilir
+Strict	Sıkı
+Loose	Esnek
+Sound when listening	Dinlerken ses
+As it starts and as it ends	Başlarken ve biterken
+Microphone sensitivity	Mikrofon hassasiyeti
+Raise it if you aren't heard	Sesiniz duyulmuyorsa artırın
+Silence that ends a sentence	Cümleyi bitiren sessizlik
+Longest sentence	En uzun cümle
+In seconds	Saniye olarak
+Your commands	Komutlarınız
+You can say	Şunları diyebilirsiniz
+The download didn't work. Check the internet and try again.	İndirilemedi. İnterneti kontrol edip yeniden deneyin.
+Downloading… {}%	İndiriliyor… %{}
+Ready, with the model {}	Hazır, model: {}
+Needs one download, from GitHub and Hugging Face	GitHub ve Hugging Face'ten bir kez indirmek gerekir
+I've finished	Bitirdim
+Try the microphone	Mikrofonu dene
+Download	İndir
+The test only says what it heard. It does nothing.	Deneme yalnızca ne duyduğunu söyler, bir şey yapmaz.
+This PC	Bu bilgisayar
+App windows	Pencereler
+Media	Medya
+Choose what it does, then say the sentence for it	Ne yapacağını seçin, sonra cümlesini söyleyin
+Stop recording	Kaydı durdur
+File or app	Dosya veya uygulama
+Control the PC	Bilgisayarı yönet
+Edit the file	Dosyayı düzenle
+No commands of your own yet	Henüz kendi komutunuz yok
+Save	Kaydet
+Edit	Düzenle
+Record	Kaydet
+Delete	Sil
+Try it	Dene
+Another phrase	Başka cümle
+Delete command	Komutu sil
+Choose one you have, or add a ggml file (.bin) from this PC	Var olanı seçin ya da bu bilgisayardan bir ggml dosyası (.bin) ekleyin
+In use	Kullanımda
+Use	Kullan
+Download {}	{} indir
+The app or file the command opens	Komutun açacağı uygulama veya dosya
+finds it by name in your files	dosyalarınızda adıyla bulur
+No microphone is working	Çalışan mikrofon yok
+The recording couldn't be saved	Kayıt saklanamadı
+Whisper didn't start	Whisper başlamadı
+Listening… Say the sentence	Dinliyorum… Cümleyi söyleyin
+Writing down what you said…	Söylediğinizi yazıyorum…
+Nothing was heard. Try again.	Hiçbir şey duyulmadı. Yeniden deneyin.
+One of your commands	Komutlarınızdan biri
+Stop the adhan	Ezanı durdur
+Open the azkar	Zikirleri aç
+Next prayer	Sıradaki namaz
+The time	Saat
+Open an app	Uygulama aç
+Not a known command	Bilinen bir komut değil
+Heard “{}”: {}	Duyulan “{}”: {}
+Saved: “{}”	Kaydedildi: “{}”
+The command couldn't be saved	Komut kaydedilemedi
+Get Whisper in Settings first	Önce Ayarlar'dan Whisper'ı indirin
+Hold the key, and let go when you finish	Tuşu basılı tutun, bitince bırakın
+Speak, and it ends when you fall silent	Konuşun, susunca biter
+Speak, then press the key again	Konuşun, sonra tuşa yeniden basın
+Listening…	Dinliyorum…
+One moment…	Bir saniye…
+Opened {}	{} açıldı
+Done	Tamam
+The adhan is stopped	Ezan durduruldu
+The Azkar tab is switched off	Zikir sekmesi kapalı
+Switch on prayer times first	Önce namaz vakitlerini açın
+It is {}	Saat {}
+I'll remind you in {} min	{} dk sonra hatırlatırım
+The Calendar tab is switched off	Takvim sekmesi kapalı
+Volume {}%	Ses %{}
+The volume couldn't be changed	Ses düzeyi değiştirilemedi
+Sound is off	Ses kapalı
+Sound is back	Ses yeniden açık
+In 30 seconds. Say “cancel shutdown” to stop it.	30 saniye sonra. Durdurmak için “cancel shutdown” deyin.
+Opening…	Açılıyor…
+I didn't understand that	Bunu anlamadım
+{} at {}, {} left	{} {}, {} kaldı
+Lock the screen	Ekranı kilitle
+Sleep	Uyku
+Shut down	Kapat
+Cancel shutdown	Kapatmayı iptal et
+Previous window	Önceki pencere
+Maximise window	Ekranı kapla
+Minimise window	Simge yap
+Play or pause	Oynat, duraklat
+Next song	Sonraki şarkı
+Previous song	Önceki şarkı
+Paste	Yapıştır
+Undo	Geri al
+Press Enter	Enter'a bas
+Listening quality	Dinleme kalitesi

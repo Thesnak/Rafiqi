@@ -916,3 +916,114 @@ Write your name	이름을 입력하세요
 Your city	내 도시
 Your name	내 이름
 Your own pictures	내 그림
+Voice commands	음성 명령
+Press the key and speak. All on this PC, offline	키를 누르고 말하세요. 모두 이 PC에서 오프라인으로 처리됩니다
+Use voice commands	음성 명령 사용
+The microphone is on only after you press the key	마이크는 키를 누른 뒤에만 켜집니다
+Voice key	음성 키
+How listening ends	듣기를 끝내는 방법
+With a second press, when you let go of the key, or by itself	다시 누르거나, 키를 놓거나, 자동으로 끝납니다
+Second press	다시 누르기
+Hold the key	키 누르고 있기
+Status and test	상태 및 테스트
+Models	모델
+Accurate hears better and takes much longer	‘정확’은 더 잘 알아듣지만 훨씬 오래 걸립니다
+Fast	빠름
+Accurate	정확
+Speech language	말하는 언어
+The built-in commands know Arabic and English	기본 명령은 아랍어와 영어를 알아듣습니다
+How exact you must be	얼마나 정확히 말해야 하는지
+Loose forgives more slips, but may do the wrong thing	‘느슨함’은 실수를 더 봐주지만 엉뚱한 일을 할 수 있습니다
+Strict	엄격
+Loose	느슨함
+Sound when listening	듣기 알림음
+As it starts and as it ends	시작할 때와 끝날 때
+Microphone sensitivity	마이크 감도
+Raise it if you aren't heard	목소리를 못 들으면 높이세요
+Silence that ends a sentence	문장을 끝내는 침묵
+Longest sentence	가장 긴 문장
+In seconds	초 단위
+Your commands	내 명령
+You can say	이렇게 말할 수 있어요
+The download didn't work. Check the internet and try again.	다운로드하지 못했습니다. 인터넷을 확인하고 다시 시도하세요.
+Downloading… {}%	다운로드 중… {}%
+Ready, with the model {}	준비됨, 모델 {}
+Needs one download, from GitHub and Hugging Face	GitHub와 Hugging Face에서 한 번 다운로드해야 합니다
+I've finished	말을 마쳤어요
+Try the microphone	마이크 테스트
+Download	다운로드
+The test only says what it heard. It does nothing.	테스트는 들은 내용만 알려 주고 아무것도 하지 않습니다.
+This PC	이 PC
+App windows	창
+Media	미디어
+Choose what it does, then say the sentence for it	할 일을 고른 다음 그에 맞는 문장을 말하세요
+Stop recording	녹음 중지
+File or app	파일 또는 앱
+Control the PC	PC 제어
+Edit the file	파일 편집
+No commands of your own yet	아직 내 명령이 없습니다
+Save	저장
+Edit	편집
+Record	녹음
+Delete	삭제
+Try it	해 보기
+Another phrase	다른 표현
+Delete command	명령 삭제
+Choose one you have, or add a ggml file (.bin) from this PC	있는 모델을 고르거나 이 PC의 ggml 파일(.bin)을 추가하세요
+In use	사용 중
+Use	사용
+Download {}	{} 다운로드
+The app or file the command opens	명령이 열 앱 또는 파일
+finds it by name in your files	내 파일에서 이름으로 찾습니다
+No microphone is working	작동하는 마이크가 없습니다
+The recording couldn't be saved	녹음을 저장하지 못했습니다
+Whisper didn't start	Whisper가 시작되지 않았습니다
+Listening… Say the sentence	듣고 있어요… 문장을 말하세요
+Writing down what you said…	말씀하신 내용을 적고 있어요…
+Nothing was heard. Try again.	아무 소리도 들리지 않았습니다. 다시 시도하세요.
+One of your commands	내 명령 중 하나
+Stop the adhan	아잔 멈추기
+Open the azkar	아즈카르 열기
+Next prayer	다음 기도
+The time	시간
+Open an app	앱 열기
+Not a known command	알 수 없는 명령
+Heard “{}”: {}	“{}” 들음: {}
+Saved: “{}”	저장됨: “{}”
+The command couldn't be saved	명령을 저장하지 못했습니다
+Get Whisper in Settings first	먼저 설정에서 Whisper를 받으세요
+Hold the key, and let go when you finish	키를 누르고 있다가 다 말하면 놓으세요
+Speak, and it ends when you fall silent	말하세요. 조용해지면 끝납니다
+Speak, then press the key again	말한 다음 키를 다시 누르세요
+Listening…	듣고 있어요…
+One moment…	잠시만요…
+Opened {}	{} 열었어요
+Done	완료
+The adhan is stopped	아잔을 멈췄어요
+The Azkar tab is switched off	아즈카르 탭이 꺼져 있습니다
+Switch on prayer times first	먼저 기도 시간을 켜세요
+It is {}	지금은 {}입니다
+I'll remind you in {} min	{}분 후에 알려 드릴게요
+The Calendar tab is switched off	캘린더 탭이 꺼져 있습니다
+Volume {}%	음량 {}%
+The volume couldn't be changed	음량을 바꾸지 못했습니다
+Sound is off	소리를 껐어요
+Sound is back	소리를 다시 켰어요
+In 30 seconds. Say “cancel shutdown” to stop it.	30초 후입니다. 취소하려면 “cancel shutdown”이라고 말하세요.
+Opening…	여는 중…
+I didn't understand that	이해하지 못했어요
+{} at {}, {} left	{} {}, {} 남음
+Lock the screen	화면 잠금
+Sleep	절전
+Shut down	시스템 종료
+Cancel shutdown	종료 취소
+Previous window	이전 창
+Maximise window	최대화
+Minimise window	최소화
+Play or pause	재생 또는 정지
+Next song	다음 곡
+Previous song	이전 곡
+Paste	붙여넣기
+Undo	실행 취소
+Press Enter	Enter 누르기
+Listening quality	듣기 품질

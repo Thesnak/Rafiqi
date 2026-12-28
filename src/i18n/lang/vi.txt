@@ -916,3 +916,114 @@ Write your name	Nhập tên của bạn
 Your city	Thành phố của bạn
 Your name	Tên của bạn
 Your own pictures	Ảnh của riêng bạn
+Voice commands	Lệnh giọng nói
+Press the key and speak. All on this PC, offline	Nhấn phím rồi nói. Tất cả trên PC này, không cần mạng
+Use voice commands	Dùng lệnh giọng nói
+The microphone is on only after you press the key	Micro chỉ bật sau khi bạn nhấn phím
+Voice key	Phím giọng nói
+How listening ends	Cách kết thúc nghe
+With a second press, when you let go of the key, or by itself	Khi nhấn lần nữa, khi thả phím hoặc tự động
+Second press	Nhấn lần nữa
+Hold the key	Giữ phím
+Status and test	Trạng thái và thử
+Models	Mô hình
+Accurate hears better and takes much longer	Chính xác nghe tốt hơn nhưng lâu hơn nhiều
+Fast	Nhanh
+Accurate	Chính xác
+Speech language	Ngôn ngữ nói
+The built-in commands know Arabic and English	Các lệnh có sẵn hiểu tiếng Ả Rập và tiếng Anh
+How exact you must be	Cần nói chính xác đến đâu
+Loose forgives more slips, but may do the wrong thing	Thoải mái bỏ qua nhiều lỗi hơn, nhưng có thể làm sai việc
+Strict	Chặt chẽ
+Loose	Thoải mái
+Sound when listening	Âm báo khi nghe
+As it starts and as it ends	Khi bắt đầu và khi kết thúc
+Microphone sensitivity	Độ nhạy của micro
+Raise it if you aren't heard	Tăng lên nếu không nghe thấy bạn
+Silence that ends a sentence	Khoảng lặng kết thúc câu
+Longest sentence	Câu dài nhất
+In seconds	Tính bằng giây
+Your commands	Lệnh của bạn
+You can say	Bạn có thể nói
+The download didn't work. Check the internet and try again.	Tải xuống không thành công. Hãy kiểm tra mạng và thử lại.
+Downloading… {}%	Đang tải… {}%
+Ready, with the model {}	Sẵn sàng, với mô hình {}
+Needs one download, from GitHub and Hugging Face	Cần tải một lần, từ GitHub và Hugging Face
+I've finished	Tôi nói xong
+Try the microphone	Thử micro
+Download	Tải xuống
+The test only says what it heard. It does nothing.	Phần thử chỉ cho biết đã nghe gì, không làm gì cả.
+This PC	PC này
+App windows	Cửa sổ
+Media	Phương tiện
+Choose what it does, then say the sentence for it	Chọn việc cần làm, rồi nói câu dùng cho nó
+Stop recording	Dừng ghi âm
+File or app	Tệp hoặc ứng dụng
+Control the PC	Điều khiển PC
+Edit the file	Sửa tệp
+No commands of your own yet	Chưa có lệnh của riêng bạn
+Save	Lưu
+Edit	Sửa
+Record	Ghi âm
+Delete	Xóa
+Try it	Thử
+Another phrase	Câu khác
+Delete command	Xóa lệnh
+Choose one you have, or add a ggml file (.bin) from this PC	Chọn mô hình có sẵn hoặc thêm tệp ggml (.bin) từ PC này
+In use	Đang dùng
+Use	Dùng
+Download {}	Tải {}
+The app or file the command opens	Ứng dụng hoặc tệp mà lệnh sẽ mở
+finds it by name in your files	tìm theo tên trong các tệp của bạn
+No microphone is working	Không có micro nào hoạt động
+The recording couldn't be saved	Không lưu được bản ghi âm
+Whisper didn't start	Whisper không khởi động được
+Listening… Say the sentence	Đang nghe… Hãy nói câu đó
+Writing down what you said…	Đang ghi lại lời bạn nói…
+Nothing was heard. Try again.	Không nghe thấy gì. Hãy thử lại.
+One of your commands	Một lệnh của bạn
+Stop the adhan	Dừng adhan
+Open the azkar	Mở azkar
+Next prayer	Lễ cầu nguyện kế tiếp
+The time	Giờ
+Open an app	Mở ứng dụng
+Not a known command	Không phải lệnh đã biết
+Heard “{}”: {}	Đã nghe “{}”: {}
+Saved: “{}”	Đã lưu: “{}”
+The command couldn't be saved	Không lưu được lệnh
+Get Whisper in Settings first	Hãy tải Whisper trong Cài đặt trước
+Hold the key, and let go when you finish	Giữ phím và thả ra khi nói xong
+Speak, and it ends when you fall silent	Hãy nói, sẽ dừng khi bạn im lặng
+Speak, then press the key again	Hãy nói, rồi nhấn phím lần nữa
+Listening…	Đang nghe…
+One moment…	Chờ chút…
+Opened {}	Đã mở {}
+Done	Xong
+The adhan is stopped	Đã dừng adhan
+The Azkar tab is switched off	Thẻ Azkar đang tắt
+Switch on prayer times first	Hãy bật giờ cầu nguyện trước
+It is {}	Bây giờ là {}
+I'll remind you in {} min	Tôi sẽ nhắc bạn sau {} phút
+The Calendar tab is switched off	Thẻ Lịch đang tắt
+Volume {}%	Âm lượng {}%
+The volume couldn't be changed	Không đổi được âm lượng
+Sound is off	Đã tắt tiếng
+Sound is back	Đã bật lại tiếng
+In 30 seconds. Say “cancel shutdown” to stop it.	Sau 30 giây. Nói “cancel shutdown” để hủy.
+Opening…	Đang mở…
+I didn't understand that	Tôi không hiểu
+{} at {}, {} left	{} lúc {}, còn {}
+Lock the screen	Khóa màn hình
+Sleep	Ngủ
+Shut down	Tắt máy
+Cancel shutdown	Hủy tắt máy
+Previous window	Cửa sổ trước
+Maximise window	Phóng to
+Minimise window	Thu nhỏ
+Play or pause	Phát hoặc dừng
+Next song	Bài tiếp theo
+Previous song	Bài trước
+Paste	Dán
+Undo	Hoàn tác
+Press Enter	Nhấn Enter
+Listening quality	Chất lượng nghe

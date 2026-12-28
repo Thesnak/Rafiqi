@@ -20,6 +20,7 @@ use windows::Win32::UI::WindowsAndMessaging::MB_OK;
 
 use crate::config::{VoiceCfg, data_dir};
 use crate::events::{AppEvent, EventSender};
+use crate::i18n::{tr, trf};
 use crate::{kept, log};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -69,15 +70,15 @@ fn hear(cfg: &VoiceCfg, thinking: impl FnOnce()) -> Result<String, &'static str>
     if cfg.mode != "auto" {
         limits.quiet = usize::MAX;
     }
-    let mut samples = record::record(&STOP, limits).ok_or("مفيش مايك شغال")?;
+    let mut samples = record::record(&STOP, limits).ok_or_else(|| tr("No microphone is working"))?;
     record::louder(&mut samples);
     beep(cfg);
     thinking();
     let wav = engine::dir().join("heard.wav");
-    record::write_wav(&wav, &samples).map_err(|_| "معرفتش أحفظ التسجيل")?;
+    record::write_wav(&wav, &samples).map_err(|_| tr("The recording couldn't be saved"))?;
     let text = engine::transcribe(&cfg.model, &cfg.language, cfg.quality == "accurate", &wav);
     let _ = std::fs::remove_file(&wav);
-    text.ok_or("Whisper ماشتغلش")
+    text.ok_or_else(|| tr("Whisper didn't start"))
 }
 
 /// Watches the voice key while it is held down, and only then.
@@ -140,12 +141,12 @@ fn listen_here(cfg: &VoiceCfg, with: impl FnOnce(String) + Send + 'static) {
         return;
     }
     STOP.store(false, Ordering::Relaxed);
-    say("سامعك... قول الجملة");
+    say(tr("Listening… Say the sentence"));
     let cfg = cfg.clone();
     crate::net::spawn("listen-here", move || {
-        match hear(&cfg, || say("بكتب اللي قلته...")) {
+        match hear(&cfg, || say(tr("Writing down what you said…"))) {
             Ok(text) if !intent::plain(&text).is_empty() => with(text),
-            Ok(_) => say("ماسمعتش حاجة، جرّب تاني"),
+            Ok(_) => say(tr("Nothing was heard. Try again.")),
             Err(why) => say(why),
         }
         BUSY.store(false, Ordering::Relaxed);
@@ -155,16 +156,16 @@ fn listen_here(cfg: &VoiceCfg, with: impl FnOnce(String) + Send + 'static) {
 /// What an intent will do, in words.
 fn meaning(i: &Intent) -> &'static str {
     match i {
-        Intent::Custom(_) => "أمر من أوامرك",
-        Intent::StopAdhan => "إيقاف الأذان",
-        Intent::Azkar(_) => "فتح الأذكار",
-        Intent::NextPrayer => "الصلاة الجاية",
-        Intent::Time => "الساعة",
-        Intent::Remind { .. } => "تذكير",
-        Intent::Volume(_) | Intent::Mute(_) => "الصوت",
-        Intent::Open(_) => "فتح برنامج",
-        Intent::Do(id) => act::action(id).map_or("", |a| a.label),
-        Intent::Unknown => "مش أمر معروف",
+        Intent::Custom(_) => tr("One of your commands"),
+        Intent::StopAdhan => tr("Stop the adhan"),
+        Intent::Azkar(_) => tr("Open the azkar"),
+        Intent::NextPrayer => tr("Next prayer"),
+        Intent::Time => tr("The time"),
+        Intent::Remind { .. } => tr("Reminder"),
+        Intent::Volume(_) | Intent::Mute(_) => tr("Volume"),
+        Intent::Open(_) => tr("Open an app"),
+        Intent::Do(id) => act::action(id).map_or("", |a| tr(a.label)),
+        Intent::Unknown => tr("Not a known command"),
     }
 }
 
@@ -173,7 +174,7 @@ pub fn try_it(cfg: &VoiceCfg) {
     let least = least(&cfg.strictness);
     listen_here(cfg, move |text| {
         let meant = meaning(&parse(&text, &commands(), least));
-        say(format!("سمعت: «{}» ← {meant}", text.trim_end_matches('.')));
+        say(trf("Heard “{}”: {}", &[&text.trim_end_matches('.'), &meant]));
     });
 }
 
@@ -239,10 +240,10 @@ pub fn learn(cfg: &VoiceCfg, teach: Teach) {
         let mut all = commands();
         taught(&mut all, teach, phrase.clone());
         match keep(&all) {
-            Ok(()) => say(format!("اتحفظ: «{phrase}» ✓")),
+            Ok(()) => say(trf("Saved: “{}”", &[&phrase])),
             Err(e) => {
                 log::debug(&format!("keeping the command failed: {e}"));
-                say("معرفتش أحفظ الأمر");
+                say(tr("The command couldn't be saved"));
             }
         }
     });

@@ -916,3 +916,114 @@ Write your name	名前を入力
 Your city	あなたの都市
 Your name	あなたの名前
 Your own pictures	自分の画像
+Voice commands	音声コマンド
+Press the key and speak. All on this PC, offline	キーを押して話すだけ。すべてこの PC 内で、オフラインで動作
+Use voice commands	音声コマンドを使う
+The microphone is on only after you press the key	マイクはキーを押したときだけオンになります
+Voice key	音声キー
+How listening ends	聞き取りの終わり方
+With a second press, when you let go of the key, or by itself	もう一度押す、キーを離す、または自動で終わります
+Second press	もう一度押す
+Hold the key	押し続ける
+Status and test	状態とテスト
+Models	モデル
+Accurate hears better and takes much longer	「正確」はよく聞き取れますが、かなり時間がかかります
+Fast	高速
+Accurate	正確
+Speech language	話す言語
+The built-in commands know Arabic and English	内蔵コマンドはアラビア語と英語に対応
+How exact you must be	どこまで正確に言うか
+Loose forgives more slips, but may do the wrong thing	「ゆるい」は言い間違いに寛容ですが、違う操作をすることがあります
+Strict	厳密
+Loose	ゆるい
+Sound when listening	聞き取りの合図音
+As it starts and as it ends	開始時と終了時
+Microphone sensitivity	マイクの感度
+Raise it if you aren't heard	聞き取れないときは上げてください
+Silence that ends a sentence	文の終わりとみなす無音
+Longest sentence	文の最大の長さ
+In seconds	秒単位
+Your commands	自分のコマンド
+You can say	言えること
+The download didn't work. Check the internet and try again.	ダウンロードできませんでした。ネット接続を確認してもう一度お試しください。
+Downloading… {}%	ダウンロード中… {}%
+Ready, with the model {}	準備完了、モデル: {}
+Needs one download, from GitHub and Hugging Face	GitHub と Hugging Face から一度だけダウンロードが必要です
+I've finished	話し終えた
+Try the microphone	マイクを試す
+Download	ダウンロード
+The test only says what it heard. It does nothing.	テストは聞き取った内容を表示するだけで、何も実行しません。
+This PC	この PC
+App windows	ウィンドウ
+Media	メディア
+Choose what it does, then say the sentence for it	動作を選んでから、そのための言葉を話してください
+Stop recording	録音を止める
+File or app	ファイルかアプリ
+Control the PC	PC を操作
+Edit the file	ファイルを編集
+No commands of your own yet	自分のコマンドはまだありません
+Save	保存
+Edit	編集
+Record	録音
+Delete	削除
+Try it	試す
+Another phrase	別の言い方
+Delete command	コマンドを削除
+Choose one you have, or add a ggml file (.bin) from this PC	手元のモデルを選ぶか、この PC の ggml ファイル (.bin) を追加します
+In use	使用中
+Use	使う
+Download {}	{} をダウンロード
+The app or file the command opens	コマンドで開くアプリまたはファイル
+finds it by name in your files	ファイルの中から名前で探します
+No microphone is working	使えるマイクがありません
+The recording couldn't be saved	録音を保存できませんでした
+Whisper didn't start	Whisper が起動しませんでした
+Listening… Say the sentence	聞いています… 文を話してください
+Writing down what you said…	話した内容を書き起こしています…
+Nothing was heard. Try again.	何も聞こえませんでした。もう一度お試しください。
+One of your commands	自分のコマンド
+Stop the adhan	アザーンを止める
+Open the azkar	アズカールを開く
+Next prayer	次の礼拝
+The time	時刻
+Open an app	アプリを開く
+Not a known command	知らないコマンドです
+Heard “{}”: {}	「{}」と聞こえました: {}
+Saved: “{}”	保存しました:「{}」
+The command couldn't be saved	コマンドを保存できませんでした
+Get Whisper in Settings first	まず設定で Whisper をダウンロードしてください
+Hold the key, and let go when you finish	キーを押し続け、終わったら離してください
+Speak, and it ends when you fall silent	話してください。黙ると終わります
+Speak, then press the key again	話してから、もう一度キーを押してください
+Listening…	聞いています…
+One moment…	少々お待ちください…
+Opened {}	{} を開きました
+Done	完了
+The adhan is stopped	アザーンを止めました
+The Azkar tab is switched off	アズカールのタブはオフです
+Switch on prayer times first	まず礼拝時刻をオンにしてください
+It is {}	{} です
+I'll remind you in {} min	{} 分後にお知らせします
+The Calendar tab is switched off	カレンダーのタブはオフです
+Volume {}%	音量 {}%
+The volume couldn't be changed	音量を変更できませんでした
+Sound is off	音を消しました
+Sound is back	音を戻しました
+In 30 seconds. Say “cancel shutdown” to stop it.	30 秒後です。取り消すには「cancel shutdown」と言ってください。
+Opening…	開いています…
+I didn't understand that	わかりませんでした
+{} at {}, {} left	{} {}、あと {}
+Lock the screen	画面をロック
+Sleep	スリープ
+Shut down	シャットダウン
+Cancel shutdown	終了を取り消す
+Previous window	前のウィンドウ
+Maximise window	最大化
+Minimise window	最小化
+Play or pause	再生・一時停止
+Next song	次の曲
+Previous song	前の曲
+Paste	貼り付け
+Undo	元に戻す
+Press Enter	Enter を押す
+Listening quality	聞き取りの精度

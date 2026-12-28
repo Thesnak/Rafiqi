@@ -242,7 +242,7 @@ pub fn named(latin: &'static str, arabic: &'static str) -> &'static str {
 /// Named by their titles.
 pub const GROUPS: [(&str, &[&str]); 4] = [
     ("", &["General", "Appearance"]),
-    (k!("Companion"), &["Rafiqi", "Prayer times", "Verses and azkar", "Reminders and focus", "الأوامر الصوتية"]),
+    (k!("Companion"), &["Rafiqi", "Prayer times", "Verses and azkar", "Reminders and focus", "Voice commands"]),
     (k!("Island and dock"), &["Behaviour", "Popups", "Tabs", "Taskbar"]),
     (k!("Apps and data"), &["AI", "Music", "Calendar", "Clipboard", "Notifications", "Data & about"]),
 ];
@@ -842,20 +842,20 @@ fn every_page() -> Vec<Page> {
             ],
         },
         Page {
-            title: "الأوامر الصوتية",
+            title: k!("Voice commands"),
             glyph: '\u{E720}',
-            subtitle: "دوس المفتاح واتكلم. كله على جهازك من غير إنترنت",
+            subtitle: k!("Press the key and speak. All on this PC, offline"),
             colour: Rgba(0x1F, 0xA8, 0x8A, 0xFF),
             rows: vec![
-                row("تفعيل الأوامر الصوتية", "المايك بيشتغل بس لما تدوس المفتاح", toggle("voice", "enabled", |c| c.voice.enabled)),
-                row("مفتاح الكلام", "", Control::Choice { table: "voice", key: "key", options: VOICE_KEYS, get: |c| chosen_key(VOICE_KEYS, c.voice.key) }),
+                row(k!("Use voice commands"), k!("The microphone is on only after you press the key"), toggle("voice", "enabled", |c| c.voice.enabled)),
+                row(k!("Voice key"), "", Control::Choice { table: "voice", key: "key", options: VOICE_KEYS, get: |c| chosen_key(VOICE_KEYS, c.voice.key) }),
                 row(
-                    "التسجيل يقف إزاي",
-                    "يدوي: دوسه تبدأ وتاني تنهي. ماسك: طول ما المفتاح مضغوط",
+                    k!("How listening ends"),
+                    k!("With a second press, when you let go of the key, or by itself"),
                     Control::Choice {
                         table: "voice",
                         key: "mode",
-                        options: &[("manual", "يدوي"), ("hold", "ماسك المفتاح"), ("auto", "تلقائي")],
+                        options: &[("manual", k!("Second press")), ("hold", k!("Hold the key")), ("auto", k!("Automatic"))],
                         get: |c| match c.voice.mode.as_str() {
                             "hold" => "hold",
                             "auto" => "auto",
@@ -863,20 +863,20 @@ fn every_page() -> Vec<Page> {
                         },
                     },
                 ),
-                row("الحالة والتجربة", "", Control::VoiceSetup),
-                row("الموديلات", "", Control::VoiceModels).apart(),
+                row(k!("Status and test"), "", Control::VoiceSetup),
+                row(k!("Models"), "", Control::VoiceModels).apart(),
                 row(
-                    "الجودة",
-                    "الدقيق بيفهم أحسن وبياخد وقت أطول بكتير",
-                    Control::Choice { table: "voice", key: "quality", options: &[("fast", "سريع"), ("accurate", "دقيق")], get: |c| if c.voice.quality == "accurate" { "accurate" } else { "fast" } },
+                    k!("Listening quality"),
+                    k!("Accurate hears better and takes much longer"),
+                    Control::Choice { table: "voice", key: "quality", options: &[("fast", k!("Fast")), ("accurate", k!("Accurate"))], get: |c| if c.voice.quality == "accurate" { "accurate" } else { "fast" } },
                 ),
                 row(
-                    "لغة الكلام",
-                    "",
+                    k!("Speech language"),
+                    k!("The built-in commands know Arabic and English"),
                     Control::Choice {
                         table: "voice",
                         key: "language",
-                        options: &[("ar", "عربي"), ("en", "English"), ("auto", "تلقائي")],
+                        options: &[("ar", "العربية"), ("en", "English"), ("auto", k!("Automatic"))],
                         get: |c| match c.voice.language.as_str() {
                             "en" => "en",
                             "auto" => "auto",
@@ -885,12 +885,12 @@ fn every_page() -> Vec<Page> {
                     },
                 ),
                 row(
-                    "دقة المطابقة",
-                    "المرن بيسامح أخطاء أكتر، وممكن ينفذ أمر غلط",
+                    k!("How exact you must be"),
+                    k!("Loose forgives more slips, but may do the wrong thing"),
                     Control::Choice {
                         table: "voice",
                         key: "strictness",
-                        options: &[("strict", "دقيق"), ("normal", "عادي"), ("loose", "مرن")],
+                        options: &[("strict", k!("Strict")), ("normal", k!("Normal")), ("loose", k!("Loose"))],
                         get: |c| match c.voice.strictness.as_str() {
                             "strict" => "strict",
                             "loose" => "loose",
@@ -898,12 +898,12 @@ fn every_page() -> Vec<Page> {
                         },
                     },
                 ),
-                row("صوت تنبيه", "لما يبدأ السمع ولما يخلص", toggle("voice", "beep", |c| c.voice.beep)).apart(),
-                row("حساسية المايك", "زوّدها لو مش بيسمعك", slider("voice", "sensitivity", 5.0, 100.0, 5.0, "%", |c| f32::from(c.voice.sensitivity))),
-                row("السكوت اللي ينهي الجملة", "", slider("voice", "silence_ms", 500.0, 3000.0, 100.0, " ms", |c| c.voice.silence_ms as f32)),
-                row("أطول جملة", "بالثواني", slider("voice", "seconds", 3.0, 60.0, 1.0, "", |c| c.voice.seconds as f32)),
-                row("أوامرك", "", Control::VoiceCommands),
-                row("تقدر تقول", "", Control::VoiceExamples),
+                row(k!("Sound when listening"), k!("As it starts and as it ends"), toggle("voice", "beep", |c| c.voice.beep)).apart(),
+                row(k!("Microphone sensitivity"), k!("Raise it if you aren't heard"), slider("voice", "sensitivity", 5.0, 100.0, 5.0, "%", |c| f32::from(c.voice.sensitivity))),
+                row(k!("Silence that ends a sentence"), "", slider("voice", "silence_ms", 500.0, 3000.0, 100.0, " ms", |c| c.voice.silence_ms as f32)),
+                row(k!("Longest sentence"), k!("In seconds"), slider("voice", "seconds", 3.0, 60.0, 1.0, "", |c| c.voice.seconds as f32)),
+                row(k!("Your commands"), "", Control::VoiceCommands),
+                row(k!("You can say"), "", Control::VoiceExamples),
             ],
         },
         Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Backup"), k!("Settings, notes, tasks and reminders in one file"), Control::Backup), row(k!("Updates"), "", Control::Updates)] },
