@@ -26,10 +26,19 @@ if (Test-Path 'E:\Rust\cargo\bin') {
     $env:Path = "E:\Rust\cargo\bin;$env:Path"
     $env:TEMP = Join-Path $root '.tmp'; $env:TMP = $env:TEMP
 }
+$cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
 function Step([string]$what, [scriptblock]$do) {
     Write-Host "== $what"
     & $do
     if ($LASTEXITCODE -ne 0) { throw "$what failed" }
+}
+# The builds only: Rust writes the full paths of the libraries' files into the
+# program, and with them the name of the Windows account. This variable takes the
+# place of .cargo\config.toml's flags, so crt-static is here too.
+function Build([string]$what, [scriptblock]$do) {
+    $before = $env:CARGO_ENCODED_RUSTFLAGS
+    $env:CARGO_ENCODED_RUSTFLAGS = @('-C', 'target-feature=+crt-static', "--remap-path-prefix=$cargoHome=cargo", "--remap-path-prefix=$root=rafiqi") -join [char]0x1f
+    try { Step $what $do } finally { $env:CARGO_ENCODED_RUSTFLAGS = $before }
 }
 # A test feed must never end up in a release.
 Remove-Item Env:RAFIQI_FEED -ErrorAction SilentlyContinue
@@ -45,11 +54,11 @@ try {
     $new = ([regex]'(?m)^version = "[^"]*"').Replace($toml, "version = `"$Version`"", 1)
     if ($new -ne $toml) { [IO.File]::WriteAllText("$root\Cargo.toml", $new) }
     Step 'Tests' { cargo test --quiet }
-    Step 'Build' { cargo build --release }
+    Build 'Build' { cargo build --release }
     # x64's files have the names they always had: installed copies fetch those.
     $kinds = @(@{ Name = 'x64'; End = ''; Exe = 'target\release\rafiqi.exe' })
     if ($Arm64) {
-        Step 'Build for ARM64' { cargo build --release --target aarch64-pc-windows-msvc }
+        Build 'Build for ARM64' { cargo build --release --target aarch64-pc-windows-msvc }
         $kinds += @{ Name = 'arm64'; End = '-arm64'; Exe = 'target\aarch64-pc-windows-msvc\release\rafiqi.exe' }
     }
 
@@ -70,6 +79,14 @@ try {
         # Windows never gives it notifications (#253).
         $latin = [Text.Encoding]::GetEncoding(28591)
         $program = $latin.GetString([IO.File]::ReadAllBytes((Join-Path $root $kind.Exe)))
+        # As text of one byte and of two a letter.
+        foreach ($mine in $env:USERPROFILE, $cargoHome, $root) {
+            foreach ($form in $mine, $mine.Replace('\', '/')) {
+                foreach ($coding in [Text.Encoding]::UTF8, [Text.Encoding]::Unicode) {
+                    if ($program.IndexOf($latin.GetString($coding.GetBytes($form)), [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "The program has a path of this PC in it: $form" }
+                }
+            }
+        }
         $asSetup = 'packageName="Rafiqi.SetupApp"'
         if ([regex]::Matches($program, [regex]::Escape($asSetup)).Count -ne 1) { throw 'The program names its package more or less than once' }
         [IO.File]::WriteAllBytes("$box\Rafiqi\rafiqi.exe", $latin.GetBytes($program.Replace($asSetup, 'packageName="Rafiqi.Personal"')))
